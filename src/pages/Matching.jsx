@@ -4,10 +4,10 @@ import Alert from "@mui/material/Alert";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Grid from "@mui/material/Grid";
+import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
-import TextField from "@mui/material/TextField";
 import PageHeader from "../components/PageHeader";
 import MatchingApplicationCard from "../components/Matching/MatchingApplicationCard";
 import MatchDialog from "../components/Matching/MatchDialog";
@@ -21,6 +21,10 @@ import useTabParam from "../hooks/useTabParam";
 import useMyCasesFilter from "../hooks/useMyCasesFilter";
 import MyCasesToggle from "../components/Common/MyCasesToggle";
 import { searchText } from "../utils/searchText";
+import SearchField from "../components/Common/SearchField";
+import useCreationOrder from "../hooks/useCreationOrder";
+import OrderByDateField from "../components/Common/OrderByDateField";
+import { sortByCreationDate } from "../utils/creationOrder";
 
 const TABS = [
   { label: "Needs Match", slug: "needs-match", matched: false },
@@ -94,6 +98,7 @@ function Matching() {
 
   const matchableGroups = useMemo(() => getMatchableGroups(cats), [cats]);
 
+  const [order, setOrder] = useCreationOrder();
   const searchIndex = useMemo(() => new Map(applications.map((application) => [application.id, searchText(application)])), [applications]);
   const term = search.trim().toLowerCase();
 
@@ -101,8 +106,9 @@ function Matching() {
     stages.includes(application.adoptionStage),
   ).filter((application) => !term || searchIndex.get(application.id)?.includes(term));
 
-  const visibleApplications = eligibleApplications.filter(
-    (application) => isMatched(application) === TABS[tab].matched,
+  const visibleApplications = sortByCreationDate(
+    eligibleApplications.filter((application) => isMatched(application) === TABS[tab].matched),
+    order,
   );
 
   function handleCardClick(application) {
@@ -181,15 +187,18 @@ function Matching() {
             ))}
           </Tabs>
 
-          <TextField
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mt: 2 }}>
+            <SearchField
             id="matching-search"
             size="small"
             label="Search applications"
             placeholder="Name, email, phone, cat..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            sx={{ mt: 2, width: "100%", maxWidth: 420 }}
+            sx={{ flex: 1, maxWidth: { sm: 420 } }}
           />
+            <OrderByDateField value={order} onChange={setOrder} />
+          </Stack>
         </CardContent>
       </Card>
 

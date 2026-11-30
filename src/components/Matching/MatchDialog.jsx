@@ -22,6 +22,7 @@ import {
   MatchConfigError,
 } from "../../services/MatchingService";
 import { ACTIVE_APPLICATIONS_STATUS_OPTIONS } from "../../constants/statuses/activeApplicationsStatuses";
+import SearchField from "../Common/SearchField";
 
 const CONFIDENCE_OPTIONS = Object.values(ACTIVE_APPLICATIONS_STATUS_OPTIONS.MATCH_CONFIDENCE);
 
@@ -140,7 +141,7 @@ function MatchDialog({ application, groups, onClose, onMatched }) {
 
           <Grid size={{ xs: 12, md: 8 }}>
             <Stack spacing={2}>
-              <TextField
+              <SearchField
                 size="small"
                 label="Search cats"
                 value={search}

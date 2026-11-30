@@ -7,7 +7,6 @@ import CardContent from '@mui/material/CardContent';
 import Stack from '@mui/material/Stack';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { AddIcon } from '../components/icons';
 import PageHeader from '../components/PageHeader';
@@ -21,6 +20,7 @@ import useTabParam from '../hooks/useTabParam';
 import useMyCasesFilter from '../hooks/useMyCasesFilter';
 import { isTaskOpen } from '../utils/taskStatus';
 import { TASKS_STATUS_OPTIONS } from '../constants/statuses/tasksStatuses';
+import SearchField from '../components/Common/SearchField';
 
 const { STATUS } = TASKS_STATUS_OPTIONS;
 
@@ -176,7 +176,7 @@ function Tasks() {
                             ))}
                         </Tabs>
 
-                        <TextField
+                        <SearchField
                             size="small"
                             label="Search by task, cat, application or owner"
                             value={search}

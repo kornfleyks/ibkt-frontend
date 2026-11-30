@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Card, CardContent, Stack, CircularProgress, Alert, TextField, InputAdornment } from '@mui/material';
+import { Card, CardContent, Stack, CircularProgress, Alert, InputAdornment } from '@mui/material';
 import { SearchIcon } from '../../components/icons';
 import PageHeader from '../../components/PageHeader';
 import ActivityFeedList from '../../components/ActivityLog/ActivityFeedList';
 import { getAllActivity } from '../../services/ActivityLogService';
+import SearchField from '../../components/Common/SearchField';
 
 function matchesSearch(entry, term) {
     const haystack = [
@@ -85,7 +86,7 @@ function ActivityLog() {
             ) : (
                 <Card>
                     <CardContent>
-                        <TextField
+                        <SearchField
                             fullWidth
                             size="small"
                             placeholder="Search activity by person, item, board, or action..."

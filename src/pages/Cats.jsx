@@ -8,11 +8,14 @@ import {
     Stack,
     Tabs,
     Tab,
-    TextField,
     Typography
 } from '@mui/material';
 
 import { AddIcon } from '../components/icons';
+import SearchField from '../components/Common/SearchField';
+import OrderByDateField from '../components/Common/OrderByDateField';
+import useCreationOrder from '../hooks/useCreationOrder';
+import { sortByCreationDate } from '../utils/creationOrder';
 
 import PageHeader from '../components/PageHeader';
 import ShareCatFormButton from '../components/CatForm/ShareCatFormButton';
@@ -49,6 +52,8 @@ function Cats() {
     // Kept in the URL (?q=) so it survives a reload and can be linked to.
     const [searchParams, setSearchParams] = useSearchParams();
     const search = searchParams.get('q') ?? '';
+    // The order by date added, also kept in the URL (?sort=oldest).
+    const [sort, setSort] = useCreationOrder();
 
     const {
         showLoading,
@@ -100,9 +105,10 @@ function Cats() {
     const searchIndex = useMemo(() => new Map(cats.map((cat) => [cat.id, searchText(cat)])), [cats]);
     const term = search.trim().toLowerCase();
     const matching = cats.filter((cat) => !term || searchIndex.get(cat.id)?.includes(term));
-    const visibleCats = TABS[tab].status === null
+    const inTab = TABS[tab].status === null
         ? matching
         : matching.filter((cat) => cat.status === TABS[tab].status);
+    const visibleCats = sortByCreationDate(inTab, sort);
 
 
 
@@ -161,15 +167,19 @@ function Cats() {
                     ))}
                 </Tabs>
 
-                <TextField
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+                <SearchField
                     id="cats-search"
                     size="small"
                     label="Search cats"
                     placeholder={canSeeSensitiveFields(user?.role) ? 'Name, breed, colour, microchip, rescuer...' : 'Name, breed, colour, rescuer...'}
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    sx={{ width: '100%', maxWidth: 420 }}
+                    sx={{ flex: 1, maxWidth: { sm: 420 } }}
                 />
+
+                <OrderByDateField value={sort} onChange={setSort} />
+                </Stack>
                 </Stack>
             </CardContent>
         </Card>

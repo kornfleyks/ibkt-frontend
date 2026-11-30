@@ -17,9 +17,12 @@ import useTabParam from "../hooks/useTabParam";
 import useMyCasesFilter from "../hooks/useMyCasesFilter";
 import MyCasesToggle from "../components/Common/MyCasesToggle";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import { searchText } from "../utils/searchText";
 import AddApplicationDialog from "../components/ActiveApplications/AddApplicationDialog/AddApplicationDialog";
+import SearchField from "../components/Common/SearchField";
+import useCreationOrder from "../hooks/useCreationOrder";
+import OrderByDateField from "../components/Common/OrderByDateField";
+import { sortByCreationDate } from "../utils/creationOrder";
 
 const { ADOPTION_STAGE } = ACTIVE_APPLICATIONS_STATUS_OPTIONS;
 
@@ -37,6 +40,7 @@ function ActiveApplications() {
   const [addOpen, setAddOpen] = useState(false);
   // Kept in the URL (?q=) so it survives a reload and can be linked to.
   const [searchParams, setSearchParams] = useSearchParams();
+  const [order, setOrder] = useCreationOrder();
   const search = searchParams.get("q") ?? "";
 
   function setSearch(value) {
@@ -71,7 +75,10 @@ function ActiveApplications() {
   const searchIndex = useMemo(() => new Map(applications.map((application) => [application.id, searchText(application)])), [applications]);
   const term = search.trim().toLowerCase();
   const matching = myCases.filter(applications).filter((application) => !term || searchIndex.get(application.id)?.includes(term));
-  const visibleApplications = matching.filter((application) => application.adoptionStage === TABS[tab].stage);
+  const visibleApplications = sortByCreationDate(
+    matching.filter((application) => application.adoptionStage === TABS[tab].stage),
+    order,
+  );
 
   return (
     <>
@@ -112,15 +119,18 @@ function ActiveApplications() {
             ))}
           </Tabs>
 
-          <TextField
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mt: 2 }}>
+            <SearchField
             id="applications-search"
             size="small"
             label="Search applications"
             placeholder="Name, email, phone, cat, owner, answers..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            sx={{ mt: 2, width: "100%", maxWidth: 420 }}
+            sx={{ flex: 1, maxWidth: { sm: 420 } }}
           />
+            <OrderByDateField value={order} onChange={setOrder} />
+          </Stack>
         </CardContent>
       </Card>
 

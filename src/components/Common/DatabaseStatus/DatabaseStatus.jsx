@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Box, Button, InputAdornment, LinearProgress, TextField, Tooltip, Typography } from "@mui/material";
+import { Box, Button, InputAdornment, LinearProgress, Tooltip, Typography } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import { getDatabaseHealth } from "../../../services/DatabaseHealthService";
 import { formatRelativeTime } from "../../../utils/relativeTime";
 import { formatBytes } from "../../../utils/formatBytes";
 import TableRowsDialog from "./TableRowsDialog";
+import SearchField from "../SearchField";
 
 const REFRESH_MS = 60_000;
 
@@ -144,7 +145,7 @@ function DatabaseStatus() {
               </Button>
 
               {showTables && (
-                <TextField
+                <SearchField
                   size="small"
                   fullWidth
                   placeholder="Search tables"

@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
+import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { SearchIcon } from '../icons';
+import { CloseIcon, SearchIcon } from '../icons';
 import useGlobalSearchIndex from '../../hooks/useGlobalSearchIndex';
 import { searchIndex } from '../../utils/globalSearch';
 
@@ -117,7 +118,22 @@ function GlobalSearch() {
                                     <SearchIcon fontSize="small" />
                                 </InputAdornment>
                             ),
-                            endAdornment: (
+                            // An X clears the box while it has text; otherwise the keyboard shortcut is shown.
+                            endAdornment: inputValue ? (
+                                <InputAdornment position="end">
+                                    <IconButton
+                                        size="small"
+                                        edge="end"
+                                        aria-label="Clear search"
+                                        onClick={() => {
+                                            setInputValue('');
+                                            rootRef.current?.querySelector('input')?.focus();
+                                        }}
+                                    >
+                                        <CloseIcon fontSize="small" />
+                                    </IconButton>
+                                </InputAdornment>
+                            ) : (
                                 <Typography
                                     variant="caption"
                                     color="text.secondary"

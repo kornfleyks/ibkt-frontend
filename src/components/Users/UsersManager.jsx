@@ -48,6 +48,10 @@ import { formatRelativeTime } from '../../utils/relativeTime';
 import useAuth from '../../hooks/useAuth';
 import useDateFormat from '../../hooks/useDateFormat';
 import { visibleScrollbarSx } from '../../utils/scrollbarSx';
+import SearchField from '../Common/SearchField';
+import useCreationOrder from '../../hooks/useCreationOrder';
+import OrderByDateField from '../Common/OrderByDateField';
+import { sortByCreationDate } from '../../utils/creationOrder';
 
 // Super Admin is never a role anyone picks here - it's only ever set
 // directly on Monday, for the two accounts in SUPER_ADMIN_EMAILS.
@@ -582,6 +586,7 @@ function UsersManager({ include = () => true, roleOptions = ROLE_OPTIONS, showRo
     // Bumped to load the list again without the spinner (the extra tab's content uses it).
     const [reloadKey, setReloadKey] = useState(0);
     const [searchParams, setSearchParams] = useSearchParams();
+    const [order, setOrder] = useCreationOrder();
     // With extraTabs: the status filter of the accounts tab (a TABS slug).
     const [accountStatus, setAccountStatus] = useState(() => {
         const slug = searchParams.get('tab');
@@ -734,9 +739,12 @@ function UsersManager({ include = () => true, roleOptions = ROLE_OPTIONS, showRo
 
     const term = search.trim().toLowerCase();
     const activeStatus = chipMode ? TABS.find((item) => item.slug === accountStatus).status : tabs[tab].status;
-    const visibleUsers = users
+    const visibleUsers = sortByCreationDate(
+        users
         .filter((user) => !activeStatus || user.accountStatus === activeStatus)
-        .filter((user) => matchesSearch(user, term));
+        .filter((user) => matchesSearch(user, term)),
+        order,
+    );
 
     return (
         <>
@@ -792,13 +800,16 @@ function UsersManager({ include = () => true, roleOptions = ROLE_OPTIONS, showRo
                                 />
                             )}
 
-                            <TextField
+                            <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+                            <SearchField
                                 size="small"
                                 label="Search by name or email"
                                 value={search}
                                 onChange={(event) => setSearch(event.target.value)}
-                                sx={{ maxWidth: 360 }}
+                                sx={{ flex: 1, maxWidth: { sm: 360 } }}
                             />
+                            <OrderByDateField value={order} onChange={setOrder} />
+                            </Stack>
 
                             {visibleUsers.length === 0 ? (
                                 <Typography color="text.secondary" sx={{ py: 2 }}>

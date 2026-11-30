@@ -37,7 +37,9 @@ The tabs at the top filter the list by status. The first tab is "All". The other
 
 ### Searching
 
-The "Search cats" box filters the list as you type. It looks at all the details of a cat, such as the name, breed, colour and rescuer. Admins can also search by microchip number. For Volunteers the search does not match the microchip number. The counts on the tabs follow the search. The search text stays in the page address, so a reload keeps it.
+The "Search cats" box filters the list as you type. While the box has text, a small X at its right end clears the search in one click. Every search box in Oriel works this way: the Cats, Applications, Adoptions, Matching, Tasks and Activity Log pages, the user lists, the match window, the table search on the database card, and the search at the top of every page. It looks at all the details of a cat, such as the name, breed, colour and rescuer. Admins can also search by microchip number. For Volunteers the search does not match the microchip number. The counts on the tabs follow the search. The search text stays in the page address, so a reload keeps it.
+
+Next to the search box (below it on a phone), "Order by date added" sorts the cats by the day they were added. The list starts with "Newest first". Choose "Oldest first" to reverse it. The choice applies to every tab, and "Oldest first" stays in the page address, so a reload keeps it. The same "Order by date added" list sits next to the search box on the Applications, Matching and Adoptions pages and on the Users, Rescue Partners and Fosters lists. The Tasks page keeps its own order, by due date. A cat without a date added goes to the end of the list.
 
 ### Buttons
 
