@@ -4,7 +4,8 @@
 const MB = 1024 * 1024;
 
 export const PORTAL_FILE_RULES = {
-  photos: { label: "Photos", max: 5, maxBytes: 10 * MB, extensions: ["jpg", "jpeg", "png", "gif", "webp", "heic"], accept: "image/*" },
+  // The listing check needs at least 6 photos (constants/catReadiness.js), so a few more are allowed.
+  photos: { label: "Photos", max: 10, maxBytes: 10 * MB, extensions: ["jpg", "jpeg", "png", "gif", "webp", "heic"], accept: "image/*" },
   videos: { label: "Videos", max: 5, maxBytes: 20 * MB, extensions: ["mp4", "mov", "m4v", "webm"], accept: "video/*" },
   medicalDocuments: { label: "Medical documents", max: 5, maxBytes: 10 * MB, extensions: ["pdf", "jpg", "jpeg", "png", "doc", "docx"], accept: ".pdf,.jpg,.jpeg,.png,.doc,.docx" },
 };

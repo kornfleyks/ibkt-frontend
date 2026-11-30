@@ -49,6 +49,7 @@ function CatCard({ cat }) {
             </Typography>
 
             <Typography variant="body2" color="text.secondary">
+              {cat.catCode ? `${cat.catCode} • ` : ''}
               {cat.gender} • {cat.age}y
             </Typography>
 

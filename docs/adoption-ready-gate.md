@@ -18,12 +18,14 @@ The client brief asks the system to prevent listing a cat unless all required fi
 
 ## Required List
 
-- **Profile:** gender, age, breed, colour, energy level, personality summary, and child, cat and dog friendliness answered.
+- **Profile:** gender, age, date of birth, at least 3 months in foster (counted from the "Date into Foster" column, added 2026-11-30 from the client brief), breed, colour, energy level, personality summary, and child, cat and dog friendliness answered.
 - **Medical:** vaccinated (Yes or Planned), sterilised (Yes or Planned), FeLV and FIV tested (Negative or Positive), medical summary, and a microchip number.
 - **Passport:** Passport Complete ticked and a passport file uploaded.
 - **Media:** at least 6 photos and 3 videos. These are the minimums the client's Kitty Profile form asks for.
 
-The list and the two minimums are in `src/constants/catReadiness.js`. Both the server and the screens use that file.
+A cat that was already listed before Oriel is not blocked by the new rules while it keeps its status, because a cat that is already Adoption Ready, Reserved or Adopted is exempt. The rescue partner sees what is missing on their "My Cats" page for cats still in Intake.
+
+The list and the minimums are in `src/constants/catReadiness.js`. Both the server and the screens use that file.
 
 ## How It Works
 

@@ -177,6 +177,11 @@ function RescuerCats() {
                                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
                                     <Typography variant="h6" component="h2">
                                         {cat.name}
+                                        {cat.catCode && (
+                                            <Typography component="span" variant="subtitle1" color="text.secondary" sx={{ ml: 1.5, fontWeight: 400 }}>
+                                                {cat.catCode}
+                                            </Typography>
+                                        )}
                                     </Typography>
 
                                     <Chip label={cat.status || 'N/A'} size="small" />
@@ -189,6 +194,19 @@ function RescuerCats() {
                                 <Typography variant="body2" color="text.secondary">
                                     {plural(cat.photoCount, 'photo')} - {plural(cat.videoCount, 'video')} - {plural(cat.documentCount, 'document')}
                                 </Typography>
+
+                                {cat.missing?.length > 0 && (
+                                    <>
+                                        <Typography variant="body2" sx={{ mt: 1.5, fontWeight: 700 }}>
+                                            Still needed before this cat can be listed
+                                        </Typography>
+                                        <Typography component="ul" variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 0, pl: 3 }}>
+                                            {cat.missing.map((item) => (
+                                                <li key={item}>{item}</li>
+                                            ))}
+                                        </Typography>
+                                    </>
+                                )}
                             </CardContent>
                         </Card>
                     ))}

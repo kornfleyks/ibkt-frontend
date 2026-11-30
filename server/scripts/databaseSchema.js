@@ -129,6 +129,10 @@ await transaction(async (run) => {
   // temporary negative id from here, replaced by the Monday id at the sync.
   await run("create sequence if not exists local_item_ids");
 
+  // The numbers of the Cat IDs (C-0127): each cat takes the next one, and a
+  // number is never used twice (cats.js, scripts/backfillCatCodes.js).
+  await run("create sequence if not exists cat_code_seq");
+
   // Nightly sync bookkeeping (Phase 2, database/sync.js).
   await run(`create table if not exists sync_runs (
     id bigserial primary key,

@@ -176,7 +176,7 @@ function CatWorkspace() {
         <>
             <PageHeader
                 title={cat.name}
-                subtitle={`${cat.gender} • ${cat.age}y`}
+                subtitle={`${cat.catCode ? `${cat.catCode} • ` : ''}${cat.gender} • ${cat.age}y`}
             />
 
             <Card>
@@ -189,6 +189,11 @@ function CatWorkspace() {
                         <Box flex={1}>
                             <Typography variant="h5" fontWeight={700}>
                                 {cat.name}
+                                {cat.catCode && (
+                                    <Typography component="span" variant="h6" color="text.secondary" sx={{ ml: 1.5, fontWeight: 400 }}>
+                                        {cat.catCode}
+                                    </Typography>
+                                )}
                             </Typography>
 
                             <Stack direction="row" alignItems="center" spacing={1} sx={{ mt: 1, mb: 2 }}>

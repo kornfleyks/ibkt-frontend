@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Box, CircularProgress, Fab, IconButton, Paper, Stack, TextField, Tooltip, Typography } from "@mui/material";
-import { ArrowForwardIcon, ChatBubbleOutlineIcon, CloseIcon } from "../icons";
+import { ArrowForwardIcon, CloseIcon } from "../icons";
 import { askAssistant, getAssistantStatus } from "../../services/AssistantService";
+import queenieMark from "../../assets/brand/queenie-mark.png";
+import queeniePhoto from "../../assets/brand/queenie-photo.png";
+
+// Queenie is the crowned cat of the IBKT logo (brand guidelines 2026). The mark
+// is the crowned head cut out of the logo, and the photo is the real Queenie.
+function QueenieMark({ size }) {
+  return <Box component="img" src={queenieMark} alt="" aria-hidden sx={{ width: size, height: size, display: "block", flexShrink: 0 }} />;
+}
 
 const MAX_LENGTH = 2000;
 
@@ -105,9 +113,12 @@ function AssistantBubble() {
           }}
         >
           <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 2, py: 1, borderBottom: "1px solid", borderColor: "divider" }}>
-            <Typography fontWeight={700} sx={{ flex: 1, lineHeight: "30px" }}>
-              Ask Queenie
-            </Typography>
+            <Stack direction="row" alignItems="center" spacing={1} sx={{ flex: 1 }}>
+              <QueenieMark size={26} />
+              <Typography fontWeight={700} sx={{ lineHeight: "30px" }}>
+                Ask Queenie
+              </Typography>
+            </Stack>
 
             <Stack direction="row" alignItems="center" spacing={0.5} sx={{ flexShrink: 0 }}>
               {messages.length > 0 && (
@@ -131,27 +142,37 @@ function AssistantBubble() {
           </Stack>
 
           <Stack spacing={1.5} sx={{ flex: 1, overflowY: "auto", p: 2 }}>
-            <Typography variant="body2" color="text.secondary">
-              {INTRO}
-            </Typography>
+            <Stack direction="row" spacing={1.5} alignItems="flex-start">
+              <Box component="img" src={queeniePhoto} alt="Queenie" sx={{ width: 44, height: 44, borderRadius: "50%", flexShrink: 0 }} />
+              <Typography variant="body2" color="text.secondary">
+                {INTRO}
+              </Typography>
+            </Stack>
 
             {messages.map((message, index) => (
-              <Box
+              <Stack
                 key={index}
-                sx={{
-                  alignSelf: message.role === "user" ? "flex-end" : "flex-start",
-                  maxWidth: "85%",
-                  px: 1.5,
-                  py: 1,
-                  borderRadius: 2,
-                  bgcolor: message.role === "user" ? "primary.main" : "action.hover",
-                  color: message.role === "user" ? "primary.contrastText" : "text.primary",
-                }}
+                direction="row"
+                spacing={1}
+                alignItems="flex-start"
+                sx={{ alignSelf: message.role === "user" ? "flex-end" : "flex-start", maxWidth: "90%" }}
               >
-                <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-                  {message.content}
-                </Typography>
-              </Box>
+                {message.role !== "user" && <QueenieMark size={22} />}
+
+                <Box
+                  sx={{
+                    px: 1.5,
+                    py: 1,
+                    borderRadius: 2,
+                    bgcolor: message.role === "user" ? "primary.main" : "action.hover",
+                    color: message.role === "user" ? "primary.contrastText" : "text.primary",
+                  }}
+                >
+                  <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                    {message.content}
+                  </Typography>
+                </Box>
+              </Stack>
             ))}
 
             {working && (
@@ -194,12 +215,22 @@ function AssistantBubble() {
 
       <Tooltip title={open ? "" : "Ask Queenie how Oriel works"} placement="left">
         <Fab
-          color="primary"
           aria-label={open ? "Close Queenie" : "Open Queenie"}
           onClick={() => setOpen((value) => !value)}
-          sx={{ position: "fixed", right: 16, bottom: 16, zIndex: (theme) => theme.zIndex.modal - 1 }}
+          sx={{
+            position: "fixed",
+            right: 16,
+            bottom: 16,
+            zIndex: (theme) => theme.zIndex.modal - 1,
+            // Cream with the plum crowned cat, as on the IBKT brand backgrounds.
+            bgcolor: "#FBF6EE",
+            color: "#645570",
+            border: "1px solid",
+            borderColor: "#E6DCCB",
+            "&:hover": { bgcolor: "#F2E9DB" },
+          }}
         >
-          {open ? <CloseIcon /> : <ChatBubbleOutlineIcon />}
+          {open ? <CloseIcon /> : <QueenieMark size={34} />}
         </Fab>
       </Tooltip>
     </>

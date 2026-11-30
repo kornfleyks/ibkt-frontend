@@ -22,7 +22,7 @@ Oriel does not let you set a cat to Adoption Ready, Reserved or Adopted until th
 
 A cat is ready when all of these are filled in.
 
-- Profile: gender, age, breed, colour, energy level, personality summary, and the answers for child friendly, cat friendly and dog friendly. The answers "Unknown" and "N/A" do not count.
+- Profile: gender, age, date of birth, at least 3 months in foster (counted from "Date into foster" in the Rescue Information card), breed, colour, energy level, personality summary, and the answers for child friendly, cat friendly and dog friendly. The answers "Unknown" and "N/A" do not count.
 - Medical: vaccinated (Yes or Planned), sterilised (Yes or Planned), FeLV tested (Negative or Positive), FIV tested (Negative or Positive), a medical summary and a microchip number. The answers "Not Tested Yet" and "Pending" do not count.
 - Passport: "Passport marked complete" is switched on and a passport file is uploaded.
 - Media: at least 6 photos and at least 3 videos.
@@ -33,13 +33,17 @@ An Admin can set the status anyway. The window asks for a "Reason" (up to 500 ch
 
 The check does not apply to a cat that is already Adoption Ready, Reserved or Adopted. A cat that returns to Adoption Ready after a match falls through is not checked again.
 
+### The Cat ID
+
+Every new cat gets a short readable Cat ID, such as C-0127, the moment it is added. It is shown next to the cat's name on the cat page, on the cat cards and in the rescue partner's "My Cats". Type it into the search box of the Cats list to find the cat. Oriel makes the ID and nobody can change it. Cats added before the Cat ID existed do not have one yet.
+
 ## Overview tab
 
 The Overview tab has these parts.
 
 - "Foster submissions" appears only when a foster has sent a Kitty Profile for the cat. Each line shows who sent it and when. Click "Review" for a new profile, or "View" for one that was already handled. An Admin or Volunteer can then click "Apply to the cat" to copy the foster's answers into the cat, or "Send back" to return the profile to the foster with a reason. In the apply window, tick the fields to change, edit any value, and choose whether to move the foster's files to the cat. Nothing on the cat changes when a profile is sent back.
 - "Basic Information" shows "Name", "Gender", "Age", "Bonded With", "Breed" and "Colour". Move the pointer over a row and click the pencil icon to edit it. "Bonded With" lists the cats that are bonded to this cat. Click the link icon to bond another cat. A bonded group can have only a limited number of cats, which is set in App Settings.
-- "Rescue Information" shows "Rescuer", "Foster", "Status" and "Foster contact". The rescuer, the foster and the status can be edited with the pencil icon.
+- "Rescue Information" shows "Rescuer", "Foster", "Status", "Foster contact" and "Date into foster". The rescuer, the foster, the status and the date into foster can be edited with the pencil icon. The date of birth is set in the Cat Passport section of the Medical tab.
 - "Adoption readiness" lists what is missing before the cat can be set to Adoption Ready, or says that the cat is ready.
 - "Update check" shows the 3-month update check, described below.
 

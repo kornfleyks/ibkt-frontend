@@ -12,4 +12,7 @@
 - [Super Admin role](super-admin-role.md) - BUILT 2026-10-04: Admin-and-more role for billkifonidis@gmail.com + support@ittybittykittytails.co.uk, fully protected on Users page
 - [Rescuer onboarding design](rescuer-onboarding-design.md) - BUILT Oct to Nov 2026: application form, approve/reject emails, Rescuer login + read-only portal; approval order changed 2026-11-30 (see next line)
 - [Rescue partner flow 2026-11-30](rescue-partner-flow-2026-11-30.md) - section 1 of Mia's brief built, uncommitted: Super Admin approves, no password on the form, IBKT-branded emails, Decline, invite existing rescuer
+- [Queenie assistant](queenie-assistant.md) - the in-app chat bubble: renamed from Quinnie 2026-11-30, crowned cat icon from the brand guidelines, guide files to keep in step
+- [Cat intake section 2](cat-intake-section2-2026-11-30.md) - first part built, uncommitted: Cat ID C-0127, date into foster, readiness additions, partner view, Mia notification; Form B open
+- [Security review 70299dd](security-review-70299dd.md) - 2026-11-30 open findings (1 medium: Add Rescuer bypasses Mia; 5 low) plus the advert approval findings; none fixed
 - [Security tasks go to Client Review](security-tasks-go-to-client-review.md) - standing rule 2026-11-26: every security finding or task is an item of category security on /client-review

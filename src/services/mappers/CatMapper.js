@@ -29,6 +29,8 @@ export function mapCat(item) {
     passportComplete: getCheckboxValue(columns[CATS.COLUMNS.PASSPORT_COMPLETE]),
     microchipNumber: columns[CATS.COLUMNS.MICROCHIP_NUMBER]?.text || "N/A",
     dateOfBirth: columns[CATS.COLUMNS.DATE_OF_BIRTH]?.text ?? "",
+    catCode: columns[CATS.COLUMNS.CAT_CODE]?.text ?? "",
+    dateIntoFoster: columns[CATS.COLUMNS.DATE_INTO_FOSTER]?.text ?? "",
     microchipImplantDate: columns[CATS.COLUMNS.MICROCHIP_IMPLANT_DATE]?.text ?? "",
     firstTricat: columns[CATS.COLUMNS.FIRST_TRICAT]?.text ?? "",
     boosterTricat: columns[CATS.COLUMNS.BOOSTER_TRICAT]?.text ?? "",

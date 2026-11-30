@@ -21,6 +21,7 @@ import useDateFormat from '../../../../hooks/useDateFormat';
 import { EditIcon, CheckIcon, CloseIcon } from '../../../icons';
 import InfoRow from '../../../Common/InfoRow';
 import EditableInfoRow from '../../../Common/EditableInfoRow';
+import RecordField from '../../../Common/RecordField';
 import SectionCard from '../../../Common/SectionCard';
 import FosterProfilesCard from '../../FosterProfiles';
 import { getRescuers } from '../../../../services/RescuersService';
@@ -37,6 +38,7 @@ import {
     updateCatName,
     updateCatGender,
     updateCatAge,
+    updateCatPassportDate,
     updateCatBreed,
     updateCatColour,
     getCatDropdownOptions,
@@ -843,6 +845,16 @@ function OverviewTab({ cat, onCatUpdate }) {
                         <InfoRow
                             label="Foster contact"
                             value={cat.foster}
+                        />
+
+                        <RecordField
+                            label="Date into foster"
+                            kind="date"
+                            value={cat.dateIntoFoster}
+                            onSave={async (date) => {
+                                await updateCatPassportDate(cat.id, 'dateIntoFoster', date);
+                                onCatUpdate({ dateIntoFoster: date ?? '' });
+                            }}
                         />
 
                 </SectionCard>

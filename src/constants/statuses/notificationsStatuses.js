@@ -33,6 +33,9 @@ export const NOTIFICATIONS_STATUS_OPTIONS = {
     // them again (the record's owner). Created on the board the first time one
     // is sent (create_labels_if_missing).
     POST_ADOPTION_REMINDER: "Post-Adoption Reminder",
+    // A Rescue Partner added a cat in their login (Super Admins). Created on the
+    // board the first time one is sent (create_labels_if_missing).
+    CAT_FROM_PARTNER: "Cat From Partner",
   },
   READ: {
     UNREAD: "Unread",

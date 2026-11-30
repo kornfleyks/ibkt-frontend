@@ -409,6 +409,7 @@ export async function updateCatFivStatus(catId, fivStatus) {
 // saved under. An empty value clears the date.
 const PASSPORT_DATE_COLUMNS = {
   dateOfBirth: CATS.COLUMNS.DATE_OF_BIRTH,
+  dateIntoFoster: CATS.COLUMNS.DATE_INTO_FOSTER,
   microchipImplantDate: CATS.COLUMNS.MICROCHIP_IMPLANT_DATE,
   firstTricat: CATS.COLUMNS.FIRST_TRICAT,
   boosterTricat: CATS.COLUMNS.BOOSTER_TRICAT,

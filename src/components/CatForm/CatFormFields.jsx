@@ -21,6 +21,7 @@ const SECTIONS = [
             { key: 'name', label: 'Name', type: 'text', required: true },
             { key: 'gender', label: 'Gender', type: 'select', options: Object.values(S.GENDER) },
             { key: 'age', label: 'Age (years)', type: 'number' },
+            { key: 'dateOfBirth', label: 'Date of birth', type: 'date', helper: 'If you only know roughly, give your best estimate.' },
             { key: 'breed', label: 'Breed', type: 'list', optionsKey: 'breed' },
             { key: 'colour', label: 'Colour', type: 'list', optionsKey: 'colour' },
         ],
@@ -55,6 +56,7 @@ const SECTIONS = [
         fields: [
             { key: 'fosterContact', label: 'Foster contact', type: 'text' },
             { key: 'fosterLocation', label: 'Foster location', type: 'text' },
+            { key: 'dateIntoFoster', label: 'Date the cat went into foster', type: 'date', helper: 'A cat is listed after at least 3 months in foster.' },
         ],
     },
 ];
@@ -88,13 +90,15 @@ function Field({ field, value, onChange, options, disabled }) {
                     fullWidth
                     size="small"
                     required={field.required}
-                    type={field.type === 'number' ? 'number' : 'text'}
+                    type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : 'text'}
                     multiline={field.type === 'longText'}
                     minRows={field.type === 'longText' ? 2 : undefined}
                     label={field.label}
                     value={value ?? ''}
                     disabled={disabled}
+                    helperText={field.helper}
                     onChange={(event) => onChange(event.target.value)}
+                    slotProps={field.type === 'date' ? { inputLabel: { shrink: true }, htmlInput: { max: new Date().toISOString().slice(0, 10) } } : undefined}
                 />
             )}
         </Grid>

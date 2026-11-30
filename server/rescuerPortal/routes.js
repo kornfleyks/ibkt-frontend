@@ -16,6 +16,11 @@ import { refreshFileCopy } from "../database/fileCopies.js";
 import { clearCache } from "../mondayCache.js";
 import { logActivity } from "../activityLog.js";
 import { PORTAL_FILE_RULES, NEW_CATS_PER_DAY } from "../../src/constants/rescuerPortal.js";
+import { readinessProblems } from "../../src/constants/catReadiness.js";
+import { NOTIFICATIONS_STATUS_OPTIONS } from "../../src/constants/statuses/notificationsStatuses.js";
+import { isSuperAdminRole } from "../../src/constants/roles.js";
+import { getUserDirectory } from "../auth.js";
+import { createNotification } from "../notifications.js";
 
 // The rescuer portal's server side (docs/rescuer-onboarding.md): what a
 // signed-in Rescuer may do - add cats and see the ones they added.
@@ -139,6 +144,20 @@ export async function cleanCatInput(body) {
     input.age = age;
   }
 
+  // Dates come as YYYY-MM-DD and cannot be in the future.
+  for (const field of ["dateOfBirth", "dateIntoFoster"]) {
+    if (input[field] === undefined) continue;
+
+    const day = String(input[field]);
+    const parsed = new Date(`${day}T00:00:00Z`);
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(parsed.getTime()) || parsed > new Date()) {
+      throw new InputError(`${field === "dateOfBirth" ? "Date of birth" : "Date into foster"} must be a date that is not in the future.`);
+    }
+
+    input[field] = day;
+  }
+
   // Breed and colour: from the lists as they are. Anything else a rescuer
   // typed is kept in the notes ("Breed: ...") and the dropdown left empty, so
   // nothing a rescuer types joins the lists staff share.
@@ -231,6 +250,30 @@ export async function storeCatFile({ cat, kind, file, actor, who }) {
   return { id: assetId };
 }
 
+// Every active Super Admin (Mia) gets a bell notification for a cat a Rescue
+// Partner added. Never throws: the cat is already saved.
+async function notifyStaffOfNewCats(req, cats) {
+  try {
+    const partner = `${req.user.firstName} ${req.user.lastName}`.trim() || "A rescue partner";
+    const recipients = (await getUserDirectory()).filter((user) => isSuperAdminRole(user.role) && user.accountStatus === "Active");
+
+    for (const cat of cats) {
+      for (const recipient of recipients) {
+        createNotification({
+          recipientId: recipient.id,
+          type: NOTIFICATIONS_STATUS_OPTIONS.TYPE.CAT_FROM_PARTNER,
+          message: `${partner} added ${cat.name}`,
+          actor: { id: String(req.user.sub), name: partner },
+          target: { boardId: CATS.BOARD_ID, itemId: cat.id, name: cat.name },
+          link: `/cats/${cat.id}`,
+        });
+      }
+    }
+  } catch (err) {
+    console.error("Rescuer portal: couldn't notify the Super Admins of a new cat.", err.message);
+  }
+}
+
 export function registerRescuerPortalRoutes(app, { requireAnyAuth }) {
   const guard = [requireAnyAuth, onlyRescuers, onlyInDatabase];
 
@@ -254,7 +297,10 @@ export function registerRescuerPortalRoutes(app, { requireAnyAuth }) {
           .map((cat) => ({
             id: cat.id,
             name: cat.name,
+            catCode: cat.catCode || null,
             status: cat.status,
+            // What is still needed before the cat can be listed, for a cat IBKT has not picked up yet.
+            missing: cat.status === STATUS.INTAKE ? readinessProblems(cat).map((problem) => (problem.detail ? `${problem.label} (${problem.detail})` : problem.label)) : [],
             addedAt: cat.createdAt,
             photoCount: cat.photos.length,
             videoCount: cat.videos.length,
@@ -277,6 +323,8 @@ export function registerRescuerPortalRoutes(app, { requireAnyAuth }) {
 
         const input = await cleanCatInput(req.body ?? {});
         const cat = await createCatFromInput(actorOf(req), input, { fields: PORTAL_FIELDS, rescuerId });
+
+        notifyStaffOfNewCats(req, [cat]);
 
         return { id: cat.id, name: cat.name };
       },
@@ -323,6 +371,7 @@ export function registerRescuerPortalRoutes(app, { requireAnyAuth }) {
           for (const input of inputs) created.push(await createCatFromInput(actor, input, { fields: PORTAL_FIELDS, rescuerId }));
 
           await linkBondedCats(actor, created.map((cat) => cat.id));
+          notifyStaffOfNewCats(req, created);
         } catch (err) {
           // Nothing made yet: the caller's own error. Otherwise say what exists.
           if (created.length === 0) throw err;

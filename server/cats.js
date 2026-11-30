@@ -24,6 +24,7 @@ import { READY_REQUIRED_FOR, readinessProblems, problemsText } from "../src/cons
 import { evaluateAdoptionReady } from "./adoptionReadyGate.js";
 import { logActivity } from "./activityLog.js";
 import { startAdvertDraft } from "./adverts/generate.js";
+import { nextCatCode } from "./catCodes.js";
 
 // Cats kept in the database ("cats" in DATABASE_BOARDS; database-first plan
 // 4.2). Same records as src/services/mappers/CatMapper.js makes from
@@ -67,6 +68,11 @@ export const CAT_FIELDS = {
   // The dates answer "" when empty; "Passport marked complete" is set by hand.
   passportComplete: { column: C.PASSPORT_COMPLETE, read: "checked", write: "checkbox" },
   dateOfBirth: { column: C.DATE_OF_BIRTH, write: "date" },
+  // The short readable Cat ID (C-0127), made when the cat is added and never
+  // changed: POST /api/cats/:id refuses it. The long Monday item id stays the
+  // address of the cat.
+  catCode: { column: C.CAT_CODE, write: "text" },
+  dateIntoFoster: { column: C.DATE_INTO_FOSTER, write: "date" },
   microchipImplantDate: { column: C.MICROCHIP_IMPLANT_DATE, write: "date" },
   firstTricat: { column: C.FIRST_TRICAT, write: "date" },
   boosterTricat: { column: C.BOOSTER_TRICAT, write: "date" },
@@ -100,7 +106,7 @@ export const CAT_FIELDS = {
 export const CREATE_FIELDS = [
   "gender", "energyLevel", "lapCat", "childFriendly", "catFriendly", "dogFriendly", "indoorOnly", "vaccinated",
   "sterilized", "felvStatus", "fivStatus", "medicationRequired", "personalitySummary", "specialNotes", "medicalSummary",
-  "breed", "colour", "fosterContact", "fosterLocation", "microchipNumber", "age", "rescuerId",
+  "breed", "colour", "fosterContact", "fosterLocation", "microchipNumber", "age", "rescuerId", "dateOfBirth", "dateIntoFoster",
 ];
 
 function only(body, keys) {
@@ -128,6 +134,8 @@ export async function createCatFromInput(actor, body, { fields = CREATE_FIELDS, 
     ...only(body, fields),
     ...(rescuerId ? { rescuerId } : {}),
     ...(fosterId ? { linkedFosterId: fosterId } : {}),
+    // The Cat ID is made here and never taken from the request.
+    catCode: await nextCatCode(),
   };
   const record = await createRecord(TABLE, CAT_FIELDS, { name: name.slice(0, 255), values });
 
@@ -304,6 +312,9 @@ export function registerCatRoutes(app, { requireAuth }) {
 
       // The flag is managed by the update check and "Update received".
       if (Object.hasOwn(changes, "updateRequested")) throw new StoreError("The update flag is set automatically.", 403);
+
+      // The Cat ID is made when the cat is added and never changes.
+      if (Object.hasOwn(changes, "catCode")) throw new StoreError("The Cat ID is made automatically and cannot be changed.", 403);
 
       gate = await adoptionReadyGate(req, changes, overrideReason);
     } catch (err) {

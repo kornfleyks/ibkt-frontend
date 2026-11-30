@@ -5,6 +5,7 @@ Staff can open a chat bubble at the bottom right of the staff app and ask Queeni
 ## How it works
 
 - The bubble is part of the staff layout (`src/components/Assistant/AssistantBubble.jsx`). It is hidden when the assistant is not switched on on the server. The rescuer, foster and public pages do not have it.
+- Queenie is the crowned cat of the IBKT logo (brand guidelines 2026). The button, the panel header and her replies use `src/assets/brand/queenie-mark.png`, the crowned head cut out of the logo, and her greeting shows `queenie-photo.png`, a photo of the real Queenie from the guidelines. Both are raster images made from the guidelines file. A vector version of the mark needs the original logo files from Mia.
 - The browser sends the conversation so far to `POST /api/assistant/chat`. The route is limited to staff roles and is in `server/assistant/`.
 - The server sends Claude the instructions (`server/assistant/instructions.md`), the guide (every `.md` file in `server/assistant/guide/`, in file name order), the staff member's role, and the conversation. It keeps the last 20 messages, and a message may have 2000 characters.
 - The guide is marked for prompt caching, so the long text is cheap after the first question.

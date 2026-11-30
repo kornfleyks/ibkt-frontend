@@ -117,15 +117,15 @@ The "My Cats" page lists the cats the partner added. Its subtitle says "The cats
 
 Under the title are three boxes: how many cats the partner has with IBKT, how many were rehomed through IBKT, and "Tasks you owe". The tasks box says there is nothing to do for now. Tasks with deadlines will appear there once they exist.
 
-Each cat card shows the cat's name, its status (where the cat is in the process), the date added, and the number of photos, videos and documents. The page says "You have not added any cats yet." when it is empty. A partner cannot edit a cat after adding it. They contact IBKT at info@ittybittykittytails.com, the address shown at the bottom of the page.
+Each cat card shows the cat's name with its Cat ID (such as C-0127), its status (where the cat is in the process), the date added, and the number of photos, videos and documents. For a cat that IBKT has not picked up yet, the card also lists "Still needed before this cat can be listed". Mia gets a bell notification each time a partner adds a cat. The page says "You have not added any cats yet." when it is empty. A partner cannot edit a cat after adding it. They contact IBKT at info@ittybittykittytails.com, the address shown at the bottom of the page.
 
 The page has two buttons: the main button "Add a cat", and "Send the cat form to a foster".
 
 ### Adding a cat
 
 1. Press "Add a cat". The page "Add Cat" says "Tell us about a cat you want to rehome. IBKT will review it."
-2. Fill in the form. Only "Name" is required. The sections are "About the cat" (name, gender, age in years, breed, colour), "Personality" (personality, energy level, lap cat, indoor only, child friendly, cat friendly, dog friendly, special notes), "Health" (medical summary, vaccinated, neutered or spayed, FeLV status, FIV status, medication required, microchip number) and "Where the cat is now" (foster contact and foster location).
-3. Add photos, videos and medical documents if you have them. Each kind allows up to 5 files, photos and documents up to 10 MB each and videos up to 20 MB each. A file that is the wrong type or too large is flagged, and you must fix it first.
+2. Fill in the form. Only "Name" is required. The sections are "About the cat" (name, gender, age in years, date of birth, breed, colour), "Personality" (personality, energy level, lap cat, indoor only, child friendly, cat friendly, dog friendly, special notes), "Health" (medical summary, vaccinated, neutered or spayed, FeLV status, FIV status, medication required, microchip number) and "Where the cat is now" (foster contact, foster location and the date the cat went into foster).
+3. Add photos, videos and medical documents if you have them. Photos allow up to 10 files (at least 6 are needed before a cat can be listed), and videos and documents up to 5 each. Photos and documents can be up to 10 MB each and videos up to 20 MB each. A file that is the wrong type or too large is flagged, and you must fix it first.
 4. Press "Add Cat".
 
 Oriel creates the cat with the status Intake and links it to the partner. The partner cannot choose another status or another owner. IBKT staff then review the cat. Oriel returns to "My Cats" with a green message.

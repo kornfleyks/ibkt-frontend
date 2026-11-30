@@ -14,6 +14,8 @@ const STATUS = CATS_STATUS_OPTIONS.STATUS;
 // What the client's own Kitty Profile form asks for.
 export const MIN_PHOTOS = 6;
 export const MIN_VIDEOS = 3;
+// A cat is listed after at least this many months in foster (client brief, 29 Nov 2026).
+export const MIN_FOSTER_MONTHS = 3;
 
 // A cat in one of these statuses was Adoption Ready already (it is only
 // coming back from a match that fell through), so the check does not apply.
@@ -31,10 +33,28 @@ const count = (files) => (Array.isArray(files) ? files.length : 0);
 // A microchip number that is really one (not "N/A", "none" or "-").
 const isChip = (value) => !["", "n/a", "none", "no", "-"].includes(text(value).toLowerCase());
 
+// The date (YYYY-MM-DD) from which a cat has been in foster long enough: today minus the months.
+function fosterCutoff(now = new Date()) {
+  const cutoff = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - MIN_FOSTER_MONTHS, now.getUTCDate()));
+
+  return cutoff.toISOString().slice(0, 10);
+}
+
+// A real date (YYYY-MM-DD) on or before `limit`.
+const dateOnOrBefore = (value, limit) => /^\d{4}-\d{2}-\d{2}/.test(text(value)) && text(value).slice(0, 10) <= limit;
+
 // [{ key, group, label, ok(cat), detail?(cat) }] in the order they are shown.
 const RULES = [
   { key: "gender", group: "Profile", label: "Gender", ok: (cat) => answered(cat.gender) },
   { key: "age", group: "Profile", label: "Age", ok: (cat) => answered(cat.age) },
+  { key: "dateOfBirth", group: "Profile", label: "Date of birth", ok: (cat) => /^\d{4}-\d{2}-\d{2}/.test(text(cat.dateOfBirth)) },
+  {
+    key: "dateIntoFoster",
+    group: "Profile",
+    label: `At least ${MIN_FOSTER_MONTHS} months in foster`,
+    ok: (cat) => dateOnOrBefore(cat.dateIntoFoster, fosterCutoff()),
+    detail: (cat) => (text(cat.dateIntoFoster) ? `in foster since ${text(cat.dateIntoFoster).slice(0, 10)}` : "date into foster not set"),
+  },
   { key: "breed", group: "Profile", label: "Breed", ok: (cat) => answered(cat.breed) },
   { key: "colour", group: "Profile", label: "Colour", ok: (cat) => answered(cat.colour) },
   { key: "energyLevel", group: "Profile", label: "Energy level", ok: (cat) => answered(cat.energyLevel) },
