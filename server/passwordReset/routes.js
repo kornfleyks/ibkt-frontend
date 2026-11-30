@@ -26,7 +26,7 @@ const CLEARED_TOKEN = {
 
 // Only Active accounts, and only once the previous code has expired (one
 // email per 15 minutes per account, which also caps how many of the
-// client's Jotform submissions a stranger can spend on one address).
+// emails a stranger can make us send to one address).
 async function sendResetEmail(email) {
   const user = await findUserByEmail(email);
 
@@ -42,7 +42,7 @@ async function sendResetEmail(email) {
   });
 
   try {
-    await sendResetCode({ email: user.email, code });
+    await sendResetCode({ email: user.email, code, user });
   } catch (err) {
     // Otherwise the unsent code would block a retry until it expired.
     await setUserColumns(user.id, CLEARED_TOKEN).catch((clearErr) =>

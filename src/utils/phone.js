@@ -29,6 +29,26 @@ export function toPhoneForm(phone) {
   };
 }
 
+// The form's { country, number } for a phone number typed as text, for example
+// "+44 7537 175751" from the Wix form. A number with a dialling code gets its
+// country (GB or US for the codes shared by several countries); any other
+// number is kept as typed with the country GB, as the forms start.
+export function phoneFromText(text) {
+  const value = String(text ?? "").trim();
+  const digits = value.replace(/[^\d]/g, "");
+
+  if (!value.startsWith("+") || !digits) return { country: "GB", number: value };
+
+  const longest = Math.max(0, ...COUNTRIES.filter(([, dial]) => digits.startsWith(dial)).map(([, dial]) => dial.length));
+  const matches = COUNTRIES.filter(([, dial]) => dial.length === longest && digits.startsWith(dial));
+
+  if (matches.length === 0) return { country: "GB", number: value };
+
+  const [country, dial] = matches.find(([code]) => code === "GB") ?? matches.find(([code]) => code === "US") ?? matches[0];
+
+  return { country, number: digits.slice(dial.length) };
+}
+
 // "+30 6912345678" for display, or "" when there's no number.
 export function formatPhone(phone) {
   const { country, number } = toPhoneForm(phone);

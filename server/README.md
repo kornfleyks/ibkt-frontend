@@ -525,17 +525,19 @@ returns the saved `preferences`.
 
 ## Password reset (`passwordReset/`)
 
-"Forgot password?" on the login page. The server can't send email, so the
-reset link goes out through the client's hidden Jotform form **IBKT Reset
-Password** (fields Email + Reset Code, owner Notification disabled), whose
-Autoresponder emails `https://kornfleyks.github.io/ibkt-frontend/reset-password?code={resetCode}`.
-Set `JOTFORM_RESET_FORM_ID` to its id (here and on Render).
+"Forgot password?" on the login page. Since 2026-11-30 the reset link is sent
+through Mailgun like the other emails (`sender.js` uses `ibktEmail`): from
+"Itty Bitty Kitty Tails", with the IBKT signature, filed on the Activity Log
+and the email log. The link goes to `/reset-password?code=...` for staff,
+`/rescuer/set-password` for a Rescuer and `/foster/set-password` for a Foster.
+It needs Mailgun and `APP_BASE_URL` to be set. The old hidden Jotform form is no
+longer used, so `JOTFORM_RESET_FORM_ID` can be removed.
 
 - `POST /api/password-reset/request` with `{ email }` - always `{ ok: true }`
   (whether or not the email has an account), and the work happens after the
   answer so its timing doesn't tell either. Only **Active** accounts get an
   email, at most one per 15 minutes: a new one is only sent once the
-  previous code has expired. `503` without `JOTFORM_RESET_FORM_ID`.
+  previous code has expired. `503` when Mailgun or `APP_BASE_URL` is not set.
 - `POST /api/password-reset/confirm` with `{ code, newPassword }` (8+
   characters) - sets the password, removes the code (single use), clears the
   login lockout, signs the account out everywhere and logs a "Password
@@ -543,12 +545,9 @@ Set `JOTFORM_RESET_FORM_ID` to its id (here and on Render).
 
 The Users board's **Password Reset Token** keeps `<sha256 of code>.<expiry
 ms>` (never the code itself); **Password Reset Expiry** shows the same
-expiry in UTC for people reading the board. `sender.js` posts to the form's
-public submit URL like a browser: submissions made through the Jotform API
-are stored but send no emails. That isn't an official API, so a captcha or
-other spam protection added to the form would stop resets (failures are
-logged as "Password reset: request failed."). Submissions stay in the
-client's Jotform inbox. Moving to an email service only replaces `sender.js`.
+expiry in UTC for people reading the board. A failed send is logged as
+"Password reset: request failed." and the unsent code is cleared so the person
+can ask again straight away.
 
 ## Signing out after a password change (`passwordStamp.js`)
 

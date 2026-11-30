@@ -24,10 +24,11 @@ function Frame({ children }) {
     );
 }
 
-// The public page where an approved rescuer signs the Rescuer Agreement,
-// opened from the link in the email (/rescuer-agreement/:code), no sign-in
-// (docs/rescuer-agreement.md). The person ticks at least one point and types
-// their full name. Signing uses the link up and opens the sign-up page.
+// The public page where a partner signs the Rescue Partner Agreement, opened
+// from the link in the email (/rescuer-agreement/:code), no sign-in
+// (docs/rescuer-agreement.md). The person ticks every point and types their
+// full name. Signing uses the link up and opens the Rescue Partner form. Oriel
+// is not mentioned here: the partner learns about it when Mia approves them.
 function RescuerAgreement() {
     const { code } = useParams();
     const navigate = useNavigate();
@@ -68,8 +69,8 @@ function RescuerAgreement() {
     }
 
     async function handleSign() {
-        if (ticked.length === 0) {
-            setError('Tick at least one point to sign.');
+        if (ticked.length !== agreement.points.length) {
+            setError('Tick every point to sign.');
             return;
         }
 
@@ -107,7 +108,7 @@ function RescuerAgreement() {
         return (
             <Frame>
                 <Typography variant="h2" component="h1" sx={{ textAlign: 'center' }}>
-                    Your Rescuer Agreement
+                    Your Rescue Partner Agreement
                 </Typography>
 
                 <Alert severity="warning" sx={{ width: '100%' }}>
@@ -124,18 +125,18 @@ function RescuerAgreement() {
             </Typography>
 
             <Typography variant="h2" component="h1" sx={{ textAlign: 'center', fontSize: { xs: '2.5rem', sm: '3rem' } }}>
-                Your Rescuer Agreement
+                Your Rescue Partner Agreement
             </Typography>
 
             <Typography sx={{ textAlign: 'center', fontSize: '1.0625rem', lineHeight: 1.6 }}>
-                Welcome to the team{agreement.firstName ? `, ${agreement.firstName}` : ''}. One last step: read and sign the agreement. Next, you will receive a form to sign up, and then you can use Oriel.
+                Welcome to the team{agreement.firstName ? `, ${agreement.firstName}` : ''}. This agreement puts our partnership in writing. Read it and sign it below. Next, you will fill in a short form about you and your rescue work, and Mia will review everything and be in touch.
             </Typography>
 
             <FormControl
                 component="div"
                 role="group"
                 aria-labelledby="agreement-points-title"
-                error={Boolean(error) && ticked.length === 0}
+                error={Boolean(error) && ticked.length !== agreement.points.length}
                 disabled={saving}
                 sx={{ width: '100%', bgcolor: 'action.selected', borderRadius: 4, p: 3 }}
             >
@@ -154,7 +155,7 @@ function RescuerAgreement() {
                     ))}
                 </FormGroup>
 
-                <FormHelperText sx={{ mx: 0, mt: 1.5 }}>Tick the points you agree to. You need to tick at least one.</FormHelperText>
+                <FormHelperText sx={{ mx: 0, mt: 1.5 }}>You need to tick every point to sign.</FormHelperText>
             </FormControl>
 
             <Stack spacing={1} sx={{ width: '100%', alignItems: 'center' }}>
@@ -205,7 +206,7 @@ function RescuerAgreement() {
             </Button>
 
             <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
-                You will get a signed copy by email. Oriel keeps a record of the version you signed.
+                You will get a signed copy by email. We keep a record of the version you signed.
             </Typography>
         </Frame>
     );

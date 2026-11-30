@@ -50,7 +50,7 @@ export const FOSTER_FILE_RULES = {
 export const FOSTER_FILE_KINDS = Object.keys(FOSTER_FILE_RULES);
 
 // Where a foster is told to turn for a change (they cannot edit cats).
-export const FOSTER_CONTACT_EMAIL = "support@ittybittykittytails.co.uk";
+export const FOSTER_CONTACT_EMAIL = "info@ittybittykittytails.com";
 
 // The first problem with `file` for `kind` (a FOSTER_FILE_RULES key), or null.
 export function fosterFileProblem(kind, file) {

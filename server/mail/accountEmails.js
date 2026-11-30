@@ -33,7 +33,7 @@ function describe(status, { subject, to, error }) {
 // `target` overrides what the Activity Log entry is filed against (default:
 // the recipient's Users item), for emails to someone with no account yet
 // (mail/rescuerEmails.js). Then no user_id is kept on the email_log row.
-export async function sendOrLog(kind, label, { to, subject, text }, { userId, userName, actorId, actorName, target }) {
+export async function sendOrLog(kind, label, { to, subject, text, html, attachments }, { userId, userName, actorId, actorName, target }) {
   let status;
   let error;
   let messageId;
@@ -43,7 +43,7 @@ export async function sendOrLog(kind, label, { to, subject, text }, { userId, us
     status = "skipped";
   } else {
     try {
-      const result = await sendEmail({ to, subject, text });
+      const result = await sendEmail({ to, subject, text, html, attachments });
       status = "sent";
       messageId = normalizeMessageId(result?.id);
     } catch (err) {

@@ -11,7 +11,7 @@ Each form is shown as a card with its title, a short description and its full li
 
 ## The forms on the page
 
-- "Rescuer Application": a new rescuer applies to work with the charity. It opens only from the sign-up link that a rescuer receives after signing the Rescuer Agreement, so the plain address does not open the form. The application is approved automatically and the rescuer is signed in. An Admin reviews it only if the account could not be created.
+- "Become a Rescue Partner" (the Rescuer Application): a new rescue partner fills it in right after signing the Rescue Partner Agreement. It opens only from the link on the page after signing, so the plain address does not open the form. It has no password. The form waits as a Pending application until Mia (a Super Admin) approves it on the Applications tab, and only then does the partner get an account and the approval email.
 - "Foster Application": a new foster applies with the Foster Compliance and Safeguarding Form. An Admin reviews it, then approves or rejects it.
 - "Pre-Adoption Form": an applicant tells us about themselves and the cat they are interested in. It creates a new application.
 - "Adoption Form and References": the second step for applicants outside the United Arab Emirates, with three personal references. It is added to the applicant's application.

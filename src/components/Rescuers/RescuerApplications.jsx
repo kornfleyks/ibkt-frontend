@@ -24,6 +24,7 @@ import PreAdoptionQuestion from '../ActiveApplications/AddApplicationDialog/PreA
 import { RESCUER_PAGES } from '../../constants/forms/rescuerApplicationForm';
 import { approveRescuerApplication, rejectRescuerApplication } from '../../services/RescuerApplicationService';
 import useDateFormat from '../../hooks/useDateFormat';
+import useAuth from '../../hooks/useAuth';
 import { visibleScrollbarSx } from '../../utils/scrollbarSx';
 
 const FILTERS = ['Pending', 'Approved', 'Rejected', 'All'];
@@ -106,8 +107,9 @@ function ApproveDialog({ application, onClose, onDone }) {
 
             <DialogContent dividers sx={{ '& > * + *': { mt: 2 } }}>
                 <Typography>
-                    This creates their rescuer record and sign-in, and emails {application.email} a link (valid for 7 days) to choose a
-                    password. Their agreement answers are saved as Yes on the record.
+                    This approves them as an IBKT Rescue Partner. It creates their rescuer record and login, and emails {application.email} a
+                    welcome that introduces Oriel, with a link (valid for 7 days) to create their password. Their agreement answers are saved as
+                    Yes on the record.
                 </Typography>
 
                 {error && <Alert severity="error">{error}</Alert>}
@@ -189,6 +191,8 @@ function RejectDialog({ application, onClose, onDone }) {
 // page; `onChanged` makes it (and the rescuers list) load again.
 function RescuerApplications({ applications, loading, error, onChanged, setNotice }) {
     const { formatDateTime } = useDateFormat();
+    // Only Mia (a Super Admin) approves or declines a partner.
+    const { isSuperAdmin } = useAuth();
     const [filter, setFilter] = useState('Pending');
     const [viewing, setViewing] = useState(null);
     const [approving, setApproving] = useState(null);
@@ -205,7 +209,7 @@ function RescuerApplications({ applications, loading, error, onChanged, setNotic
         setNotice(
             warning
                 ? `${name} is approved, but ${warning} Use "Resend sign-in link" on their row to send it again.`
-                : `${name} is approved. They have been emailed a link to choose their password.`,
+                : `${name} is approved. They have been emailed a link to create their login.`,
         );
         onChanged();
     }
@@ -267,14 +271,14 @@ function RescuerApplications({ applications, loading, error, onChanged, setNotic
                                                 View
                                             </Button>
 
-                                            {application.status === 'Pending' && (
+                                            {isSuperAdmin && application.status === 'Pending' && (
                                                 <>
                                                     <Button size="small" color="success" onClick={() => setApproving(application)}>
                                                         Approve
                                                     </Button>
 
                                                     <Button size="small" color="error" onClick={() => setRejecting(application)}>
-                                                        Reject
+                                                        Decline
                                                     </Button>
                                                 </>
                                             )}

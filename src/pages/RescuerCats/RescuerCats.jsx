@@ -3,7 +3,6 @@ import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { Alert, Button, Card, CardContent, Chip, CircularProgress, Stack, Typography } from '@mui/material';
 
 import PageHeader from '../../components/PageHeader';
-import ShareCatFormButton from '../../components/CatForm/ShareCatFormButton';
 import InviteCatFormButton from '../../components/CatForm/InviteCatFormButton';
 import { getMyCats } from '../../services/RescuerPortalService';
 import { PORTAL_CONTACT_EMAIL } from '../../constants/rescuerPortal';
@@ -11,6 +10,26 @@ import useDateFormat from '../../hooks/useDateFormat';
 
 function plural(count, word) {
     return `${count} ${word}${count === 1 ? '' : 's'}`;
+}
+
+const WELCOME_KEY = 'oriel-rescuer-welcome-seen';
+
+// The welcome is shown on the first visit from this browser. Storage can be
+// blocked, then the welcome simply shows each time.
+function welcomeSeen() {
+    try {
+        return localStorage.getItem(WELCOME_KEY) === '1';
+    } catch {
+        return false;
+    }
+}
+
+function rememberWelcome() {
+    try {
+        localStorage.setItem(WELCOME_KEY, '1');
+    } catch {
+        // Not remembered: the welcome shows again next time.
+    }
 }
 
 // The portal's home: the cats this rescuer has added, read-only. Nothing
@@ -23,6 +42,14 @@ function RescuerCats() {
     const [cats, setCats] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [showWelcome, setShowWelcome] = useState(() => !welcomeSeen());
+
+    function dismissWelcome() {
+        rememberWelcome();
+        setShowWelcome(false);
+    }
+
+    const rehomed = cats.filter((cat) => cat.status === 'Adopted').length;
 
     useEffect(() => {
         let cancelled = false;
@@ -52,17 +79,77 @@ function RescuerCats() {
         <>
             <PageHeader
                 title="My Cats"
-                subtitle="The cats you have added. To change anything, contact IBKT."
+                subtitle="The cats you have added and where each one is. To change anything, contact IBKT."
                 actions={
                     <Stack direction="row" spacing={1}>
-                        <InviteCatFormButton />
-                        <ShareCatFormButton />
+                        <InviteCatFormButton label="Send the cat form to a foster" variant="outlined" />
                         <Button variant="contained" component={RouterLink} to="/rescuer/add-cat">
-                            Add Cat
+                            Add a cat
                         </Button>
                     </Stack>
                 }
             />
+
+            {showWelcome && (
+                <Card sx={{ mb: 3 }}>
+                    <CardContent>
+                        <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
+                            Welcome to Oriel
+                        </Typography>
+
+                        <Typography sx={{ mb: 1 }}>
+                            Oriel is IBKT's own system. It is where you and IBKT keep every cat you rescue, from the day you add it to the day it goes to its new home.
+                        </Typography>
+
+                        <Typography component="ul" sx={{ mt: 0, mb: 2, pl: 3 }}>
+                            <li>Add each cat you want to rehome.</li>
+                            <li>Keep each cat's details up to date.</li>
+                            <li>See where each cat is on the way to a new home.</li>
+                        </Typography>
+
+                        <Button size="small" variant="contained" onClick={dismissWelcome}>
+                            Got it
+                        </Button>
+                    </CardContent>
+                </Card>
+            )}
+
+            {!loading && !error && (
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
+                    <Card sx={{ flex: 1 }}>
+                        <CardContent>
+                            <Typography variant="h4" component="p">
+                                {cats.length}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                {cats.length === 1 ? 'Cat with IBKT' : 'Cats with IBKT'}
+                            </Typography>
+                        </CardContent>
+                    </Card>
+
+                    <Card sx={{ flex: 1 }}>
+                        <CardContent>
+                            <Typography variant="h4" component="p">
+                                {rehomed}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Rehomed through IBKT
+                            </Typography>
+                        </CardContent>
+                    </Card>
+
+                    <Card sx={{ flex: 2 }}>
+                        <CardContent>
+                            <Typography variant="subtitle1" component="p" sx={{ fontWeight: 700 }}>
+                                Tasks you owe
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Nothing to do right now. When IBKT needs something from you, with a deadline, it will show here.
+                            </Typography>
+                        </CardContent>
+                    </Card>
+                </Stack>
+            )}
 
             {notice && (
                 <Alert severity="success" sx={{ mb: 2 }}>

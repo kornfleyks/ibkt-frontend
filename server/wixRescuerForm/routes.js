@@ -2,6 +2,7 @@ import express from "express";
 import { secretMatches } from "../secretMatch.js";
 import { isDatabaseEnabled } from "../database/db.js";
 import { answer, HttpError } from "../httpAnswer.js";
+import { userById } from "../database/usersStore.js";
 import { insertSubmission, listSubmissions } from "./store.js";
 import { pullRescuerSubmissions, wixPullConfigured } from "./pull.js";
 
@@ -26,6 +27,26 @@ const WEBHOOK_SECRET = process.env.WIX_WEBHOOK_SECRET;
 const MAX_BODY_BYTES = 100 * 1024;
 
 const readBody = [express.json({ limit: MAX_BODY_BYTES }), express.urlencoded({ extended: false, limit: MAX_BODY_BYTES })];
+
+// An approved partner is "active" once they have signed in at least once. A
+// failed lookup leaves the stage as "approved".
+async function withActiveStage(submissions) {
+  return Promise.all(
+    submissions.map(async ({ applicationUserId, ...submission }) => {
+      if (!applicationUserId || submission.stage !== "approved") return submission;
+
+      try {
+        const user = await userById(applicationUserId);
+
+        return user?.lastLoginIso ? { ...submission, stage: "active" } : submission;
+      } catch (err) {
+        console.error("Wix rescuer submissions: couldn't read the partner's account.", err.message);
+
+        return submission;
+      }
+    }),
+  );
+}
 
 export function registerWixRescuerFormRoutes(app, { requireAuth, requireAdmin }) {
   app.post(
@@ -72,6 +93,6 @@ export function registerWixRescuerFormRoutes(app, { requireAuth, requireAdmin })
   app.get("/api/wix-rescuer-submissions", requireAuth, requireAdmin, (req, res) => {
     if (!isDatabaseEnabled()) return answer(res, Promise.reject(new HttpError(503, "The database isn't switched on.")), "Wix rescuer submissions");
 
-    answer(res, listSubmissions().then((submissions) => ({ submissions })), "Wix rescuer submissions");
+    answer(res, listSubmissions().then(withActiveStage).then((submissions) => ({ submissions })), "Wix rescuer submissions");
   });
 }

@@ -1,4 +1,4 @@
-- [Forgot password via Jotform](forgot-password-via-jotform.md) - reset emails sent by a hidden Jotform form's autoresponder; 15 min codes; JOTFORM_RESET_API_KEY
+- [Forgot password](forgot-password-via-jotform.md) - since 2026-11-30 reset emails go through Mailgun from IBKT (was a hidden Jotform form); 15 min codes
 - [Postman collection upkeep](postman-collection-upkeep.md) - update postman/ collection whenever a server endpoint is added or changed; app endpoints only, no secrets
 - [Send Adoption Form](send-adoption-form.md) - IN PROGRESS: button + UAE/UK-US link, copy/mailto, adoption_form_invites; table CREATED 2026-09-30; not tested yet; email service later
 - [Assigned Volunteer](assigned-volunteer.md) - BUILT 2026-09-30: Users link column, Active Volunteers only, Admin + Case Owner, notification; real assignment not tried yet
@@ -10,5 +10,6 @@
 - [Jotform step 3](jotform-step3.md) - BUILT 2026-10-01: UAE / Reference Check / contracts handlers, 30-min safety net; dev:all watch mode restarts on edits
 - [Review items](review-items.md) - BUILT 2026-10-04: /client-review page (billkifonidis@gmail.com only), punch-list of questions/flags with stored answers
 - [Super Admin role](super-admin-role.md) - BUILT 2026-10-04: Admin-and-more role for billkifonidis@gmail.com + support@ittybittykittytails.co.uk, fully protected on Users page
-- [Rescuer onboarding design](rescuer-onboarding-design.md) - DESIGN ONLY 2026-10-16: application form, approve/reject emails, Rescuer login + read-only portal; 9 open points in docs/rescuer-onboarding.md
+- [Rescuer onboarding design](rescuer-onboarding-design.md) - BUILT Oct to Nov 2026: application form, approve/reject emails, Rescuer login + read-only portal; approval order changed 2026-11-30 (see next line)
+- [Rescue partner flow 2026-11-30](rescue-partner-flow-2026-11-30.md) - section 1 of Mia's brief built, uncommitted: Super Admin approves, no password on the form, IBKT-branded emails, Decline, invite existing rescuer
 - [Security tasks go to Client Review](security-tasks-go-to-client-review.md) - standing rule 2026-11-26: every security finding or task is an item of category security on /client-review

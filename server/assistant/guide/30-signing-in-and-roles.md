@@ -36,7 +36,7 @@ The new account has the status Pending and the role Volunteer. It cannot sign in
 4. On the "Choose a New Password" page, type "New Password" and "Confirm New Password" (at least 8 characters) and press "Set New Password".
 5. Oriel returns you to the sign-in page. Sign in with the new password.
 
-Oriel shows the same message whether or not the email belongs to an account, so the page does not reveal who has an account. Only active accounts receive the email. Oriel sends at most one reset email every 15 minutes, so if the email does not arrive, check the spam folder and wait 15 minutes before asking for another. Resetting a password signs the account out on every device.
+Oriel shows the same message whether or not the email belongs to an account, so the page does not reveal who has an account. Only active accounts receive the email. Oriel sends at most one reset email every 15 minutes, so if the email does not arrive, check the spam folder and wait 15 minutes before asking for another. Resetting a password signs the account out on every device. The email comes from "Itty Bitty Kitty Tails" and ends with the IBKT team signature. Its button "Choose a new password" works once and for 15 minutes, and it opens the right page for the account, so rescue partners and fosters land on their own sign-in pages.
 
 If the reset link opens a page that says the link is incomplete, press "request a new one" and start again.
 

@@ -1,6 +1,6 @@
-# In-app assistant (Quinnie)
+# In-app assistant (Queenie)
 
-Staff can open a chat bubble at the bottom right of the staff app and ask Quinnie, the assistant, how Oriel works. Quinnie is Claude with instructions and a guide. Quinnie explains features. It cannot see any data of Oriel and cannot take any action.
+Staff can open a chat bubble at the bottom right of the staff app and ask Queenie, the assistant, how Oriel works. Queenie is Claude with instructions and a guide. Queenie explains features. It cannot see any data of Oriel and cannot take any action.
 
 ## How it works
 

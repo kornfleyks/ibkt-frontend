@@ -170,6 +170,40 @@ export async function insertSubmission(payload) {
   return rows[0] ? { id: String(rows[0].id) } : null;
 }
 
+// The form name of a request made by IBKT for an existing partner, not by Wix.
+export const INVITED_FORM_NAME = "Invited by IBKT";
+
+// A request for an existing partner (docs/rescuer-agreement.md), so that the
+// agreement and the Rescue Partner form work the same way as for a Wix request.
+// No pack email is sent for it. Resolves to { id }.
+export async function insertInvitedSubmission({ firstName, lastName, email }) {
+  const { rows } = await query(
+    `insert into wix_rescuer_submissions (delivery_key, form_name, submitted_at, full_name, first_name, last_name, email, answers)
+     values ($1, $2, now(), $3, $4, $5, $6, '[]'::jsonb)
+     returning id`,
+    [`invite:${crypto.randomUUID()}`, INVITED_FORM_NAME, `${firstName} ${lastName}`.trim().slice(0, 255), firstName.slice(0, 255), lastName.slice(0, 255), email.slice(0, 320)],
+  );
+
+  return { id: String(rows[0].id) };
+}
+
+// Marks a request declined, unless an agreement was already sent for it.
+// Resolves to true when it was marked.
+export async function declineSubmission(id, byName) {
+  const { rowCount } = await query(
+    `update wix_rescuer_submissions s set declined_at = now(), declined_by_name = $2
+      where s.id = $1 and s.declined_at is null
+        and not exists (select 1 from rescuer_agreements a where a.submission_id = s.id)`,
+    [Number(id), byName],
+  );
+
+  return rowCount > 0;
+}
+
+export async function recordDeclineEmail(id, { status, error }) {
+  await query("update wix_rescuer_submissions set decline_email_status = $2, decline_email_error = $3 where id = $1", [Number(id), status, error ? String(error).slice(0, 500) : null]);
+}
+
 // One stored submission as its row, or null.
 export async function getSubmission(id) {
   const { rows } = await query("select * from wix_rescuer_submissions where id = $1", [Number(id)]);
@@ -198,15 +232,40 @@ function agreementOf(row) {
   };
 }
 
-// Newest first, for an Admin to see what Wix is sending.
+// Where a request is on the way to being a Rescue Partner: "applied",
+// "declined", "sent" (agreement sent), "expired" (the agreement link ran out),
+// "signed" (agreement signed; the form may or may not be in), "approved" (Mia
+// approved the form) or "active" (the partner has signed in).
+function stageOf(row, agreement) {
+  if (row.declined_at || row.application_status === "Rejected") return "declined";
+  if (row.application_status === "Approved") return "approved";
+
+  switch (agreement.status) {
+    case "none":
+      return "applied";
+    case "sent":
+    case "expired":
+      return agreement.status;
+    default:
+      return "signed";
+  }
+}
+
+// Newest first, for an Admin to see what Wix is sending. `application` is the
+// newest Rescue Partner form with the same email (rescuer_applications); its
+// user id lets the caller tell Approved from Active.
 export async function listSubmissions(limit = 50) {
   const { rows } = await query(
     `select s.*,
             a.id as agreement_id, a.expires_at as agreement_expires_at, a.signed_at as agreement_signed_at, a.signed_name as agreement_signed_name,
             a.signup_expires_at as agreement_signup_expires_at, a.signup_used_at as agreement_signup_used_at,
-            a.email_status as agreement_email_status, a.email_error as agreement_email_error, a.email_at as agreement_email_at
+            a.email_status as agreement_email_status, a.email_error as agreement_email_error, a.email_at as agreement_email_at,
+            ra.status as application_status, ra.user_id as application_user_id
        from wix_rescuer_submissions s
        left join rescuer_agreements a on a.submission_id = s.id
+       left join lateral (
+         select status, user_id from rescuer_applications where lower(email) = lower(s.email) order by id desc limit 1
+       ) ra on s.email is not null
       order by s.received_at desc
       limit $1`,
     [limit],
@@ -214,6 +273,13 @@ export async function listSubmissions(limit = 50) {
 
   return rows.map((row) => ({
     agreement: agreementOf(row),
+    stage: stageOf(row, agreementOf(row)),
+    applicationUserId: row.application_status === "Approved" && row.application_user_id ? String(row.application_user_id) : null,
+    declinedAt: row.declined_at,
+    declinedByName: row.declined_by_name,
+    declineEmailStatus: row.decline_email_status,
+    declineEmailError: row.decline_email_error,
+    invited: row.form_name === INVITED_FORM_NAME,
     id: String(row.id),
     wixSubmissionId: row.wix_submission_id,
     collectionId: row.collection_id,

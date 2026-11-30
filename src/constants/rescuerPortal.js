@@ -13,7 +13,7 @@ export const PORTAL_FILE_RULES = {
 export const NEW_CATS_PER_DAY = 20;
 
 // Where a rescuer is told to turn for a change (they can't edit cats).
-export const PORTAL_CONTACT_EMAIL = "support@ittybittykittytails.co.uk";
+export const PORTAL_CONTACT_EMAIL = "info@ittybittykittytails.com";
 
 // The first problem with `file` for `kind` (a PORTAL_FILE_RULES key), or null.
 export function fileProblem(kind, file) {

@@ -2,8 +2,8 @@ import { RESCUER_FORM_ID, WORDING_VERSION, rescuerAnswersErrors, cleanRescuerAns
 import { clientKey } from "../clientAddress.js";
 import { NOTIFICATIONS_STATUS_OPTIONS } from "../../src/constants/statuses/notificationsStatuses.js";
 import { USERS } from "../../src/constants/boards/users.js";
-import { isAdminRole } from "../../src/constants/roles.js";
-import { getUserDirectory } from "../auth.js";
+import { isSuperAdminRole } from "../../src/constants/roles.js";
+import { getUserDirectory, requireSuperAdmin } from "../auth.js";
 import { logActivity } from "../activityLog.js";
 import { createNotification } from "../notifications.js";
 import { isDatabaseEnabled } from "../database/db.js";
@@ -29,21 +29,21 @@ import { claimSignup, releaseSignup } from "../rescuerAgreement/store.js";
 // Rescuer onboarding (docs/rescuer-onboarding.md).
 //
 // Public (no sign-in):
-//   POST /api/public/rescuer-applications   { answers, password, website, signupCode }
-//     -> { ok, status: "approved" | "pending" }
-//     signupCode is the sign-up link the person got after signing the Rescuer
-//     Agreement (rescuerAgreement/); without a valid one the answer is 403.
-//     The link is used up, and the account is made for the agreement's email.
-//     "approved": the account exists and the password works, so the page
-//     signs the rescuer in. "pending": the application is saved but the
-//     account could not be made (for example the email already has an
-//     account), so an Admin finishes it on the Applications tab.
+//   POST /api/public/rescuer-applications   { answers, website, signupCode }
+//     -> { ok, status: "pending" }
+//     signupCode is the link to the form the person got after signing the Rescue
+//     Partner Agreement (rescuerAgreement/); without a valid one the answer is
+//     403. The link is used up, and the application is for the agreement's
+//     email. No account is made and no password is asked: the application waits
+//     as Pending until Mia approves it (client brief, 26 Nov 2026).
 //
-// Admin (the Applications tab and Add Rescuer on the Rescuers page):
+// Super Admin only (Mia decides; the Applications tab of the Rescuers page):
+//   POST /api/rescuer-applications/:id/approve    makes the account and emails the login link
+//   POST /api/rescuer-applications/:id/reject     { reason }
+//
+// Admin:
 //   GET  /api/rescuer-applications[?status=]
 //   GET  /api/rescuer-applications/:id
-//   POST /api/rescuer-applications/:id/approve
-//   POST /api/rescuer-applications/:id/reject     { reason }
 //   POST /api/admin/rescuers                      { firstName, lastName, email, ... }
 //   POST /api/admin/rescuers/:userId/resend-link
 //
@@ -60,9 +60,6 @@ const HOUR_MS = 60 * 60 * 1000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STATUSES = ["Pending", "Approved", "Rejected"];
 const MAX_REASON = 1000;
-const MIN_PASSWORD_LENGTH = 8;
-const MAX_PASSWORD_LENGTH = 200;
-const AUTOMATIC_REVIEWER = { id: "automatic", name: "Automatic approval" };
 const TARGET_BOARD = "rescuer_applications";
 const APPLICANT = { id: "applicant", name: "Rescuer application" };
 
@@ -75,12 +72,12 @@ function reply(res, err, what) {
   return res.status(500).json({ error: `Failed to ${what}.` });
 }
 
-// Every Active Admin gets a bell notification for a new application. Never
-// throws: the application is already saved.
+// Every Active Super Admin (the people who approve) gets a bell notification for
+// a new application. Never throws: the application is already saved.
 async function notifyAdminsOfApplication({ id, firstName, lastName }) {
   try {
     const name = `${firstName} ${lastName}`.trim();
-    const admins = (await getUserDirectory()).filter((user) => isAdminRole(user.role) && user.accountStatus === "Active");
+    const admins = (await getUserDirectory()).filter((user) => isSuperAdminRole(user.role) && user.accountStatus === "Active");
 
     for (const admin of admins) {
       createNotification({
@@ -93,7 +90,7 @@ async function notifyAdminsOfApplication({ id, firstName, lastName }) {
       });
     }
   } catch (err) {
-    console.error("Rescuer application: couldn't notify the Admins.", err.message);
+    console.error("Rescuer application: couldn't notify the Super Admins.", err.message);
   }
 }
 
@@ -139,42 +136,6 @@ function personFromApplication(application) {
   };
 }
 
-// Approval without an Admin: a new application becomes a rescuer account
-// straight away, with the password the person chose on the form. True when
-// the account was made. On any failure the application is left Pending (so
-// an Admin can approve or reject it) and this returns false; it never
-// throws, because the application is already saved.
-async function approveAutomatically(applicationId, password) {
-  if (!isDatabaseBoard("rescuers") || !isDatabaseBoard("users")) return false;
-
-  let claimed = false;
-
-  try {
-    const application = await getApplication(applicationId);
-
-    claimed = await claimApplication(applicationId);
-
-    if (!claimed) return false;
-
-    await createRescuerAccount(personFromApplication(application), {
-      password,
-      onProgress: (progress) => saveProgress(applicationId, progress),
-    });
-
-    await markDecided(applicationId, { status: "Approved", reviewer: AUTOMATIC_REVIEWER });
-    claimed = false;
-    logDecision({ actor: AUTOMATIC_REVIEWER, application, actionType: "Approved", verb: "approved" });
-
-    return true;
-  } catch (err) {
-    if (!(err instanceof ApprovalError)) console.error("Rescuer application: automatic approval failed:", err);
-
-    if (claimed) await releaseApplication(applicationId).catch(() => {});
-
-    return false;
-  }
-}
-
 function requireRescuerBoards(req, res, next) {
   if (isDatabaseBoard("rescuers") && isDatabaseBoard("users")) return next();
 
@@ -191,7 +152,6 @@ export function registerRescuerOnboardingRoutes(app, { requireAuth, requireAdmin
     if (req.body?.website) return res.json({ ok: true });
 
     const answers = req.body?.answers;
-    const password = req.body?.password;
     const signupCode = req.body?.signupCode;
 
     // Only a person who signed the Rescuer Agreement has a sign-up link
@@ -200,10 +160,6 @@ export function registerRescuerOnboardingRoutes(app, { requireAuth, requireAdmin
 
     if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
       return res.status(400).json({ error: "The form answers are missing." });
-    }
-
-    if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
-      return res.status(400).json({ error: `Choose a password of at least ${MIN_PASSWORD_LENGTH} characters.` });
     }
 
     const errors = rescuerAnswersErrors(answers);
@@ -247,10 +203,7 @@ export function registerRescuerOnboardingRoutes(app, { requireAuth, requireAdmin
       // emailed, and the person is told their application was received.
       if (!saved) return res.json({ ok: true, status: "pending" });
 
-      if (await approveAutomatically(saved.id, password)) return res.json({ ok: true, status: "approved" });
-
-      // The account could not be made: the application stays Pending for an
-      // Admin, who is notified, and the applicant is told it was received.
+      // The application waits for Mia: she is notified and the applicant is told it was received.
       sendRescuerApplicationReceivedEmail({ applicationId: saved.id, email: clean.email, firstName: clean.firstName, lastName: clean.lastName });
       notifyAdminsOfApplication({ id: saved.id, firstName: clean.firstName, lastName: clean.lastName });
 
@@ -288,7 +241,7 @@ export function registerRescuerOnboardingRoutes(app, { requireAuth, requireAdmin
 
   // Creates the Rescuers record and the login, sends the set-password link.
   // Safe to repeat after a failure: what was already made is reused.
-  app.post("/api/rescuer-applications/:id/approve", requireAuth, requireAdmin, requireRescuerBoards, async (req, res) => {
+  app.post("/api/rescuer-applications/:id/approve", requireAuth, requireSuperAdmin, requireRescuerBoards, async (req, res) => {
     const actor = actorOf(req);
     let claimed = false;
 
@@ -332,7 +285,7 @@ export function registerRescuerOnboardingRoutes(app, { requireAuth, requireAdmin
   });
 
   // Body: { reason } - included in the rejection email.
-  app.post("/api/rescuer-applications/:id/reject", requireAuth, requireAdmin, async (req, res) => {
+  app.post("/api/rescuer-applications/:id/reject", requireAuth, requireSuperAdmin, async (req, res) => {
     const actor = actorOf(req);
     const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
     let claimed = false;

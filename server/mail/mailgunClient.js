@@ -29,10 +29,21 @@ export function normalizeMessageId(value) {
   return String(value ?? "").replace(/[<>]/g, "");
 }
 
-// from defaults to the sandbox domain's postmaster; pass a real "from" once
-// a verified domain exists. Resolves to Mailgun's { id, message } - id is
-// this send's message id, for recording in email_log.
-export async function sendEmail({ to, subject, text, html, from = `Oriel <postmaster@${DOMAIN}>` }) {
+// Every email comes from IBKT, never from "Oriel" or a person (client rule,
+// 29 Nov 2026): the sender name is "Itty Bitty Kitty Tails", the address is
+// MAIL_FROM_ADDRESS (default: the postmaster of the sending domain) and
+// replies go to MAIL_REPLY_TO (default info@ittybittykittytails.com).
+const SENDER_NAME = "Itty Bitty Kitty Tails";
+const DEFAULT_REPLY_TO = "info@ittybittykittytails.com";
+
+function defaultFrom() {
+  return `${SENDER_NAME} <${process.env.MAIL_FROM_ADDRESS?.trim() || `postmaster@${DOMAIN}`}>`;
+}
+
+// `attachments` is a list of { filename, data (Buffer), contentType }.
+// Resolves to Mailgun's { id, message } - id is this send's message id, for
+// recording in email_log.
+export async function sendEmail({ to, subject, text, html, from = defaultFrom(), replyTo = process.env.MAIL_REPLY_TO?.trim() || DEFAULT_REPLY_TO, attachments }) {
   if (!isMailerConfigured()) {
     throw new Error("Mailgun isn't configured (MAILGUN_API_SANDBOX_KEY / MAILGUN_SANDBOX_DOMAIN missing).");
   }
@@ -41,5 +52,9 @@ export async function sendEmail({ to, subject, text, html, from = `Oriel <postma
     throw new Error("sendEmail needs to, subject, and text or html.");
   }
 
-  return client.messages.create(DOMAIN, { from, to, subject, text, html });
+  const message = { from, to, subject, text, html, "h:Reply-To": replyTo };
+
+  if (attachments?.length) message.attachment = attachments;
+
+  return client.messages.create(DOMAIN, message);
 }

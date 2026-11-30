@@ -21,7 +21,7 @@ function outcomeOf(email) {
 // person a single-use link to the Add Cat form (it expires after 3 days).
 // The server records who sent it. Shown to rescuers, Admins and Super Admins
 // (the server checks the role too).
-function InviteCatFormButton() {
+function InviteCatFormButton({ label = 'Invite to Add Cat', variant = 'contained' }) {
     const [open, setOpen] = useState(false);
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
@@ -69,8 +69,8 @@ function InviteCatFormButton() {
 
     return (
         <>
-            <Button variant="contained" onClick={() => setOpen(true)}>
-                Invite to Add Cat
+            <Button variant={variant} onClick={() => setOpen(true)}>
+                {label}
             </Button>
 
             <Dialog open={open} onClose={close} maxWidth="sm" fullWidth>

@@ -63,7 +63,7 @@ function checkLimits(userId, settings, now = Date.now()) {
     today.count = 0;
   }
 
-  if (today.count >= settings.maxPerDay) throw new AssistantError(429, "Quinnie has reached the limit for today. Try again tomorrow.");
+  if (today.count >= settings.maxPerDay) throw new AssistantError(429, "Queenie has reached the limit for today. Try again tomorrow.");
 
   const recent = (perUser.get(userId) ?? []).filter((time) => now - time < HOUR_MS);
 
@@ -119,7 +119,7 @@ function client() {
 export async function answerQuestion({ user, messages }) {
   const settings = assistantSettings();
 
-  if (!settings.enabled) throw new AssistantError(503, "Quinnie is not switched on on this server.");
+  if (!settings.enabled) throw new AssistantError(503, "Queenie is not switched on on this server.");
 
   const conversation = cleanConversation(messages);
 
@@ -145,7 +145,7 @@ export async function answerQuestion({ user, messages }) {
   } catch (err) {
     console.error("Assistant: Claude failed.", err.message);
     await recordAiUsage({ provider: "anthropic", model: settings.model, ok: false, error: err.message });
-    throw new AssistantError(502, "Quinnie could not answer. Try again in a moment.");
+    throw new AssistantError(502, "Queenie could not answer. Try again in a moment.");
   }
 
   await recordAiUsage({ provider: "anthropic", model: response.model ?? settings.model, usage: response.usage });
@@ -157,7 +157,7 @@ export async function answerQuestion({ user, messages }) {
     .trim();
 
   if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens" || !text) {
-    throw new AssistantError(502, "Quinnie could not answer that. Try asking in a different way.");
+    throw new AssistantError(502, "Queenie could not answer that. Try asking in a different way.");
   }
 
   return text;

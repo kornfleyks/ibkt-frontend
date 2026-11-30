@@ -41,8 +41,9 @@ export function signAgreement(code, { typedName, points }) {
   });
 }
 
-// { firstName, lastName, email } of a sign-up link. Throws (status 404) when
-// the link has expired or was already used.
+// { firstName, lastName, email, phone } of a form link (phone is the text from
+// the Wix form, or null). Throws (status 404) when the link has expired or was
+// already used.
 export function getSignup(code) {
   return publicRequest(`/api/public/rescuer-agreements/signup/${encodeURIComponent(code)}`);
 }
@@ -66,7 +67,8 @@ function withDates(request) {
 }
 
 // The rescuer requests that came from Wix, newest first. Each has `agreement`:
-// { status: "none" | "sent" | "expired" | "signed" | "signedUp", ... }.
+// { status: "none" | "sent" | "expired" | "signed" | "signedUp", ... }, and
+// `stage`: "applied" | "sent" | "expired" | "signed" | "approved" | "active" | "declined".
 export async function getWixRequests() {
   return (await serverGet("/api/wix-rescuer-submissions")).submissions.map(withDates);
 }
@@ -77,7 +79,19 @@ export function approveWixRequest(id) {
   return serverPost(`/api/wix-rescuer-submissions/${id}/agreement`, {});
 }
 
-// A new sign-up link, emailed, for a person who signed and has not signed up.
+// A new link to the Rescue Partner form, emailed, for a person who signed and has not filled it in.
 export function resendSignupLink(id) {
   return serverPost(`/api/wix-rescuer-submissions/${id}/signup-link`, {});
+}
+
+// Declines a request that has no agreement yet and emails the person. Super Admin only.
+// Resolves to { ok, email: { status, error? } }.
+export function declineWixRequest(id) {
+  return serverPost(`/api/wix-rescuer-submissions/${id}/decline`, {});
+}
+
+// Sends the agreement to an existing partner who has no Wix request:
+// { firstName, lastName, email }. Super Admin only. Resolves like approveWixRequest.
+export function inviteExistingRescuer(person) {
+  return serverPost("/api/admin/rescuer-invitations", person);
 }

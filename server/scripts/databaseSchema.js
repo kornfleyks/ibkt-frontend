@@ -545,6 +545,11 @@ await transaction(async (run) => {
     "pack_email_sent_at timestamptz",
     "pack_email_error text",
     "pack_email_transmission_id text",
+    // A Super Admin declined the request after the call (rescuerAgreement/routes.js).
+    "declined_at timestamptz",
+    "declined_by_name text",
+    "decline_email_status text",
+    "decline_email_error text",
   ]) {
     await run(`alter table wix_rescuer_submissions add column if not exists ${column}`);
   }

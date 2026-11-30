@@ -1,5 +1,6 @@
-// The Rescuer Application form (docs/rescuer-onboarding.md): the public page
-// a new rescuer fills in, and what the server checks. The wording is a
+// The "Become a Rescue Partner" form (docs/rescuer-onboarding.md): the public
+// page a new partner fills in after signing the agreement, and what the server
+// checks. The wording is a
 // DRAFT written by us (no rescuer agreement existed) and must be approved by
 // the client before go-live. Questions use the same shape as the Pre-Adoption
 // Form (constants/forms/preAdoptionForm.js), so the same question component
@@ -11,7 +12,7 @@
 import { questionError } from "./preAdoptionForm.js";
 
 export const RESCUER_FORM_ID = "rescuer-application";
-export const WORDING_VERSION = "2026-10-16-draft-1";
+export const WORDING_VERSION = "2026-11-30-draft-2";
 
 const YES_NO = ["Yes", "No"];
 
@@ -38,12 +39,13 @@ export const RESCUER_PAGES = [
   {
     title: "Your rescue work",
     questions: [
+      // Where they rescue and how many cats were asked on the Wix form, so
+      // this is only for what they did not say there (client, 26 Nov 2026).
       {
         key: "catsDescription",
         type: "textarea",
-        label: "Tell us about the cats you rescue and want to rehome",
-        subLabel: "Roughly how many, and where they come from",
-        required: true,
+        label: "Is there more you would like to tell us about your rescue work?",
+        subLabel: "You have already told us where you rescue and how many cats. Add anything else here.",
       },
       {
         key: "groupName",
@@ -81,7 +83,8 @@ export const RESCUER_PAGES = [
     title: "Declaration",
     questions: [
       agreement("declaration", "I confirm that all the information I have given is accurate and truthful."),
-      { key: "typedName", type: "text", label: "Type your full name", subLabel: "This acts as your signature", required: true },
+      // autoComplete off: a browser filling the name in made the label sit on top of the text.
+      { key: "typedName", type: "text", label: "Type your full name", subLabel: "This acts as your signature", required: true, autoComplete: "off" },
     ],
   },
 ];

@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { query } from "../database/db.js";
+import { ibktEmail } from "../mail/ibktEmail.js";
 
 // Sends the rescuer pack email to each new rescuer request read from Wix
 // (pull.js), and records on the row whether it was sent.
@@ -12,6 +13,8 @@ import { query } from "../database/db.js";
 // Settings (server/.env, Render):
 //   WIX_PACK_EMAIL_ENABLED   "true" to send. Without it nothing is sent.
 //   WIX_PACK_URL             the address of the rescuer pack page
+//   WIX_PACK_PASSWORD        optional, the password of the pack page, shown in the email
+//   WIX_PACK_BOOKING_URL     optional, Mia's booking link, shown as a second button
 //   WIX_PACK_SENDER_NAME     optional, default "Itty Bitty Kitty Tails"
 //   WIX_PACK_SENDER_EMAIL    optional, a sender address verified in Wix; without
 //                            it Wix sends from its own no-reply address
@@ -36,28 +39,32 @@ export const packEmailEnabled = () => process.env.WIX_PACK_EMAIL_ENABLED === "tr
 
 const headers = () => ({ Authorization: process.env.WIX_API_KEY, "wix-site-id": process.env.WIX_SITE_ID, "Content-Type": "application/json" });
 
-const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-
 function firstNameOf(row) {
   const name = row.first_name || String(row.full_name ?? "").trim().split(/\s+/)[0];
 
   return name || null;
 }
 
+// The email's wording is a draft until the client's own text (forms document,
+// Form A, "Automatic reply") is added. The booking link and the pack's
+// password come from the server settings, never from the code, and each line
+// is left out while its setting is empty.
 function emailOf(row) {
   const name = firstNameOf(row);
   const link = process.env.WIX_PACK_URL;
+  const bookingUrl = process.env.WIX_PACK_BOOKING_URL?.trim();
+  const password = process.env.WIX_PACK_PASSWORD?.trim();
+  const { html, text } = ibktEmail({
+    paragraphs: [
+      `Hi${name ? ` ${name}` : ""},`,
+      "Thank you for getting in touch about the cats you are helping. Your Rescuer Pack explains how we work with rescuers and what happens next.",
+      ...(password ? [`The pack page asks for a password: ${password}`] : []),
+    ],
+    button: [{ label: "Open the Rescuer Pack", url: link }, ...(bookingUrl ? [{ label: "Book a call with Mia", url: bookingUrl }] : [])],
+    afterButton: ["If you have any questions, reply to this email."],
+  });
 
-  return {
-    subject: "Your Rescuer Pack from Itty Bitty Kitty Tails",
-    html:
-      `<p>Hi${name ? ` ${escapeHtml(name)}` : ""},</p>` +
-      "<p>Thank you for getting in touch about the cats you are helping. Your Rescuer Pack explains how we work with rescuers and what happens next.</p>" +
-      `<p><a href="${escapeHtml(link)}">Open the Rescuer Pack</a></p>` +
-      "<p>If you have any questions, reply to this email.</p>" +
-      "<p>Itty Bitty Kitty Tails</p>",
-    text: `Hi${name ? ` ${name}` : ""},\n\nThank you for getting in touch about the cats you are helping. Your Rescuer Pack explains how we work with rescuers and what happens next.\n\nOpen the Rescuer Pack: ${link}\n\nIf you have any questions, reply to this email.\n\nItty Bitty Kitty Tails`,
-  };
+  return { subject: "Your Rescuer Pack from Itty Bitty Kitty Tails", html, text };
 }
 
 // The same key for the same row, so a repeated send within Wix's window (about an hour) is not a second email.

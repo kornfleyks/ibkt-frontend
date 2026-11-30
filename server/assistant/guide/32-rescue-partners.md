@@ -9,80 +9,87 @@ A rescue partner is someone outside IBKT who rescues cats and wants IBKT to help
 Admins and the Super Admin open the page from the sidebar item "Rescue Partners". Volunteers cannot see it. The page has three tabs, each with a count:
 
 - "Wix requests": people who filled in the rescuer form on the IBKT website. This is the tab that opens first.
-- "Applications": rescuer sign-up forms that need an Admin to review them.
+- "Applications": the "Become a Rescue Partner" forms that wait for Mia to approve them.
 - "Rescue Partners": the rescue partner accounts.
 
 The button "Add Rescue Partner" at the top right adds a rescue partner directly.
 
+Only a Super Admin (Mia) approves or declines a rescue partner. An Admin can see everything on the page but does not see the buttons "Approve and send agreement", "Decline", "Approve" and "Invite existing rescuer".
+
 ## How someone becomes a rescue partner
 
-The normal path has four steps.
+The normal path has these steps.
 
-1. The person fills in the rescuer form on the IBKT website. The request appears in the "Wix requests" tab with the status "Applied". The Oriel team gets in touch with the person, for example for a call.
-2. An Admin decides to accept the person and presses "Approve and send agreement". Oriel emails the person a link to read and sign the Rescuer Agreement.
-3. The person signs the agreement. Oriel then sends them a link to the sign-up form, and sends them a copy of the signed agreement.
-4. The person fills in the sign-up form and chooses a password. Oriel creates their account and signs them in to the rescuer portal straight away. No Admin approval is needed at this step.
+1. The person fills in the rescuer form on the IBKT website. The request appears in the "Wix requests" tab with the status "Applied", and the rescuer pack email goes out. The person then has a call with Mia.
+2. After the call, Mia either presses "Decline" (the person is emailed and the request is closed) or "Approve and send agreement". The second one emails the person a link to read and sign the Rescue Partner Agreement.
+3. The person signs the agreement. They get a copy of the signed agreement by email as PDF files, and the page opens the "Become a Rescue Partner" form.
+4. The person fills in the form. There is no password. They are told that Mia will review it.
+5. Mia opens the "Applications" tab and approves or declines the form.
+6. On approval, the person gets an email "You're approved as an IBKT Rescue Partner". It introduces Oriel and has a button to create their login. They create a password, and then they can sign in.
 
-The "Wix requests" tab shows the line "Applied, Approved, Signed. Signed partners can add cats."
+The partner does not hear about Oriel before the approval email.
 
 ## The Wix requests tab
 
-Use the filter chips "All", "Applied", "Approved" and "Signed" to narrow the list. Each chip shows a count. A request that has not been approved yet is highlighted in a pale red.
+The line at the top reads "Applied, Agreement sent, Signed, Approved, Active." Use the filter chips "All", "Applied", "Agreement sent", "Signed", "Approved", "Active" and "Declined" to narrow the list. Each chip shows a count. A request that has not been decided yet is highlighted in a pale red.
 
-The table has the columns "Rescue partner" (name and email), "Status", "Cats" (how many cats the person wants to rehome), "Next step" and "Action".
+The table has the columns "Rescue partner" (name, email, phone and location), "Status", "Cats" (how many cats the person wants to rehome), "Next step" and "Action". The name stays visible when the table scrolls sideways on a phone.
 
 | Status tag | What it means | Button in "Action" |
 |---|---|---|
-| Applied | Waiting for an Admin decision. | "Approve and send agreement" |
-| Approved | The agreement email was sent and is not signed yet. | "Resend agreement" |
-| Link expired | The agreement link ran out before it was signed. | "Resend agreement" |
-| Signed | The agreement is signed. The tag stays Signed after the person has signed up. | "Resend sign-up link" (until they have signed up) |
+| Applied | Waiting for Mia's decision. | "Approve and send agreement" and "Decline" (Super Admin) |
+| Agreement sent | The agreement email was sent and is not signed yet. | "Resend agreement" (Super Admin) |
+| Link expired | The agreement link ran out before it was signed. | "Resend agreement" (Super Admin) |
+| Signed | The agreement is signed. The form may not be filled in yet. | "Resend form link" (until the form is submitted) |
+| Approved | Mia approved the form. They have not signed in yet. | none |
+| Active | The partner has signed in. | none |
+| Declined | Mia declined the request or the form. | none |
 
-The "Next step" column explains the situation in words, for example when the agreement was sent and until when the link works, or that the person "Signed up and can add cats". If an email could not be sent, the column shows a red note.
+The "Next step" column explains the situation in words, for example when the agreement was sent and until when the link works, or that the form was received and waits for approval. If an email could not be sent, the column shows a red note.
 
 To act on a request:
 
 1. Press the button in the "Action" column. A question opens that names the action and says which email will go out.
-2. Press "Send email" to confirm, or "Cancel".
+2. Press "Send email" (or "Decline and send email") to confirm, or "Cancel".
 3. A green message at the top says the email was sent. If it was not sent, the message says so, and you can press the button again.
 
-Sending the agreement again makes a new link, and the older link stops working. A request without an email address has no button.
+Sending the agreement again makes a new link, and the older link stops working. A request without an email address has no button. A request cannot be declined after an agreement was sent.
+
+### Inviting an existing rescuer
+
+The Super Admin sees the button "Invite existing rescuer" above the list. It asks for a first name, last name and email, and then emails that person the Rescue Partner Agreement without needing a request from the website. After that, the person goes through the same steps as everyone else. The invitation is refused if the email already has an account.
 
 ## The agreement page
 
-The person opens the link from the email and sees the page "Your Rescuer Agreement".
+The person opens the link from the email and sees the page "Your Rescue Partner Agreement".
 
-- "In short" lists the main points. The person ticks the points they agree to and must tick at least one.
+- "In short" lists the main points. The person must tick every point.
 - "Read the full agreement" opens the full document in a new tab. The page also shows its version.
 - The person types their full name under "Type your full name to sign" and presses "Sign the agreement".
-- The link works once. If it is used up or expired, the page says so, and an Admin sends a new one.
+- The link works once. If it is used up or expired, the page says so, and Mia sends a new one.
 
-After signing, the page opens the sign-up form. The person also receives an email with the signed copy and the sign-up link, and Oriel keeps a record of the version they signed.
+After signing, the page opens the "Become a Rescue Partner" form. The person also receives an email with the signed copy as PDF files. That email has no link. Oriel keeps a record of the version they signed.
 
-## The sign-up form
+## The Become a Rescue Partner form
 
-The form is called "Become a Rescuer". It opens only from the sign-up link in the email. Opening the plain address without that link shows a message to contact IBKT. The email address comes from the agreement and cannot be changed.
+The form opens only from the link on the page after signing. Opening the plain address without that link shows a message to contact IBKT. The email address comes from the agreement and cannot be changed. The name and phone number are filled in from the website request.
 
 The form has four steps, "About you", "Your rescue work", "Agreement" and "Declaration". The person moves with "Next" and "Back".
 
 - "About you": first name, last name, email, phone, WhatsApp number (optional), country, city and preferred contact method (Email, WhatsApp or Phone).
-- "Your rescue work": a description of the cats they rescue, the name of their group if any, how they heard about IBKT, and anything else.
+- "Your rescue work": an optional box for anything more about their rescue work (they already said where they rescue and how many cats on the website form), the name of their group if any, how they heard about IBKT, and anything else.
 - "Agreement": a list of statements. The person must answer Yes to each one.
-- "Declaration": a final Yes statement and a typed full name that acts as the signature. On this last step the person also chooses a password and confirms it (at least 8 characters).
+- "Declaration": a final Yes statement and a typed full name that acts as the signature.
 
-The last button is "Submit and Sign In". After it, Oriel creates the account and opens the rescuer portal.
-
-If Oriel cannot create the account automatically, for example because the email already has an account, the person sees "Application Sent" and is told an Admin will review the application. That application then needs an Admin, as described in the next section.
+The last button is "Submit". After it, the page says thank you and that Mia will review the form. No account is made yet.
 
 ## The Applications tab
 
-This tab lists the sign-up forms, with the columns "Name", "Email", "Sent", "Status" and "Actions". Use the chips "Pending", "Approved", "Rejected" and "All" to filter. The chip "Pending" is selected first.
-
-In most cases this tab has nothing pending, because sign-ups are approved automatically. A Pending application is one where the account could not be created.
+This tab lists the forms, with the columns "Name", "Email", "Sent", "Status" and "Actions". Use the chips "Pending", "Approved", "Rejected" and "All" to filter. The chip "Pending" is selected first. Every new form is Pending until Mia decides.
 
 - "View" opens the answers the applicant gave, read-only.
-- "Approve" (Pending only) opens the question "Approve <name>?". Confirming creates the rescue partner record and sign-in, and emails the person a link, valid for 7 days, to choose a password.
-- "Reject" (Pending only) opens the question "Reject <name>?". Type a "Reason" (required, at most 1000 characters). The applicant is emailed the reason and can apply again later.
+- "Approve" (Pending only, Super Admin) opens the question "Approve <name>?". Confirming creates the rescue partner record and login, and emails the person the approval email with a link, valid for 7 days, to create their password.
+- "Decline" (Pending only, Super Admin) opens the question "Reject <name>?". Type a "Reason" (required, at most 1000 characters). The applicant is emailed the reason and can apply again later.
 
 A green message tells you whether the email went out. If it did not, use "Resend sign-in link" on the person's row in the "Rescue Partners" tab.
 
@@ -100,19 +107,23 @@ The partner is created as Active straight away and is emailed a link, valid for 
 
 ## The rescuer portal
 
-Rescue partners sign in on the page "Rescuer Sign In" with their email and password. A new partner who got a "Choose Your Password" link types "Password" and "Confirm Password" (at least 8 characters), presses "Set Password", and then signs in.
+Rescue partners sign in on the page "Rescuer Sign In" with their email and password. A new partner who got the approval email presses "Create your login", then types "Password" and "Confirm Password" (at least 8 characters), presses "Set Password", and then signs in.
 
 The portal has a plain top bar with the links "My Cats" and "Add Cat", the partner's name, and "Sign out". It has no sidebar, search or bell.
 
 ### My Cats
 
-The "My Cats" page lists the cats the partner added. Its subtitle says "The cats you have added. To change anything, contact IBKT." Each card shows the cat's name, its status, the date added, and the number of photos, videos and documents. The page says "You have not added any cats yet." when it is empty. A partner cannot edit a cat after adding it. They contact IBKT, using the support address shown at the bottom of the page.
+The "My Cats" page lists the cats the partner added. Its subtitle says "The cats you have added and where each one is. To change anything, contact IBKT." On the first visit from a browser, a card "Welcome to Oriel" explains what Oriel is and what the partner does here. The partner presses "Got it" to close it.
 
-The page has three buttons: "Add Cat", "Invite to Add Cat" and "Create Shareable Link".
+Under the title are three boxes: how many cats the partner has with IBKT, how many were rehomed through IBKT, and "Tasks you owe". The tasks box says there is nothing to do for now. Tasks with deadlines will appear there once they exist.
+
+Each cat card shows the cat's name, its status (where the cat is in the process), the date added, and the number of photos, videos and documents. The page says "You have not added any cats yet." when it is empty. A partner cannot edit a cat after adding it. They contact IBKT at info@ittybittykittytails.com, the address shown at the bottom of the page.
+
+The page has two buttons: the main button "Add a cat", and "Send the cat form to a foster".
 
 ### Adding a cat
 
-1. Press "Add Cat". The page "Add Cat" says "Tell us about a cat you want to rehome. IBKT will review it."
+1. Press "Add a cat". The page "Add Cat" says "Tell us about a cat you want to rehome. IBKT will review it."
 2. Fill in the form. Only "Name" is required. The sections are "About the cat" (name, gender, age in years, breed, colour), "Personality" (personality, energy level, lap cat, indoor only, child friendly, cat friendly, dog friendly, special notes), "Health" (medical summary, vaccinated, neutered or spayed, FeLV status, FIV status, medication required, microchip number) and "Where the cat is now" (foster contact and foster location).
 3. Add photos, videos and medical documents if you have them. Each kind allows up to 5 files, photos and documents up to 10 MB each and videos up to 20 MB each. A file that is the wrong type or too large is flagged, and you must fix it first.
 4. Press "Add Cat".
@@ -127,9 +138,12 @@ If a file fails to upload, the cat is still added. The green message lists the f
 
 A rescue partner can let another person, such as a foster, fill in the Add Cat form without an account.
 
-- "Invite to Add Cat" asks for the person's full name and email and whether they are a foster or a rescuer, then press "Send Invitation". Oriel emails them a link. The link works for 3 days and for one cat only.
-- "Create Shareable Link" asks "Who is the link for?" with the choices "A foster (the form asks which foster)" and "A rescuer". Press "Create Link". Oriel shows the link and the date it expires. Press "Copy Link" and send it yourself. The link works for one cat only.
+- "Send the cat form to a foster" asks for the person's full name and email and whether they are a foster or a rescuer, then press "Send Invitation". Oriel emails them a link. The link works for 3 days and for one cat only.
+
+Admins and the Super Admin also have "Create Shareable Link" on the "Cats" page. It asks "Who is the link for?" with the choices "A foster (the form asks which foster)" and "A rescuer". Press "Create Link". Oriel shows the link and the date it expires. Press "Copy Link" and send it yourself. The link works for one cat only. Rescue partners do not have this button.
 
 The person opens the link on the page "Add a Cat" and does not need to sign in. If the link is for a foster, the form also asks "Who is fostering this cat?". The person types "Foster's email" and presses "Check". If the foster is found and active, the cat is linked to them. If the email is not found, the person fills in the foster's first name, surname and phone. If a foster record is found but is not active, the person is told to contact IBKT. After sending, the page says "Thank you" and that IBKT will review the cat. A used or expired link shows "This link has expired or has already been used. Ask for a new one."
 
 Staff can also make these links. Admins see "Invite to Add Cat" on the Dashboard and "Create Shareable Link" on the "Cats" page.
+
+The emails that Oriel sends to rescue partners come from "Itty Bitty Kitty Tails", replies go to info@ittybittykittytails.com, and each ends with "The IBKT team" and the team signature.

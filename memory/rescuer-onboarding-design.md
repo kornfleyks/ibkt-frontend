@@ -1,6 +1,6 @@
 ---
 name: rescuer-onboarding-design
-description: STEP 1 BUILT 2026-10-16 (public form, table, received email), steps 2-6 not started - rescuer application form, Admin approve/reject with emails, separate Rescuer login and read-only portal; doc at docs/rescuer-onboarding.md
+description: Rescuer application form, approve/reject with emails, separate Rescuer login and read-only portal; BUILT Oct to Nov 2026, approval order changed 2026-11-30 (see rescue-partner-flow-2026-11-30); doc at docs/rescuer-onboarding.md
 metadata:
   type: project
 ---

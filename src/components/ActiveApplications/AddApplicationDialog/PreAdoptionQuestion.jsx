@@ -297,7 +297,7 @@ function PreAdoptionQuestion({ question, value, onChange = () => {}, error, disa
                     error={Boolean(error)}
                     helperText={helper}
                     onChange={(event) => onChange(event.target.value)}
-                    slotProps={textSlot}
+                    slotProps={question.autoComplete ? { ...textSlot, htmlInput: { autoComplete: question.autoComplete } } : textSlot}
                 />
             );
     }

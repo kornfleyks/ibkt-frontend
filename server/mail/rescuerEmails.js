@@ -1,6 +1,7 @@
 import { USERS } from "../../src/constants/boards/users.js";
 import { sendOrLog } from "./accountEmails.js";
 import { emailName } from "./emailText.js";
+import { ibktEmail } from "./ibktEmail.js";
 
 // Emails of the rescuer onboarding flow (docs/rescuer-onboarding.md). The
 // recipient has no account yet, so each send is filed on the Activity Log
@@ -15,15 +16,22 @@ function target(applicationId) {
   return { ...BOARD, itemId: String(applicationId) };
 }
 
+// Sent when the Rescue Partner form is submitted: it says thank you and that
+// Mia will review. It does not mention Oriel (the partner learns about it in the
+// approval email).
 export function sendRescuerApplicationReceivedEmail({ applicationId, email, firstName, lastName }) {
+  const { html, text } = ibktEmail({
+    paragraphs: [
+      `Hi ${emailName(firstName)},`,
+      "Thank you for signing the agreement and filling in the Rescue Partner form. We have received everything.",
+      "Mia will review it and be in touch.",
+    ],
+  });
+
   return sendOrLog(
     "rescuer_application_received",
-    "Rescuer application received email",
-    {
-      to: email,
-      subject: "We received your rescuer application",
-      text: `Hi ${emailName(firstName)},\n\nThanks for applying to become a rescuer with Itty Bitty Kitty Tails. We have received your application and will review it. You will get another email once we have made a decision.\n\nOriel`,
-    },
+    "Rescue Partner form received email",
+    { to: email, subject: "We received your Rescue Partner form", text, html },
     { userName: emailName(`${firstName} ${lastName}`), actorName: "Applicant", target: target(applicationId) },
   );
 }
@@ -59,16 +67,30 @@ export async function sendRescuerLinkEmail({ kind, applicationId, userId, email,
 
   const validDays = days(expiresAt - Date.now());
   const approved = kind === "approved";
+  const content = approved
+    ? ibktEmail({
+        paragraphs: [
+          `Hi ${emailName(firstName)},`,
+          "Welcome to the team! You are approved as an IBKT Rescue Partner.",
+          "Oriel is IBKT's own system. It is where you add your cats and see where each one is on the way to a new home.",
+          "Here is what happens next: create your login with the button below, then add your first cat. From there, IBKT takes care of the profile, the checks and the travel, and we will keep you updated at every step.",
+        ],
+        button: { label: "Create your login", url: setUrl },
+        afterButton: [`The link works once and for ${validDays} days. If it runs out, reply to this email and we will send a new one. After you have created your password, you can sign in at ${loginUrl}`],
+      })
+    : ibktEmail({
+        paragraphs: [`Hi ${emailName(firstName)},`, `Here is a new link to create your Oriel login. It works once and for ${validDays} days.`],
+        button: { label: "Create your login", url: setUrl },
+        afterButton: [`After you have created your password, you can sign in at ${loginUrl}`],
+      });
 
   return sendOrLog(
     approved ? "rescuer_approved" : "rescuer_link_resent",
-    approved ? "Rescuer approved email" : "Rescuer set-password link email",
+    approved ? "Rescue Partner approved email" : "Rescue Partner set-password link email",
     {
       to: email,
-      subject: approved ? "Your rescuer application has been approved" : "Your Oriel sign-in link",
-      text: approved
-        ? `Hi ${emailName(firstName)},\n\nGood news - your application to become a rescuer with Itty Bitty Kitty Tails has been approved.\n\nTo get started, choose a password here (the link works for ${validDays} days):\n${setUrl}\n\nAfter that you can sign in at:\n${loginUrl}\n\nOnce signed in you can add the cats you are rehoming and see the ones you have added.\n\nOriel`
-        : `Hi ${emailName(firstName)},\n\nHere is a new link to choose your Oriel password (it works for ${validDays} days):\n${setUrl}\n\nAfter that you can sign in at:\n${loginUrl}\n\nOriel`,
+      subject: approved ? "You're approved as an IBKT Rescue Partner" : "Your link to create your login",
+      ...content,
     },
     {
       userName: name,
@@ -80,14 +102,19 @@ export async function sendRescuerLinkEmail({ kind, applicationId, userId, email,
 }
 
 export function sendRescuerRejectedEmail({ applicationId, email, firstName, lastName, reason, actor }) {
+  const { html, text } = ibktEmail({
+    paragraphs: [
+      `Hi ${emailName(firstName)},`,
+      "Thank you for becoming part of the Itty Bitty Kitty Tails family of Rescue Partners and for sending us your form. After reviewing everything, we are not able to approve it at this time.",
+      reason,
+      "You are welcome to get in touch again in the future.",
+    ],
+  });
+
   return sendOrLog(
     "rescuer_rejected",
-    "Rescuer rejected email",
-    {
-      to: email,
-      subject: "About your rescuer application",
-      text: `Hi ${emailName(firstName)},\n\nThank you for applying to become a rescuer with Itty Bitty Kitty Tails. After reviewing your application we are not able to approve it at this time.\n\n${reason}\n\nYou are welcome to apply again in the future.\n\nOriel`,
-    },
+    "Rescue Partner declined email",
+    { to: email, subject: "About your Rescue Partner form", text, html },
     { userName: emailName(`${firstName} ${lastName}`), actorId: actor?.id, actorName: actor?.name, target: target(applicationId) },
   );
 }

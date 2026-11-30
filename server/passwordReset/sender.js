@@ -1,45 +1,40 @@
-// Delivers reset codes - the only file that knows how the email is sent,
-// so moving to an email service later only changes this module.
+import { isMailerConfigured } from "../mail/mailgunClient.js";
+import { sendOrLog } from "../mail/accountEmails.js";
+import { emailName } from "../mail/emailText.js";
+import { ibktEmail } from "../mail/ibktEmail.js";
+import { appLink } from "../mail/rescuerEmails.js";
+import { RESET_CODE_TTL_MINUTES } from "./tokens.js";
+
+// Delivers reset codes - the only file that knows how the email is sent.
 //
-// The server can't send email itself, so this submits the client's hidden
-// "IBKT Reset Password" Jotform form, whose Autoresponder emails the user a
-// link with the code (see README "Password reset"). It posts to the form's
-// public submit URL the way a browser does: submissions made through the
-// Jotform API are stored but send no emails. Not an official API - if
-// Jotform adds a captcha or changes its form, sends fail (and are logged).
+// The email goes through the same Mailgun service as the other emails, from
+// "Itty Bitty Kitty Tails" with the IBKT signature, and is filed on the
+// Activity Log and the email log. It replaced the hidden Jotform form that sent
+// it before (the client is retiring Jotform). The link opens the page of the
+// person's own sign-in: a rescuer's or a foster's page for those roles, the
+// staff reset page for everyone else.
 
-const SUBMIT_URL = "https://submit.jotform.com/submit";
-const FORM_ID = process.env.JOTFORM_RESET_FORM_ID;
-
-// The form's field names, q<question id>_<field name>, as its page has them.
-const FIELDS = {
-  email: "q3_email",
-  code: "q4_resetCode",
-};
+const RESET_PAGES = { Rescuer: "/rescuer/set-password", Foster: "/foster/set-password" };
+const STAFF_RESET_PAGE = "/reset-password";
 
 export function isSenderConfigured() {
-  return Boolean(FORM_ID);
+  return isMailerConfigured() && Boolean(process.env.APP_BASE_URL?.trim());
 }
 
-export async function sendResetCode({ email, code }) {
-  const body = new URLSearchParams({
-    formID: FORM_ID,
-    // Jotform's anti-spam check: its page script sets "<id>-<id>", and the
-    // "website" honeypot must stay empty.
-    simple_spc: `${FORM_ID}-${FORM_ID}`,
-    website: "",
-    submitSource: "form",
-    [FIELDS.email]: email,
-    [FIELDS.code]: code,
+// user: { id, firstName, lastName, role }. Throws when the email was not sent,
+// so the caller can clear the unsent code.
+export async function sendResetCode({ email, code, user }) {
+  const url = appLink(`${RESET_PAGES[user.role] ?? STAFF_RESET_PAGE}?code=${encodeURIComponent(code)}`);
+  const { html, text } = ibktEmail({
+    paragraphs: [
+      `Hi ${emailName(user.firstName)},`,
+      `We received a request to reset the password of your Oriel account. Use the button below to choose a new one. The link works once and for ${RESET_CODE_TTL_MINUTES} minutes.`,
+    ],
+    button: { label: "Choose a new password", url },
+    afterButton: ["If you did not ask for this, you can ignore this email. Your password will not change."],
   });
+  const userName = emailName(`${user.firstName} ${user.lastName}`);
+  const { status, error } = await sendOrLog("password_reset", "Password reset email", { to: email, subject: "Reset your password", text, html }, { userId: user.id, userName });
 
-  const res = await fetch(`${SUBMIT_URL}/${encodeURIComponent(FORM_ID)}`, {
-    method: "POST",
-    body,
-    redirect: "manual",
-  });
-
-  if (res.status >= 400) {
-    throw new Error(`Jotform refused the reset form submission (${res.status} ${res.statusText}).`);
-  }
+  if (status !== "sent") throw new Error(`The reset email was not sent (${status}${error ? `: ${error}` : ""}).`);
 }

@@ -11,7 +11,7 @@ const MAX_LENGTH = 2000;
 let conversation = [];
 
 const INTRO =
-  "Hi, I am Quinnie. I can explain what Oriel can do and how to do it. I cannot see any of your cats, applications or people, so I can only answer questions about how Oriel works.";
+  "Hi, I am Queenie. I can explain what Oriel can do and how to do it. I cannot see any of your cats, applications or people, so I can only answer questions about how Oriel works.";
 
 // The chat bubble at the bottom right of the staff app. It is hidden when the
 // assistant is not switched on on the server.
@@ -65,7 +65,7 @@ function AssistantBubble() {
       remember([...next, { role: "assistant", content: reply }]);
     } catch (err) {
       console.error("The assistant could not answer:", err);
-      setError(err?.message || "Quinnie could not answer.");
+      setError(err?.message || "Queenie could not answer.");
     } finally {
       setWorking(false);
     }
@@ -89,7 +89,7 @@ function AssistantBubble() {
         <Paper
           elevation={8}
           role="dialog"
-          aria-label="Quinnie, the Oriel assistant"
+          aria-label="Queenie, the Oriel assistant"
           sx={{
             position: "fixed",
             right: 16,
@@ -106,7 +106,7 @@ function AssistantBubble() {
         >
           <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 2, py: 1, borderBottom: "1px solid", borderColor: "divider" }}>
             <Typography fontWeight={700} sx={{ flex: 1, lineHeight: "30px" }}>
-              Ask Quinnie
+              Ask Queenie
             </Typography>
 
             <Stack direction="row" alignItems="center" spacing={0.5} sx={{ flexShrink: 0 }}>
@@ -124,7 +124,7 @@ function AssistantBubble() {
                 </Typography>
               )}
 
-              <IconButton size="small" onClick={() => setOpen(false)} aria-label="Close Quinnie">
+              <IconButton size="small" onClick={() => setOpen(false)} aria-label="Close Queenie">
                 <CloseIcon fontSize="small" />
               </IconButton>
             </Stack>
@@ -192,10 +192,10 @@ function AssistantBubble() {
         </Paper>
       )}
 
-      <Tooltip title={open ? "" : "Ask Quinnie how Oriel works"} placement="left">
+      <Tooltip title={open ? "" : "Ask Queenie how Oriel works"} placement="left">
         <Fab
           color="primary"
-          aria-label={open ? "Close Quinnie" : "Open Quinnie"}
+          aria-label={open ? "Close Queenie" : "Open Queenie"}
           onClick={() => setOpen((value) => !value)}
           sx={{ position: "fixed", right: 16, bottom: 16, zIndex: (theme) => theme.zIndex.modal - 1 }}
         >

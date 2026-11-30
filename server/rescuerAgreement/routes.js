@@ -1,26 +1,33 @@
 import { isDatabaseEnabled } from "../database/db.js";
 import { actorOf } from "../database/boardRecords.js";
+import { requireSuperAdmin, findUserByEmail } from "../auth.js";
 import { handle, PortalError } from "../rescuerPortal/routes.js";
-import { getSubmission } from "../wixRescuerForm/store.js";
-import { sendRescuerAgreementEmail, sendRescuerSignedEmail } from "../mail/rescuerAgreementEmails.js";
+import { getSubmission, declineSubmission, recordDeclineEmail, insertInvitedSubmission } from "../wixRescuerForm/store.js";
+import { sendRescuerAgreementEmail, sendRescuerSignedEmail, sendRescuerRequestDeclinedEmail } from "../mail/rescuerAgreementEmails.js";
 import { AGREEMENT, agreementFileHash, agreementLinkMs, signupLinkMs } from "./config.js";
 import { issueAgreement, recordEmail, findOpenAgreement, signAgreement, reissueSignup, findOpenSignup } from "./store.js";
 
-// The Rescuer Agreement (docs/rescuer-agreement.md). After the call, Mia
+// The Rescue Partner Agreement (docs/rescuer-agreement.md). After the call, Mia
 // approves a Wix rescuer request in Oriel, and the person gets a link to the
-// agreement. Signing it makes a link to sign up to Oriel.
+// agreement. Signing it opens the Rescue Partner form (no password); Mia then
+// approves the form (rescuerOnboarding/) and the partner gets a login.
 //
-// Admin (the Rescuers page):
+// Super Admin only (Mia decides; the Rescuers page):
 //   POST /api/wix-rescuer-submissions/:id/agreement    approves: makes the agreement link and emails it
 //        (again for a request not signed yet: a new link, the old one stops working)
-//   POST /api/wix-rescuer-submissions/:id/signup-link  a new sign-up link, emailed, for a signed
-//        agreement whose sign-up link was not used
-//   both -> { ok, expiresAt, email: { status, error? } }
+//   POST /api/wix-rescuer-submissions/:id/decline      declines a request that has no agreement yet, emails the person
+//   POST /api/admin/rescuer-invitations                { firstName, lastName, email }: sends the agreement to an
+//        existing partner who has no Wix request
+//   each -> { ok, expiresAt, email: { status, error? } }
+//
+// Admin:
+//   POST /api/wix-rescuer-submissions/:id/signup-link  a new link to the form, emailed, for a signed
+//        agreement whose form link was not used
 //
 // Public (the code in the address is the only credential):
 //   GET  /api/public/rescuer-agreements/:code          -> { firstName, version, date, file, points, expiresAt }
 //   POST /api/public/rescuer-agreements/:code/sign     { typedName, points: [ids] } -> { ok, signupCode }
-//   GET  /api/public/rescuer-agreements/signup/:code   -> { firstName, lastName, email } of the sign-up link
+//   GET  /api/public/rescuer-agreements/signup/:code   -> { firstName, lastName, email, phone } of the form link
 //
 // How long the links work is set by RESCUER_AGREEMENT_LINK_DAYS and
 // RESCUER_SIGNUP_LINK_DAYS (config.js). The sign-up link is used up by the
@@ -50,6 +57,7 @@ async function requestOf(req) {
 
   if (!row) throw new PortalError("Request not found.", 404);
   if (!row.email) throw new PortalError("This request has no email address.", 400);
+  if (row.declined_at) throw new PortalError("This request was declined.", 409);
 
   const parts = String(row.full_name ?? "").trim().split(/\s+/).filter(Boolean);
 
@@ -65,38 +73,81 @@ function agreementPoint(id) {
   return AGREEMENT.points.find((point) => point.id === id);
 }
 
+// Makes the agreement link for a request and emails it.
+async function issueAndSend(req, person, { existing = false } = {}) {
+  const issued = await issueAgreement({
+    submissionId: person.id,
+    email: person.email,
+    firstName: person.firstName,
+    lastName: person.lastName,
+    ttlMs: agreementLinkMs(),
+    createdById: req.user.sub,
+    createdByName: `${req.user.firstName} ${req.user.lastName}`.trim(),
+  });
+
+  if (!issued) throw new PortalError("This person has already signed the agreement.", 409);
+
+  const sent = await sendRescuerAgreementEmail({
+    agreementId: issued.id,
+    email: person.email,
+    firstName: person.firstName,
+    code: issued.code,
+    expiresAt: issued.expiresAt,
+    existing,
+    actor: actorOf(req),
+  });
+
+  await recordEmail(issued.id, sent);
+
+  return { ok: true, expiresAt: issued.expiresAt, email: { status: sent.status, error: sent.error } };
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const text = (value, max) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "");
+
 export function registerRescuerAgreementRoutes(app, { requireAuth, requireAdmin }) {
-  app.post("/api/wix-rescuer-submissions/:id/agreement", requireAuth, requireAdmin, requireDatabase, (req, res) =>
+  app.post("/api/wix-rescuer-submissions/:id/agreement", requireAuth, requireSuperAdmin, requireDatabase, (req, res) =>
+    handle(res, async () => issueAndSend(req, await requestOf(req)), "rescuer agreement approval"),
+  );
+
+  app.post("/api/wix-rescuer-submissions/:id/decline", requireAuth, requireSuperAdmin, requireDatabase, (req, res) =>
     handle(
       res,
       async () => {
         const person = await requestOf(req);
-        const issued = await issueAgreement({
-          submissionId: person.id,
-          email: person.email,
-          firstName: person.firstName,
-          lastName: person.lastName,
-          ttlMs: agreementLinkMs(),
-          createdById: req.user.sub,
-          createdByName: `${req.user.firstName} ${req.user.lastName}`.trim(),
-        });
+        const actor = actorOf(req);
 
-        if (!issued) throw new PortalError("This person has already signed the agreement.", 409);
+        if (!(await declineSubmission(person.id, actor.name))) throw new PortalError("This request can no longer be declined. An agreement was already sent.", 409);
 
-        const sent = await sendRescuerAgreementEmail({
-          agreementId: issued.id,
-          email: person.email,
-          firstName: person.firstName,
-          code: issued.code,
-          expiresAt: issued.expiresAt,
-          actor: actorOf(req),
-        });
+        const sent = await sendRescuerRequestDeclinedEmail({ requestId: person.id, email: person.email, firstName: person.firstName, actor });
 
-        await recordEmail(issued.id, sent);
+        await recordDeclineEmail(person.id, sent);
 
-        return { ok: true, expiresAt: issued.expiresAt, email: { status: sent.status, error: sent.error } };
+        return { ok: true, email: { status: sent.status, error: sent.error } };
       },
-      "rescuer agreement approval",
+      "rescuer request decline",
+    ),
+  );
+
+  // An existing partner has no Wix request: one is made for them, and the
+  // agreement goes out the same way.
+  app.post("/api/admin/rescuer-invitations", requireAuth, requireSuperAdmin, requireDatabase, (req, res) =>
+    handle(
+      res,
+      async () => {
+        const firstName = text(req.body?.firstName, 100);
+        const lastName = text(req.body?.lastName, 100);
+        const email = text(req.body?.email, 320);
+
+        if (!firstName || !lastName) throw new PortalError("First name and last name are required.", 400);
+        if (!EMAIL_PATTERN.test(email)) throw new PortalError("Enter a valid email address.", 400);
+        if (await findUserByEmail(email)) throw new PortalError("An account with this email already exists.", 409);
+
+        const { id } = await insertInvitedSubmission({ firstName, lastName, email });
+
+        return issueAndSend(req, { id, email, firstName, lastName }, { existing: true });
+      },
+      "rescuer invitation",
     ),
   );
 
@@ -136,7 +187,10 @@ export function registerRescuerAgreementRoutes(app, { requireAuth, requireAdmin 
 
         if (!agreement) throw new PortalError(GONE, 404);
 
-        return { firstName: agreement.firstName, lastName: agreement.lastName, email: agreement.email };
+        // The phone number the person gave on the Wix form, so the form need not ask for it again.
+        const submission = await getSubmission(agreement.submissionId);
+
+        return { firstName: agreement.firstName, lastName: agreement.lastName, email: agreement.email, phone: submission?.phone ?? null };
       },
       "rescuer sign-up link check",
     ),
@@ -172,8 +226,9 @@ export function registerRescuerAgreementRoutes(app, { requireAuth, requireAdmin 
 
         if (typedName.length < 2) throw new PortalError("Type your full name to sign.", 400);
         if (typedName.length > MAX_NAME) throw new PortalError("The name is too long.", 400);
-        if (ids.length === 0) throw new PortalError("Tick at least one point to sign.", 400);
         if (!ids.every((id) => typeof id === "string" && agreementPoint(id))) throw new PortalError("Some of the points are not part of this agreement.", 400);
+        // Every point is compulsory: the partner must understand all of it.
+        if (ids.length !== AGREEMENT.points.length) throw new PortalError("Tick every point to sign.", 400);
 
         // The text of each ticked point is kept with the signature.
         const points = ids.map((id) => agreementPoint(id));
@@ -195,6 +250,7 @@ export function registerRescuerAgreementRoutes(app, { requireAuth, requireAdmin 
           signedName: typedName,
           version: AGREEMENT.version,
           signedAt: agreement.signedAt,
+          fileHash: agreementFileHash(),
           points,
           signupCode,
           signupExpiresAt,

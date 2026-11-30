@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { isAdminRole, portalOfRole, isStaffRole } from "../src/constants/roles.js";
+import { isAdminRole, isSuperAdminRole, portalOfRole, isStaffRole } from "../src/constants/roles.js";
 import { getSessionExpiryHours } from "./appSettings.js";
 import { getAccountState, applyAccountChange } from "./accountState.js";
 import { passwordStampOf } from "./passwordStamp.js";
@@ -432,6 +432,16 @@ export const requireAnyAuth = authenticate({ allowPortalOnly: true });
 export function requireAdmin(req, res, next) {
   if (!isAdminRole(req.user?.role)) {
     return res.status(403).json({ error: "Admin access required." });
+  }
+
+  next();
+}
+
+// Must run after requireAuth. For decisions only the client (a Super Admin) makes,
+// such as approving or declining a Rescue Partner.
+export function requireSuperAdmin(req, res, next) {
+  if (!isSuperAdminRole(req.user?.role)) {
+    return res.status(403).json({ error: "Only a Super Admin can do this." });
   }
 
   next();

@@ -42,6 +42,15 @@ export const signupLinkMs = () => daysFromEnv("RESCUER_SIGNUP_LINK_DAYS", 14);
 const FILE_URL = new URL(`../../public/${AGREEMENT.file}`, import.meta.url);
 let fileHash;
 
+// The agreement PDF as bytes, or null when the file is not on the server.
+export function agreementFileBuffer() {
+  try {
+    return fs.readFileSync(FILE_URL);
+  } catch {
+    return null;
+  }
+}
+
 // A fingerprint (SHA-256) of the agreement PDF, saved with each signature to
 // show which file was signed. Null when the file is not on the server.
 export function agreementFileHash() {
