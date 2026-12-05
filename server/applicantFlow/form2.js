@@ -24,7 +24,7 @@ const clean = (value) => (typeof value === "string" ? value.trim() : "");
 const phoneText = (value) => (clean(value?.number) ? `${value.country ? `(${value.country}) ` : ""}${clean(value.number)}` : "");
 
 // "Name (relationship), phone, email": the text Referee 1 to 3 hold.
-function refereeText(answers, slot) {
+export function refereeText(answers, slot) {
   const name = clean(answers[`referee${slot}Name`]);
   const relationship = clean(answers[`referee${slot}Relationship`]);
 
@@ -95,6 +95,17 @@ export async function applyForm2({ application, answers }) {
     fieldChanged: "Form 2",
   });
 
+  const referees = await emailReferees(application, answers);
+
+  notifyReferees(application, referees);
+
+  return { referees };
+}
+
+// Emails each referee their personal link. `answers` has referee1Name to referee3Email (the UK Form 2's keys; the UAE
+// version maps its own). Resolves to { sent, failed }. One failure does not stop the others.
+export async function emailReferees(application, answers) {
+  const applicationId = String(application.id);
   const referees = { sent: 0, failed: 0 };
 
   for (const slot of [1, 2, 3]) {
@@ -119,10 +130,12 @@ export async function applyForm2({ application, answers }) {
     }
   }
 
+  return referees;
+}
+
+export function notifyReferees(application, referees) {
   notifyApplication({
     application,
     message: `${application.name} sent the second form. ${referees.sent} reference request${referees.sent === 1 ? "" : "s"} emailed${referees.failed ? `, ${referees.failed} could not be sent` : ""}.`.slice(0, 255),
   });
-
-  return { referees };
 }

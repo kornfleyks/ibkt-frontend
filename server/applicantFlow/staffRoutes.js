@@ -4,8 +4,7 @@ import { getApplication } from "../applications.js";
 import { canAccessApplication } from "../applicationAccess.js";
 import { createLink, linksOf } from "../applicantLinks/store.js";
 import { sendApplicantEmail } from "../mail/applicantEmails.js";
-import { appLink } from "../mail/rescuerEmails.js";
-import { emailActor, FIRST_NAME } from "./common.js";
+import { emailActor, FIRST_NAME, isUae } from "./common.js";
 import { refereesOf } from "./referees.js";
 import { getFormAnswers } from "../preAdoption/answersStore.js";
 import { FORM2_FORM_ID } from "./form2.js";
@@ -33,6 +32,11 @@ export const STAFF_TEMPLATES = [
   { key: "references", label: "Send the second form", needsMessage: false },
   { key: "more", label: "Ask for more information", needsMessage: true },
   { key: "update", label: "Send an update", needsMessage: true },
+  // The emails Jotform's workflow sent when an application ends. They send the email only: Reject or Withdrawn closes
+  // the application. A personal note is optional.
+  { key: "decline", label: "Decline the application", needsMessage: false, optionalMessage: true, note: "Sends the email only. Use Reject to close the application." },
+  { key: "adoptedElsewhere", label: "Adopted elsewhere or no longer adopting", needsMessage: false, optionalMessage: true, note: "Sends the email only. Use Withdrawn to close the application." },
+  { key: "fostering", label: "Suggest fostering", needsMessage: false, optionalMessage: true, note: "Sends the email with a link to the foster application. It does not change the stage." },
 ];
 
 // A cap of SEND_LIMIT_PER_HOUR emails an hour for each volunteer, kept in memory: a stuck button or a
@@ -51,8 +55,6 @@ function allowed(userId) {
 
   return true;
 }
-
-const isUae = (application) => /united arab emirates|^ae$/i.test(String(application.country ?? ""));
 
 function bookingUrl() {
   return process.env.IBKT_BOOKING_URL?.trim() || null;
@@ -75,9 +77,8 @@ async function linkFields(template, application, actor) {
   }
 
   if (template === "references") {
-    // UAE applicants get the UAE Adoption Form & Agreement (an existing public form); the others the new form.
-    if (isUae(application)) return { url: appLink(`/forms/uae-adoption-form?applicationId=${encodeURIComponent(application.id)}`) };
-
+    // One personal link for everyone: the page shows the UAE version (with the adoption agreement) or the UK version
+    // from the application's country.
     const link = await createLink({ purpose: "form2", applicationId: application.id, email: application.email, by: actor });
 
     return { code: link.code };
@@ -107,7 +108,7 @@ async function sendToApplicant(user, applicationId, body) {
   const result = await sendApplicantEmail({ template: template.key === "references" ? "references" : template.key, applicationId, to: application.email, fields, actor });
 
   if (result.status === "failed") throw new InputError(`The email could not be sent: ${result.error}`);
-  if (result.status === "skipped") throw new InputError("Email isn't set up on this server, so nothing was sent.");
+  if (result.status === "skipped") throw new InputError(result.error || "Email isn't set up on this server, so nothing was sent.");
 
   return { sent: true, to: application.email };
 }
@@ -135,7 +136,7 @@ async function sendRefereeRequest(user, applicationId, slot) {
   });
 
   if (result.status === "failed") throw new InputError(`The email could not be sent: ${result.error}`);
-  if (result.status === "skipped") throw new InputError("Email isn't set up on this server, so nothing was sent.");
+  if (result.status === "skipped") throw new InputError(result.error || "Email isn't set up on this server, so nothing was sent.");
 
   return { sent: true, to: referee.email };
 }

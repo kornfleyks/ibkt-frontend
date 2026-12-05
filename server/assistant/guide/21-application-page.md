@@ -50,8 +50,9 @@ Click "Email applicant" to send an email from Oriel. It comes from the shared IB
 
 - "Book Call 1" sends the booking link. It works only when the booking link has been set up on the server.
 - "Request the home video" sends a personal link where the applicant uploads the video. The video goes straight onto the application's Screening tab. The link works for 2 weeks.
-- "Send the second form" sends Form 2, a personal link to a short form that asks only what is new: ID, proof of address, the vet, insurance, home and care questions and three references. For an applicant in the United Arab Emirates it sends the UAE Adoption Form and Agreement instead. When the applicant sends Form 2, Oriel emails each of the three referees automatically.
+- "Send the second form" sends Form 2, a personal link to a short form that asks only what is new: ID, proof of address, the vet, insurance, home and care questions and three references. For an applicant in the United Arab Emirates the same link shows the UAE version, which also has the adoption agreement and its signature, and the Emirates ID front and back. When the applicant sends Form 2, Oriel emails each of the three referees automatically.
 - "Ask for more information" and "Send an update" open a box where you write the message. Leave a blank line between paragraphs. The greeting and the sign-off are added.
+- "Decline the application", "Adopted elsewhere or no longer adopting" and "Suggest fostering" send a ready-made email with an optional personal note. They send the email only and do not change the stage: use "Reject" or "Withdrawn" to close the application. The fostering email links to the foster application.
 
 Below the emails, "References" lists each referee with the state of their request (Sent, Opened, Answered) and a "Send request" or "Send again" button, and "Links sent" lists the video and second form links. Oriel reminds the applicant or a referee every 3 days, up to 3 times. After the third reminder the Case Owner and Mia get a notification. The notification also arrives when a video, the second form or a reference comes in. You can send 30 emails an hour.
 
@@ -162,7 +163,7 @@ On the "Overview" tab, click "Review form with AI" in the "AI Review" card. The 
 
 ### Reviewing a call
 
-On the "Screening" tab, click "Review call with AI" in a call. The button works only when the call has a transcript. The AI reads pasted text and uploaded text files (txt, md, vtt, srt, csv). It cannot read other files, such as a Word document, and the review says which files it did not read. The AI reads the transcript and suggests a call summary, the other review texts, a recommendation, a risk score and a suggested next action. For Call 1 it also suggests the sentiment and whether Call 2 is required.
+On the "Screening" tab, click "Review call with AI" in a call. The button works only when the call has a transcript. The AI reads pasted text and uploaded text and Word files (txt, md, vtt, srt, csv, docx). It cannot read other files, such as a PDF, and the review says which files it did not read. The AI reads the transcript and suggests a call summary, the other review texts, a recommendation, a risk score and a suggested next action. For Call 1 it also suggests the sentiment and whether Call 2 is required.
 
 ### Checking the draft
 

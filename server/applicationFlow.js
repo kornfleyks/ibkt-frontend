@@ -4,7 +4,7 @@ import { isAdminRole } from "../src/constants/roles.js";
 import { query } from "./database/db.js";
 import { isDatabaseBoard } from "./database/switches.js";
 import { send, actorOf, InputError } from "./database/boardRecords.js";
-import { getApplication, changeApplication } from "./applications.js";
+import { getApplication, changeApplication, listApplications } from "./applications.js";
 import { canAccessApplication } from "./applicationAccess.js";
 import { listItemFiles } from "./itemFiles.js";
 import { linksFor } from "./catFiles.js";
@@ -14,7 +14,8 @@ import { latestAccepted } from "./aiReview/runsStore.js";
 // Withdrawing an application, and the applicant's ID documents (client brief, 30 Nov 2026,
 // section 3). docs/application-flow.md.
 //
-//   GET  /api/applications/withdrawals          { [applicationId]: { reason, by, at } } for the
+//   GET  /api/applications/withdrawals          { [applicationId]: { reason, by, at } }: all for Admins, only the applications a
+//                                               Volunteer is the Case Owner of for them, for the
 //                                               archived applications that were withdrawn
 //   GET  /api/applications/briefs               Admins only: { [applicationId]: { text, at } }, the newest brief for Mia of each
 //   POST /api/applications/:id/withdraw         { reason }: Admins and the Case Owner
@@ -31,6 +32,17 @@ import { latestAccepted } from "./aiReview/runsStore.js";
 const STAGES = ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE;
 const REASON_MAX_LENGTH = 1000;
 const ID_COLUMN = { table: "applications", boardId: ACTIVE_APPLICATIONS.BOARD_ID, columnId: ACTIVE_APPLICATIONS.COLUMNS.AF_ID_DOCUMENTS };
+
+// The withdrawals a user may see: every one for an Admin, else only those of applications they are the Case Owner of.
+export async function withdrawalsFor(user) {
+  const all = await listWithdrawals();
+
+  if (isAdminRole(user.role)) return all;
+
+  const owned = new Set((await listApplications()).filter((application) => String(application.caseOwnerId ?? "") === String(user.sub)).map((application) => String(application.id)));
+
+  return Object.fromEntries(Object.entries(all).filter(([id]) => owned.has(id)));
+}
 
 export async function listWithdrawals() {
   const { rows } = await query("select monday_item_id, reason, by_name, created_at from application_withdrawals");
@@ -93,7 +105,7 @@ export function registerApplicationFlowRoutes(app, { requireAuth }) {
     isDatabaseBoard("applications") ? next() : res.status(409).json({ error: "Applications are still kept on Monday on this server." });
 
   // Registered before /api/applications/:id (applications.js), which would take "withdrawals" as an id.
-  app.get("/api/applications/withdrawals", requireAuth, onlyInDatabase, (req, res) => send(res, listWithdrawals(), "withdrawals request"));
+  app.get("/api/applications/withdrawals", requireAuth, onlyInDatabase, (req, res) => send(res, withdrawalsFor(req.user), "withdrawals request"));
 
   // The newest decision brief of each application (aiReview/, kind decision_brief), for the Ready for Mia list.
   app.get("/api/applications/briefs", requireAuth, onlyInDatabase, (req, res) => {

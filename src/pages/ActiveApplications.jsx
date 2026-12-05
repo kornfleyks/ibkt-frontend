@@ -3,6 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import { getActiveApplications, getWithdrawals, getBriefs } from "../services/ActiveApplicationsService";
 import { ACTIVE_APPLICATIONS_STATUS_OPTIONS } from "../constants/statuses/activeApplicationsStatuses";
 import { useLoading } from "../context/LoadingContext";
+import useAuth from "../hooks/useAuth";
+import { isAdminRole } from "../constants/roles";
 import ActiveApplicationCard from "../components/ActiveApplications/ActiveApplicationCard";
 import Grid from "@mui/material/Grid";
 import PageHeader from "../components/PageHeader";
@@ -46,6 +48,7 @@ const TABS = [
 
 function ActiveApplications() {
   const [applications, setApplications] = useState([]);
+  const { user } = useAuth();
   const [withdrawals, setWithdrawals] = useState({});
   const [briefs, setBriefs] = useState({});
   const [tab, setTab] = useTabParam(TABS);
@@ -90,7 +93,7 @@ function ActiveApplications() {
     showLoading("Loading active applications...");
 
     try {
-      const [data, withdrawn, written] = await Promise.all([getActiveApplications(), getWithdrawals().catch(() => ({})), getBriefs().catch(() => ({}))]);
+      const [data, withdrawn, written] = await Promise.all([getActiveApplications(), getWithdrawals().catch(() => ({})), (isAdminRole(user?.role) ? getBriefs().catch(() => ({})) : Promise.resolve({}))]);
       setApplications(data);
       setWithdrawals(withdrawn);
       setBriefs(written);

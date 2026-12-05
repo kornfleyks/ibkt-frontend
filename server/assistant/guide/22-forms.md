@@ -34,12 +34,12 @@ Signatures on these forms are a typed full name, not a drawn signature.
 
 ## Sending the second adoption form
 
-Staff send the second form with "Email applicant" on the application page, then "Send the second form". For an applicant in the United Arab Emirates it sends the UAE Adoption Form & Agreement. For everyone else it sends Form 2, a personal link that shows the applicant's name and email and asks only what is new. The same window sends the home video request and the reference requests. See the guide section about the application page. The links on the "Forms" page are plain links without pre-filled details.
+Staff send the second form with "Email applicant" on the application page, then "Send the second form". It sends Form 2, a personal link that shows the applicant's name and email and asks only what is new. For an applicant in the United Arab Emirates the same link shows the UAE version, with the Emirates ID and the adoption agreement to sign. The same window sends the home video request and the reference requests. See the guide section about the application page. The links on the "Forms" page are plain links without pre-filled details.
 
 ## Links that people open from an email
 
 Some pages open only from a personal link in an email, not from the Forms page. The link works for one person and one purpose. When it is used, replaced by a newer one or expired, the page says the link does not work any more and asks the person to reply to the email for a new one.
 
 - The home video page: the applicant chooses a video from their phone (up to 250 MB) and sends it.
-- Form 2: the second form for applicants outside the United Arab Emirates.
+- Form 2: the second form, in a UK version and a UAE version with the adoption agreement.
 - The reference page: a referee answers questions about the applicant.

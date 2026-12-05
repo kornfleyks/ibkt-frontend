@@ -315,6 +315,24 @@ app.use("/api/public", requestLimiter({ windowMs: 10 * 60 * 1000, max: 60 }));
 app.use("/api/login", requestLimiter({ windowMs: 10 * 60 * 1000, max: 30 }));
 app.use("/api/register", requestLimiter({ windowMs: 10 * 60 * 1000, max: 10 }));
 app.use("/api/password-reset", requestLimiter({ windowMs: 10 * 60 * 1000, max: 10 }));
+// A body that is not fully received within 5 minutes ends the request, for every route but the home video upload. The
+// server allows 15 minutes (server.requestTimeout below) so a large video can arrive over a slow connection, and this
+// brings the other routes back to the 5 minutes the Node default gave them: a JSON body is read before the limits of a
+// route run, so a slow sender would otherwise hold a connection for 15 minutes.
+app.use((req, res, next) => {
+  if (req.method === "POST" && req.path.startsWith("/api/public/home-video/")) return next();
+
+  // Only requests that carry a body: a GET has none, and the live event stream (sessionEvents.js) is a GET that stays open.
+  if (!["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) return next();
+
+  const timer = setTimeout(() => req.destroy(), 5 * 60 * 1000);
+
+  timer.unref();
+  req.once("end", () => clearTimeout(timer));
+  res.once("close", () => clearTimeout(timer));
+  next();
+});
+
 app.use(express.json({ limit: "2mb" }));
 
 // Admins get today's Monday call count on every JSON response (for the
@@ -1014,8 +1032,8 @@ const server = app.listen(PORT, () => {
 });
 
 // Node ends a request that is not fully received within 5 minutes. A 250 MB home video from a phone on a slow
-// connection (5 Mbps up is about 7 minutes) needs longer, so the limit is 15 minutes. Slow requests can hold a
-// connection that long, which the per-address limits on /api/public keep in check.
+// connection (5 Mbps up is about 7 minutes) needs longer, so the limit is 15 minutes. Every other route is held to 5
+// minutes again by the middleware before express.json above.
 server.requestTimeout = 15 * 60 * 1000;
 
 // A normal stop (Render redeploy/sleep, Ctrl+C, node --watch restart)

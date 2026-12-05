@@ -1,3 +1,4 @@
+import { query, isDatabaseEnabled } from "../database/db.js";
 import { sendOrLog } from "./accountEmails.js";
 import { emailName } from "./emailText.js";
 import { ibktEmail } from "./ibktEmail.js";
@@ -23,6 +24,31 @@ function linkOrFailure(path) {
 }
 
 const MESSAGE_PARAGRAPHS_MAX = 12;
+const DAILY_LIMIT_PER_ADDRESS = 6;
+
+// A person's name as it is written into an email to someone else (a referee): letters, spaces, hyphens, apostrophes and
+// full stops only, so a name typed into a public form cannot carry a web address, an email address or a number into an
+// email that comes from IBKT. Falls back to "the applicant".
+export function plainName(value, max = 50) {
+  const name = String(value ?? "")
+    .replace(/[^\p{L}\p{M} '.-]/gu, " ")
+    // A full stop only ends a word ("J."): inside one it would make "evil.test" look like a web address.
+    .replace(/\.(?=\S)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return name.length >= 2 ? name.slice(0, max).trim() : "the applicant";
+}
+
+// True when `address` already got as many emails from IBKT today as one address should (the public forms send email
+// to whatever address is typed, so an address cannot be flooded through them). Without a database nothing is counted.
+async function overDailyLimit(address) {
+  if (!isDatabaseEnabled()) return false;
+
+  const { rows } = await query("select count(*)::int as n from email_log where lower(to_address) = lower($1) and kind like 'applicant\\_%' and created_at > now() - interval '24 hours'", [address]);
+
+  return rows[0].n >= DAILY_LIMIT_PER_ADDRESS;
+}
 
 // The paragraphs of a message typed by staff: split on blank lines, trimmed, bounded.
 export function messageParagraphs(message) {
@@ -75,6 +101,38 @@ const TEMPLATES = {
     button: { label: "Complete your details", url },
     after: ["When you send it, we will email your references for you. The link works for 2 weeks. If it runs out, reply to this email and we will send a new one."],
   }),
+  // The three that Jotform's approval workflow sent when an applicant was declined, adopted elsewhere, or was better suited
+  // to fostering. They send the email only: the stage is changed with Reject or Withdrawn. A personal note is optional.
+  decline: ({ first, message }) => ({
+    subject: "About your adoption application",
+    paragraphs: [
+      `Hi ${first},`,
+      "Thank you for applying to adopt a rescue cat, and for the time you gave us.",
+      "After careful thought, we are not able to go ahead with your application this time. We make these decisions only with the cat's needs in mind, and it is not a judgement on you as a person.",
+      ...messageParagraphs(message),
+      "We know this is disappointing. You are welcome to get in touch if you would like to talk about it, and to apply again in the future.",
+    ],
+  }),
+  adoptedElsewhere: ({ first, message }) => ({
+    subject: "Thank you for letting us know",
+    paragraphs: [
+      `Hi ${first},`,
+      "Thank you for letting us know that you are no longer adopting from us. We are glad if you have found a companion, and we wish you both a happy life together.",
+      ...messageParagraphs(message),
+      "If things change, you are always welcome to come back and apply again.",
+    ],
+  }),
+  fostering: ({ first, message, url }) => ({
+    subject: "Have you thought about fostering?",
+    paragraphs: [
+      `Hi ${first},`,
+      "Thank you for your interest in giving a cat a home. Having talked it through, we think fostering could suit you well right now.",
+      "A foster looks after a rescue cat in their own home until the right family is found. IBKT covers the cat's vet care, and you give a cat the safe place to land that it needs. Many of our fosters later adopt the cat they have looked after.",
+      ...messageParagraphs(message),
+    ],
+    button: { label: "Find out about fostering", url },
+    after: ["If you would like to talk about it first, just reply to this email."],
+  }),
   more: ({ first, message }) => ({
     subject: "A few more questions about your application",
     paragraphs: [`Hi ${first},`, ...messageParagraphs(message)],
@@ -118,6 +176,7 @@ const TEMPLATES = {
 
 // Where each template's link goes, by its code.
 const PATHS = {
+  fostering: () => "/become-a-foster",
   video: (code) => `/home-video/${encodeURIComponent(code)}`,
   references: (code) => `/apply/details/${encodeURIComponent(code)}`,
   refereeRequest: (code) => `/reference/${encodeURIComponent(code)}`,
@@ -143,6 +202,8 @@ export async function sendApplicantEmail({ template, applicationId, to, fields, 
   const first = emailName(fields.first ?? fields.refereeFirst ?? "there", 40);
   let url = fields.url ?? null;
 
+  if (await overDailyLimit(to).catch(() => false)) return { status: "skipped", error: `This address already got ${DAILY_LIMIT_PER_ADDRESS} emails from IBKT today.` };
+
   if (!url && PATHS[template]) {
     const { url: made, failure } = linkOrFailure(PATHS[template](fields.code, fields));
 
@@ -153,7 +214,7 @@ export async function sendApplicantEmail({ template, applicationId, to, fields, 
 
   const content = applicantEmailContent(
     template,
-    { ...fields, first, refereeFirst: emailName(fields.refereeFirst ?? first, 40), applicantName: emailName(fields.applicantName ?? "", 80), url },
+    { ...fields, first, refereeFirst: plainName(fields.refereeFirst ?? first, 40).replace(/^the applicant$/, "there"), applicantName: plainName(fields.applicantName), url },
     actor?.firstName ?? null,
   );
 

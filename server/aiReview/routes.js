@@ -30,11 +30,13 @@ export function registerAiReviewRoutes(app, { requireAuth }) {
 
   app.get(base, requireAuth, allowed, run((req) => reviewState(req.params.id)));
 
-  // Ask Queenie's shortlist of cats for an application (matching.js). Any staff member who can match: the
-  // Matching page is open to every Admin and Volunteer, so this is not limited to the Case Owner.
+  // Ask Queenie's shortlist of cats for an application (matching.js). Admins and the application's Case Owner, as on
+  // the Matching page, where a Volunteer sees only the applications they own. It answers from the application's
+  // answers, so someone who cannot open the application must not get it.
   app.post(
     "/api/applications/:id/match-shortlist",
     requireAuth,
+    allowed,
     run(async (req) => {
       if (!/^\d+$/.test(req.params.id)) throw new InputError("Invalid application id.");
 

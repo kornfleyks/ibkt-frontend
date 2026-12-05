@@ -89,8 +89,8 @@ function EmailApplicantButton({ applicationId, applicantName }) {
                   {writing === template.key ? (
                     <>
                       <TextField
-                        label={template.label}
-                        helperText="Write it as you would to the applicant. Leave a blank line between paragraphs. The greeting and sign-off are added."
+                        label={template.optionalMessage ? `${template.label}: a personal note (optional)` : template.label}
+                        helperText={template.optionalMessage ? `${template.note} Leave the note empty to send the email as it is.` : "Write it as you would to the applicant. Leave a blank line between paragraphs. The greeting and sign-off are added."}
                         multiline
                         minRows={4}
                         value={message}
@@ -99,7 +99,7 @@ function EmailApplicantButton({ applicationId, applicantName }) {
                         autoFocus
                       />
                       <Stack direction="row" spacing={1}>
-                        <Button variant="contained" disabled={!message.trim() || Boolean(working)} onClick={() => run(template.key, () => sendApplicantEmail(applicationId, template.key, message), "Email sent.")}>
+                        <Button variant="contained" disabled={(!template.optionalMessage && !message.trim()) || Boolean(working)} onClick={() => run(template.key, () => sendApplicantEmail(applicationId, template.key, message), "Email sent.")}>
                           Send
                         </Button>
                         <Button onClick={() => setWriting(null)} disabled={Boolean(working)}>
@@ -112,7 +112,7 @@ function EmailApplicantButton({ applicationId, applicantName }) {
                       <Button
                         variant="outlined"
                         disabled={Boolean(working) || blocked}
-                        onClick={() => (template.needsMessage ? (setWriting(template.key), setMessage("")) : run(template.key, () => sendApplicantEmail(applicationId, template.key), "Email sent."))}
+                        onClick={() => (template.needsMessage || template.optionalMessage ? (setWriting(template.key), setMessage("")) : run(template.key, () => sendApplicantEmail(applicationId, template.key), "Email sent."))}
                       >
                         {working === template.key ? "Sending..." : template.label}
                       </Button>
@@ -123,7 +123,7 @@ function EmailApplicantButton({ applicationId, applicantName }) {
                       )}
                       {template.key === "references" && state?.formVersion === "uae" && (
                         <Typography variant="caption" color="text.secondary">
-                          Sends the UAE Adoption Form and Agreement.
+                          Sends the UAE version, with the adoption agreement.
                         </Typography>
                       )}
                     </Stack>

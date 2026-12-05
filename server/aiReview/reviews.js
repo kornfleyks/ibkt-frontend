@@ -74,12 +74,16 @@ async function transcriptsFor(applicationId, call) {
 // What the references review and the brief for Mia also read: what each referee answered (the
 // references tab's data) and the key answers of Form 2 that are not about identity (the provider takes out
 // names and contact details). Never the ID documents.
+// Answers about who the referee is: never sent. A phone number typed without a prefix is not found by the redaction, and
+// older references from Jotform can hold the referee's name.
+const REFEREE_IDENTITY = /\b(your (full )?name|candidate'?s name|phone|telephone|mobile|e-?mail|signature|address)\b/i;
+
 async function referenceInputs(applicationId) {
   const checks = await listReferenceChecks(applicationId);
   const form2 = await getFormAnswers(applicationId, FORM2_FORM_ID);
 
   return {
-    references: checks.map((check) => ({ slot: check.refereeSlot, answers: (check.answers ?? []).map(({ question, answer }) => ({ question, answer })) })),
+    references: checks.map((check) => ({ slot: check.refereeSlot, answers: (check.answers ?? []).filter(({ question }) => !REFEREE_IDENTITY.test(String(question))).map(({ question, answer }) => ({ question, answer })) })),
     form2: form2?.answers ?? null,
   };
 }

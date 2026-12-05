@@ -13,13 +13,16 @@ import { saveReferenceCheck } from "../referenceChecks/store.js";
 import { findLink, markOpened, markUsed, releaseUsed, linksOf } from "../applicantLinks/store.js";
 import { cleanAnswers, submissionErrors, makeLimiter, tooMany } from "../publicForms/routes.js";
 import { applyForm2 } from "./form2.js";
+import { applyUaeForm2 } from "./uaeForm2.js";
+import { UAE_FORM2, UAE_FORM2_QUESTIONS } from "../../src/constants/forms/uaeForm2.js";
 import { VIDEO_MAX_BYTES, videoUpload, readHead, removeVideoTemp, purgeVideoTemp } from "./videoUpload.js";
-import { LINK_ACTOR, FIRST_NAME, notifyApplication } from "./common.js";
+import { LINK_ACTOR, FIRST_NAME, notifyApplication, isUae } from "./common.js";
 import { refereesOf } from "./referees.js";
 
 // The pages an applicant or a referee opens from an emailed link (docs/application-flow.md). No sign-in: the
-// code in the address is the credential (applicantLinks/store.js), and every answer says the same thing
-// for a wrong, used-up or expired code, so a code cannot be tested.
+// code in the address is the credential (applicantLinks/store.js). A wrong, replaced or expired code gets the same
+// 404, so a code cannot be tested. A link that was used says so (200 with used, or 409), which tells only the person
+// holding the link, and a code cannot be guessed (32 random bytes).
 //
 //   GET|POST /api/public/home-video/:code    the home video upload (multipart field "file")
 //   GET|POST /api/public/form2/:code         Form 2, the UK adoption details and references
@@ -35,6 +38,7 @@ const readLimit = makeLimiter(120, HOUR_MS);
 let videosInFlight = 0;
 
 const FORM2_FORM = { ...FORM2, questions: FORM2_QUESTIONS };
+const UAE_FORM2_FORM = { ...UAE_FORM2, questions: UAE_FORM2_QUESTIONS };
 const REFEREE_FORM = { ...REFEREE, questions: REFEREE_QUESTIONS };
 const NOT_FOUND = { error: "This link does not work any more. Please ask IBKT to send you a new one." };
 
@@ -149,18 +153,21 @@ async function saveForm2(req) {
 
   if (link.usedAt) return { status: 409, body: { error: "Thank you, we already have your details." } };
 
-  const answers = cleanAnswers(FORM2_FORM, req.body?.answers);
-  const errors = await submissionErrors(FORM2_FORM, { ...answers, ownEmail: application.email });
+  // The version comes from the application's country, never from the request.
+  const uae = isUae(application);
+  const form = uae ? UAE_FORM2_FORM : FORM2_FORM;
+  const answers = cleanAnswers(form, req.body?.answers);
+  const errors = await submissionErrors(form, { ...answers, ownEmail: application.email });
 
   // submissionErrors runs the form's own rules; the cross-answer rules need the applicant's own email.
-  Object.assign(errors, publicFormErrors(FORM2_FORM, { ...answers, ownEmail: application.email }));
+  Object.assign(errors, publicFormErrors(form, { ...answers, ownEmail: application.email }));
 
   if (Object.keys(errors).length > 0) return { status: 400, body: { error: "Please check the highlighted answers.", fields: errors } };
 
   if (!(await markUsed(link.id))) return { status: 409, body: { error: "Thank you, we already have your details." } };
 
   try {
-    const result = await applyForm2({ application, answers });
+    const result = uae ? await applyUaeForm2({ application, answers }) : await applyForm2({ application, answers });
 
     return { status: 200, body: { ok: true, referees: result.referees } };
   } catch (err) {
@@ -255,7 +262,7 @@ export function registerApplicantPublicRoutes(app) {
   // A video left on disk by a crash or a dropped connection is removed when the server starts.
   purgeVideoTemp(0);
 
-  app.get("/api/public/form2/:code", guard, describe("form2", ({ application }) => ({ name: application.name, email: application.email })));
+  app.get("/api/public/form2/:code", guard, describe("form2", ({ application }) => ({ name: application.name, email: application.email, version: isUae(application) ? "uae" : "uk" })));
   app.get("/api/public/home-video/:code", guard, describe("video", ({ application }) => ({ firstName: FIRST_NAME(application.name), maxMb: VIDEO_MAX_BYTES / (1024 * 1024) })));
   app.get("/api/public/reference/:code", guard, describe("referee", ({ application, link }) => ({ applicantName: application.name, refereeName: link.recipientName ?? "" })));
 

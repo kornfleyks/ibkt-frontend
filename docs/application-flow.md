@@ -51,7 +51,7 @@ The ID files of an applicant (column ID Documents, filled by the adoption form) 
 
 ## Emails to applicants and referees
 
-`server/mail/applicantEmails.js` has the templates: received, booking, video request, second form, more information, update, referee request and reminders. They come from the shared IBKT address with the volunteer's name ("Sarah at IBKT") and end "Sarah, for the IBKT team". A volunteer sends them from the application page with "Email applicant" (`EmailApplicantButton.jsx`), which also shows the links already sent and whether they were opened or answered. A volunteer may send 30 a hour. Replies go to `MAIL_REPLY_TO` (info mailbox): they do not land on the record yet, that needs Mailgun inbound routes and is not built.
+`server/mail/applicantEmails.js` has the templates: received, booking, video request, second form, more information, update, decline, adopted elsewhere, fostering, referee request and reminders. Decline, adopted elsewhere and fostering are the three emails Jotform's approval workflow sent when an application ended. They send the email only, with an optional personal note: Reject or Withdrawn closes the application, and the fostering email links to the foster application. They come from the shared IBKT address with the volunteer's name ("Sarah at IBKT") and end "Sarah, for the IBKT team". A volunteer sends them from the application page with "Email applicant" (`EmailApplicantButton.jsx`), which also shows the links already sent and whether they were opened or answered. A volunteer may send 30 a hour. Replies go to `MAIL_REPLY_TO` (info mailbox): they do not land on the record yet, that needs Mailgun inbound routes and is not built.
 
 ## Links, the video and the second form
 
@@ -59,7 +59,7 @@ Emailed links are rows of `applicant_links` (`server/applicantLinks/store.js`): 
 
 - `/home-video/:code` uploads the home video straight onto the application's Video column (at most 250 MB, mp4, mov, m4v or webm, checked by content) and sets Video Submitted to Yes. The video is written to a temporary file on the server's disk as it arrives (`server/applicantFlow/videoUpload.js`), sent to Monday from that file without loading it into memory, and the file is deleted as soon as the request ends, whether Monday took it or not. A file left by a crash is removed at start-up and before the next upload. A dead or used link is refused before the video is received, and at most 2 videos are received at a time. The server accepts a request for up to 15 minutes (`requestTimeout` in `index.js`, the Node default is 5) so a slow phone connection can finish a large video. Monday holds the only copy.
 - `/apply/details/:code` is Form 2 for UK and other non-UAE applicants (`applicationForm2.js`): name and email shown from the record, one box for what changed, ID and proof of address (to the Admin-only ID Documents column), chief owner and employer, emergency contact, vet and insurance, costs, home and care answers, declaw (must be No), consent to home checks, and three references (at most one relative, distinct emails). It fills the referee columns and the Form 2 answers card, then emails each referee.
-- UAE applicants get the existing UAE Adoption Form and Agreement from the same "Send the second form" button.
+- UAE applicants get the UAE version of Form 2 from the same personal link (`uaeForm2.js`, chosen from the application's country, never from the request). It is the UAE Adoption Form and Agreement tightened: it keeps the Emirates ID front and back, the new questions, the three references with their emails and the adoption agreement with its signature, and drops what Form 1 already asked plus what Mia's document removes (the time of night to call, the cat food brand, rescue information). The wording of the questions that remain and the agreement text are the old form's own. The answers are put into the UAE form's Jotform shape, with the name and email from the application, and applied by the UAE handler (`server/applicantFlow/uaeForm2.js`), so the Emirates ID goes to the Admin-only ID Documents column and the signature still sets Signed Contract Received. There is no separate proof of address for the UAE: the Emirates ID carries the address.
 - `/reference/:code` is one referee's reference (Mia's changes: one plain question on financial means, a tick instead of a signature, "Can we call you?" kept). Answers go to the References tab. References Submitted becomes Yes when every referee that was emailed has answered. The application's Case Owner and Mia get a notification of type Application Update for each video, second form and reference.
 
 ## Chasing
@@ -70,7 +70,7 @@ Emailed links are rows of `applicant_links` (`server/applicantLinks/store.js`): 
 
 - References review: "Review references with AI" on the References tab. It summarises what each referee said, flags mismatches with the application, the calls and the other referees, and drafts the Reference notes and outcome for a person to accept.
 - Brief for Mia: the "Brief for Mia" card on the Overview tab of an active application writes a short brief (who, the cat, what went well, open concerns, whether to approve). It is kept as a run and changes nothing on the application. The newest brief shows on the cards of the Ready for Mia tab.
-- Shortlist: "Ask Queenie for a shortlist" in the match dialog suggests up to 3 free, Adoption Ready cats with a reason and the point to check. It only suggests: a person selects the cat and confirms the match. Any staff member who can match may use it, 20 times an hour.
+- Shortlist: "Ask Queenie for a shortlist" in the match dialog suggests up to 3 free, Adoption Ready cats with a reason and the point to check. It only suggests: a person selects the cat and confirms the match. Admins and the application's Case Owner may use it (the same people who see the application on the Matching page), 20 times an hour.
 - Match and Call 2 pack: the button on an application with a cat matched shows the adopter, the cat (with its live advert) and the call notes side by side, and the pack for Call 2: the fee, the nearest airports and travel, and the open points from Call 1. It copies as text. The fee is the application's Adoption Fee, which is only set when the contract is issued, so the pack says when it is not set yet.
 - All of these go through the AI provider setting (`AI_PROVIDER=claude`) with names, emails and phone numbers taken out, and never receive ID documents, referee names or contact details.
 
@@ -82,9 +82,22 @@ Form 1, Form 2 and the reference page replace Jotform's forms. The Forms page li
 
 Run `node scripts/databaseSchema.js` once on each database. It creates `application_withdrawals` and `applicant_links` and widens the AI run kinds (done on the live database on 2026-12-05). Redeploy the server for the new routes. New settings: `IBKT_BOOKING_URL` (the Call 1 booking page, the "Book Call 1" email is refused until it is set), and `AI_PROVIDER=claude` for the Ask Queenie features. `APP_BASE_URL` must be set, because every emailed link is built from it.
 
+## Security review of 6194247
+
+Two reviewers read the commit on 2026-12-05 and the findings were fixed the same day:
+
+- The shortlist route needs access to the application, and the withdrawals list shows a Volunteer only the applications they are the Case Owner of (an Admin sees all).
+- The referee's identity answers (name, phone, email, signature) are never sent to Claude, because the redaction does not find a short phone number typed without a prefix.
+- Text typed by people has its angle brackets written as entities before it goes between the tags of a Claude request, and the system prompt says a sentence that asks for a score or outcome is not evidence.
+- An address gets at most 6 emails a day from IBKT through these templates. A name written into a referee email keeps only letters, spaces, hyphens, apostrophes and full stops at the end of a word. A referee cannot use the applicant's own email address. Two referees with the same address are refused.
+- The 15-minute request timeout is only for the home video route. A request with a body to any other route is ended after 5 minutes (a GET is not timed, so the live event stream is not cut).
+- The pages have `no-referrer`, and the briefs request is sent only by Admins.
+
+Known limits that were reviewed and kept: an applicant can name a friend as a referee who answers for them, because Oriel cannot tell, so Mia's team still reads the references. Any signed-in staff member can still read every application through the existing list routes.
+
 ## Not built
 
 - The Call 1 booking itself (Google Business Standard or a Calendly team plan is Mia's choice) and pulling transcripts from Google Meet.
 - Replies to applicant emails landing on the record.
 - A joint choice when a bonded pair is matched: the shortlist lists bonded cats separately.
-- Form 2 for the UAE: the existing UAE form is used as it is.
+- Reading PDF transcripts. A Word transcript (.docx) is read, and its text is redacted like any other (`server/aiReview/docxText.js`, no package added). A PDF is not read: taking its text out needs a library, and a PDF is never sent to Claude as a file because a file cannot be redacted. The review says which files it did not read.

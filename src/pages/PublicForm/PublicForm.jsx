@@ -20,10 +20,10 @@ import {
 } from '../../constants/forms/publicForms';
 import { submitPublicForm, uploadPublicFormFile } from '../../services/PublicFormsService';
 
-const UAE_FORM_KEY = 'uae-adoption-form';
+const UAE_FORM_KEYS = ['uae-adoption-form', 'details-uae'];
 
 function initialAnswers(form) {
-    const country = form.key === UAE_FORM_KEY ? 'AE' : 'GB';
+    const country = UAE_FORM_KEYS.includes(form.key) ? 'AE' : 'GB';
 
     return Object.fromEntries(form.questions.filter((question) => question.type === 'phone').map((question) => [question.key, { country, number: '' }]));
 }

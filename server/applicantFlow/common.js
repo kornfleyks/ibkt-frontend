@@ -8,6 +8,9 @@ import { isSuperAdminRole } from "../../src/constants/roles.js";
 // The "person" that acts on an application when the applicant or a referee used an emailed link.
 export const LINK_ACTOR = { id: "", name: "Applicant link" };
 
+// True for an applicant in the United Arab Emirates, who gets the UAE version of Form 2 (with the adoption agreement).
+export const isUae = (application) => /united arab emirates|^ae$/i.test(String(application.country ?? ""));
+
 export const FIRST_NAME = (fullName) => String(fullName ?? "").trim().split(/\s+/)[0] || "there";
 
 // The actor of an email a signed-in volunteer sends: their first name is the sender name and the sign-off.
