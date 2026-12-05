@@ -19,6 +19,7 @@ import { generateAdvertDraft, AdvertError } from "../adverts/generate.js";
 import { notifySuperAdmins } from "../notifySuperAdmins.js";
 import { handle, PortalError, onlyInDatabase, ownCat, upload } from "../rescuerPortal/routes.js";
 import { createCheckIn, findByCode, getCheckIn, markOpened, submitAnswers, addPendingFile, listForReview, decide, countRecentOnDemand } from "./store.js";
+import { removeFromPendingColumn } from "./pendingFiles.js";
 
 // Form C, the check-ins about listed cats (docs/cat-checkins.md). The schedule
 // (schedule.js) emails the Rescue Partner; the partner may forward the link to the
@@ -79,10 +80,10 @@ async function openCheckIn(code) {
 // One file for a check-in goes to the cat's pending column, not to its Photos, Videos or
 // Medical Documents: it only moves there when Mia accepts the update.
 async function storePendingFile({ cat, checkIn, kind, file }) {
-  const rule = PORTAL_FILE_RULES[kind];
-
   if (!FILE_KINDS.includes(kind)) throw new InputError("kind must be photos, videos or medicalDocuments.");
   if (!file) throw new InputError("A file is required.");
+
+  const rule = PORTAL_FILE_RULES[kind];
 
   const extension = file.originalname.split(".").pop()?.toLowerCase();
 
@@ -106,7 +107,13 @@ async function storePendingFile({ cat, checkIn, kind, file }) {
     throw err;
   }
 
-  await addPendingFile(checkIn.id, { assetId, name: file.originalname, kind });
+  // The cap is checked again in the update. A parallel upload that lost takes its file back out.
+  if (!(await addPendingFile(checkIn.id, { assetId, name: file.originalname, kind }, MAX_PENDING_FILES))) {
+    await removeFromPendingColumn(cat.id, [assetId]).catch((err) => console.error("Check-in: couldn't take back a file.", err.message));
+
+    throw new InputError(`You can add up to ${MAX_PENDING_FILES} files to one update.`);
+  }
+
   clearCache([CATS.BOARD_ID]);
   await refreshFileCopy(cat.id, PENDING_COLUMN);
 
@@ -367,6 +374,11 @@ export function registerCheckInRoutes(app, { requireAuth, requireAdmin, requireA
         const decided = await decide(req.params.id, { status: "dismissed", by: actorOf(req).name, notes: note || null });
 
         if (!decided) throw new PortalError("This update was already decided, or does not exist.", 409);
+
+        // The files that came with it are not kept on the cat.
+        await removeFromPendingColumn(decided.catId, decided.pendingFiles.map((file) => file.assetId)).catch((err) =>
+          console.error("Check-in: couldn't remove the files of a dismissed update.", err.message),
+        );
 
         return { ok: true };
       },

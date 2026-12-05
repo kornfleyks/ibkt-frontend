@@ -213,7 +213,7 @@ export async function ownCat(req, id) {
 // kind: photos | videos | medicalDocuments. `who` is for the activity log.
 // Resolves to { id } of the Monday asset.
 export async function storeCatFile({ cat, kind, file, actor, who }) {
-  const rule = FILE_RULES[kind];
+  const rule = Object.hasOwn(FILE_RULES, kind) ? FILE_RULES[kind] : undefined;
 
   if (!rule) throw new InputError("kind must be photos, videos, medicalDocuments or passportFile.");
   if (!file) throw new InputError("A file is required.");
@@ -489,7 +489,7 @@ export function registerRescuerPortalRoutes(app, { requireAnyAuth }) {
       res,
       async () => {
         const cat = await ownCat(req, req.params.id);
-        const rule = FILE_RULES[req.params.kind];
+        const rule = Object.hasOwn(FILE_RULES, req.params.kind) ? FILE_RULES[req.params.kind] : undefined;
 
         if (!rule) throw new InputError("kind must be photos, videos, medicalDocuments or passportFile.");
         if (cat.status !== STATUS.INTAKE) throw new PortalError("IBKT has started working on this cat, so files can't be removed. Contact IBKT.", 409);

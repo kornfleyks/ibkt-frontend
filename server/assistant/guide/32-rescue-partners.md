@@ -152,7 +152,7 @@ The foster opens the link and sees the same form the partner has, with what is a
 
 When the foster saves, the partner gets an email "[Foster] has filled in [cat]'s profile" (at most one every 30 minutes) with a button to open the form. Only the partner presses "Submit". On the cat's card the partner sees whether the link was sent, opened or saved. A foster who has not saved anything gets a reminder after 1 and after 2 days. If the link runs out unused, the partner is emailed.
 
-When IBKT starts working on the cat, the foster's link stops working.
+When IBKT starts working on the cat, the foster's link stops working. It also stops saving once the partner has pressed Submit: the foster then only sees a message that the profile was sent to IBKT. The cat is linked to the foster's record only when the foster uses the email the partner typed. If the foster types a different email, it is written in "Who is the cat with now?" and the cat is not linked. When Oriel sends a reminder, the reminder has a new link and the link in the earlier email stops working.
 
 Chasing: if a cat in Intake is still missing things, the partner is emailed the list 3 and 6 days after the cat was added, and Mia is told after 9 days.
 

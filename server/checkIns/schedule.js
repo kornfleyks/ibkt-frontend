@@ -9,7 +9,8 @@ import { listClocks, startClock } from "../catUpdates/clockStore.js";
 import { partnerOf } from "../catForm/partner.js";
 import { notifySuperAdmins } from "../notifySuperAdmins.js";
 import { sendCheckInEmail, sendCheckInReminderEmail } from "../mail/checkInEmails.js";
-import { createCheckIn, recordCheckInEmail, latestByCat, listWaiting, claimReminder, claimFlag, replaceCode } from "./store.js";
+import { createCheckIn, recordCheckInEmail, latestByCat, listWaiting, claimReminder, claimFlag, replaceCode, listExpiredWithFiles, clearPendingFiles } from "./store.js";
+import { removeFromPendingColumn } from "./pendingFiles.js";
 
 // Form C on a schedule (docs/cat-checkins.md). For every listed cat (Adoption Ready) the
 // Rescue Partner is emailed a short check-in every 2 weeks for a cat under 7 months
@@ -89,7 +90,7 @@ async function sendFor(cat) {
 
 // Runs the schedule. Answers { started, sent, reminders, flagged }.
 export async function runCheckInSchedule({ now = Date.now() } = {}) {
-  const stats = { started: 0, sent: 0, reminders: 0, flagged: 0 };
+  const stats = { started: 0, sent: 0, reminders: 0, flagged: 0, cleaned: 0 };
   const cats = await listCats();
   const [latest, clocks, waiting] = await Promise.all([latestByCat(cats.map((cat) => cat.id)), listClocks(), listWaiting()]);
 
@@ -134,6 +135,17 @@ export async function runCheckInSchedule({ now = Date.now() } = {}) {
     }
   }
 
+  // The files of a check-in nobody answered are not kept once its link has expired.
+  for (const checkIn of await listExpiredWithFiles()) {
+    try {
+      await removeFromPendingColumn(checkIn.catId, checkIn.pendingFiles.map((file) => file.assetId));
+      await clearPendingFiles(checkIn.id);
+      stats.cleaned += 1;
+    } catch (err) {
+      console.error(`Check-in schedule: couldn't clean the files of check-in ${checkIn.id}.`, err.message);
+    }
+  }
+
   return stats;
 }
 
@@ -143,7 +155,7 @@ export function startCheckInSchedule() {
 
   const run = () =>
     runCheckInSchedule()
-      .then((stats) => (stats.started || stats.sent || stats.reminders || stats.flagged) && console.log("Check-in schedule:", JSON.stringify(stats)))
+      .then((stats) => (stats.started || stats.sent || stats.reminders || stats.flagged || stats.cleaned) && console.log("Check-in schedule:", JSON.stringify(stats)))
       .catch((err) => console.error("Check-in schedule failed.", err.message));
 
   setTimeout(run, FIRST_CHECK_DELAY_MS).unref?.();

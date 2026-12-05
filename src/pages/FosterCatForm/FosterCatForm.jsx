@@ -190,7 +190,8 @@ function FosterCatForm() {
         );
     }
 
-    const busy = saving || uploading !== null;
+    const locked = Boolean(data.submitted);
+    const busy = saving || uploading !== null || locked;
 
     return (
         <Frame>
@@ -203,7 +204,9 @@ function FosterCatForm() {
             </Typography>
 
             <Stack spacing={2} sx={{ width: '100%' }}>
-                {data.missing.length > 0 && (
+                {locked && <Alert severity="success">{data.partnerFirstName} has sent this profile to IBKT, so it can no longer be changed here. Thank you for your help!</Alert>}
+
+                {data.missing.length > 0 && !locked && (
                     <Alert severity="info">
                         <Typography variant="body2" sx={{ fontWeight: 700 }}>
                             Still needed before {data.catName} can be listed
@@ -282,11 +285,13 @@ function FosterCatForm() {
                 {error && <Alert severity="error">{error}</Alert>}
                 {notice && <Alert severity="success">{notice}</Alert>}
 
-                <Stack direction="row" sx={{ justifyContent: 'flex-end' }}>
-                    <Button variant="contained" size="large" onClick={handleSave} disabled={busy}>
-                        {saving ? 'Saving...' : 'Save'}
-                    </Button>
-                </Stack>
+                {!locked && (
+                    <Stack direction="row" sx={{ justifyContent: 'flex-end' }}>
+                        <Button variant="contained" size="large" onClick={handleSave} disabled={busy}>
+                            {saving ? 'Saving...' : 'Save'}
+                        </Button>
+                    </Stack>
+                )}
             </Stack>
         </Frame>
     );

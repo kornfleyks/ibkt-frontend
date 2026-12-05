@@ -61,7 +61,7 @@ export async function profileChanges(body, cat, { forbid = [] } = {}) {
       continue;
     }
 
-    const field = BY_KEY[key];
+    const field = Object.hasOwn(BY_KEY, key) ? BY_KEY[key] : undefined;
 
     if (!field) throw new InputError(`"${key}" can't be changed in this form.`);
 

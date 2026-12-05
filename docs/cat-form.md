@@ -39,7 +39,10 @@ The cat page, Overview tab, has a card "Cat form answers" (`src/components/Cats/
 - The link opens `/cat-form/:code` (`src/pages/FosterCatForm`), with no sign-in, the IBKT logo and no mention of Oriel. The foster's name and email come from the invitation and can be corrected, and the page asks for their phone number. The foster sees the same draft the partner has, without the cat's name and microchip number, and cannot read or write those two.
 - "Save" writes the answers onto the cat. The foster record is found by email in Fosters or added as "Not yet registered" (`catShareLinks/fosters.js`), and the cat is linked to it. The partner is emailed "[Foster] has filled in [cat]'s profile", at most once every 30 minutes. Only the partner presses Submit.
 - The link works for 3 days, stops when a newer link is made for the cat, and stops as soon as the cat is no longer Intake. Only a hash of the code is kept (table `cat_form_invitations`). The partner sees sent, opened or saved on the cat.
-- `catForm/chase.js` reminds a foster who has not saved anything after 1 and 2 days (the reminder carries a new code, and the older codes keep working), and tells the partner once when the link ran out unused.
+- After the partner presses Submit the link only shows the form: a save or an upload is refused with 409, so the answers the partner confirmed cannot change. The foster's page says so.
+- The cat is linked to a foster record only when the email the foster types is the email the partner invited. An invitation keeps that email. A different address is written as text in "Who is the cat with now?" and never attaches the cat to another foster's record.
+- An invitation has one working link: the reminder emails carry a new code and the older code stops working. Making the invitation, revoking the earlier one and the cap of 20 invitations an hour are one locked transaction (`createInvitation`).
+- `catForm/chase.js` reminds a foster who has not saved anything after 1 and 2 days (the reminder carries a new code, and the older code stops working), and tells the partner once when the link ran out unused.
 
 ## Chasing what is missing
 
@@ -48,6 +51,7 @@ The cat page, Overview tab, has a card "Cat form answers" (`src/components/Cats/
 ## Files and breed
 
 - The partner can remove a file they added while the cat is Intake (`DELETE /api/rescuer-portal/cats/:id/files/:kind/:assetId`). Monday has no delete for one file, so the column is set to the files that remain.
+- Keys such as `constructor` in a request are refused: the lookups of the form's fields and of the file kinds use own properties only.
 - A breed or colour typed by a partner is kept in the dropdown (up to 60 letters, numbers, spaces and - ' ( ) /), matched to an existing entry whatever its capitals, and joins the shared list like one typed by staff. This reverses the earlier rule that partners do not add to the lists.
 - The vet reports go to the Medical Documents column and the passport pages to the Passport File column, so a passport counts as uploaded. "Other" documents go with the vet reports.
 - A bonded group may have 3 cats: the setting Max Bonded Cats was changed from 2 to 3 on 2026-12-05.

@@ -54,7 +54,7 @@ export async function recordCheckInEmail(id, { status, error }) {
 // The check-in a link opens, while the link works (not expired), else null. It still
 // opens after it was answered, so the page can say so.
 export async function findByCode(code) {
-  const { rows } = await query("select * from cat_form_checkins where (token_hash = $1 or $1 = any(previous_hashes)) and expires_at > now()", [hashCode(code)]);
+  const { rows } = await query("select * from cat_form_checkins where token_hash = $1 and expires_at > now()", [hashCode(code)]);
 
   return rows[0] ? toCheckIn(rows[0]) : null;
 }
@@ -80,11 +80,14 @@ export async function submitAnswers(id, { answers, urgent }) {
   return rows[0] ? toCheckIn(rows[0]) : null;
 }
 
-// The files the sender added to a check-in (they wait in the cat's pending files column).
-export async function addPendingFile(id, file) {
+// Adds a file the sender added to a check-in (it waits in the cat's pending files column),
+// unless the check-in already has `max` files or was answered. The count is checked in the
+// update itself, so parallel uploads cannot pass it together. Resolves to the files, or null.
+export async function addPendingFile(id, file, max) {
   const { rows } = await query(
-    "update cat_form_checkins set pending_files = pending_files || $2::jsonb where id = $1 and status = 'sent' and expires_at > now() returning pending_files",
-    [Number(id), JSON.stringify([file])],
+    `update cat_form_checkins set pending_files = pending_files || $2::jsonb
+      where id = $1 and status = 'sent' and expires_at > now() and jsonb_array_length(pending_files) < $3 returning pending_files`,
+    [Number(id), JSON.stringify([file]), max],
   );
 
   return rows[0]?.pending_files ?? null;
@@ -128,6 +131,19 @@ export async function listWaiting() {
   return rows.map(toCheckIn);
 }
 
+// Check-ins nobody answered whose link has expired and that still hold files, for the
+// cleanup: [check-in].
+export async function listExpiredWithFiles() {
+  const { rows } = await query("select * from cat_form_checkins where status = 'sent' and expires_at <= now() and jsonb_array_length(pending_files) > 0");
+
+  return rows.map(toCheckIn);
+}
+
+// The files of a check-in were removed from the cat's pending column.
+export async function clearPendingFiles(id) {
+  await query("update cat_form_checkins set pending_files = '[]'::jsonb where id = $1", [Number(id)]);
+}
+
 // How many check-ins this cat's partner asked for since `sinceMs` ago (a cap against misuse).
 export async function countRecentOnDemand(catId, sinceMs) {
   const { rows } = await query("select count(*)::int as n from cat_form_checkins where cat_id = $1 and source = 'partner' and created_at > $2", [
@@ -156,11 +172,12 @@ export async function claimFlag(id) {
 }
 
 // A reminder needs a link and the first code is not stored: this gives the check-in a
-// new code and keeps the old ones working. Resolves to the new code.
+// new code, and the older one stops working, so a check-in has one working link.
+// Resolves to the new code.
 export async function replaceCode(id) {
   const code = newCode();
 
-  await query("update cat_form_checkins set previous_hashes = previous_hashes || token_hash, token_hash = $2 where id = $1", [Number(id), hashCode(code)]);
+  await query("update cat_form_checkins set token_hash = $2 where id = $1", [Number(id), hashCode(code)]);
 
   return code;
 }

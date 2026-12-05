@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { query } from "../database/db.js";
+import { query, transaction } from "../database/db.js";
 
 // The cat_form_invitations table (scripts/databaseSchema.js): the links a Rescue
 // Partner sends to a foster so that the foster can fill in the cat form of one
@@ -35,32 +35,41 @@ function toInvitation(row) {
   };
 }
 
+// Thrown by createInvitation when the person has made too many links in the last hour.
+export class InvitationLimitError extends Error {}
+
 // Makes a link for a cat and resolves to { id, code, expiresAt }. Earlier links of
-// the same cat stop working, so a cat has one link at a time.
-export async function createInvitation({ catId, invitedBy, foster }) {
+// the same cat stop working, so a cat has one link at a time. The cap on links per
+// hour (`maxPerHour`), the revoking of the earlier link and the new link are one
+// transaction, locked for the person, so two requests cannot both pass the cap and a
+// failure never leaves the cat without a working link.
+export async function createInvitation({ catId, invitedBy, foster, maxPerHour }) {
   const code = newCode();
   const expiresAt = new Date(Date.now() + INVITATION_TTL_MS);
 
-  await query("update cat_form_invitations set revoked_at = now() where cat_id = $1 and revoked_at is null", [Number(catId)]);
+  const id = await transaction(async (run) => {
+    await run("select pg_advisory_xact_lock(hashtext($1))", [`cat_form_invitation:${invitedBy.id}`]);
 
-  const { rows } = await query(
-    `insert into cat_form_invitations
-       (cat_id, token_hash, invited_by_user_id, invited_by_name, invited_by_email, foster_first_name, foster_last_name, foster_email, expires_at)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
-    [Number(catId), hashCode(code), String(invitedBy.id), invitedBy.name, invitedBy.email, foster.firstName, foster.lastName, foster.email, expiresAt],
-  );
+    const { rows: counted } = await run("select count(*)::int as n from cat_form_invitations where invited_by_user_id = $1 and created_at > $2", [
+      String(invitedBy.id),
+      new Date(Date.now() - 60 * 60 * 1000),
+    ]);
 
-  return { id: String(rows[0].id), code, expiresAt };
-}
+    if (counted[0].n >= maxPerHour) throw new InvitationLimitError();
 
-// How many links this person made since `sinceMs` ago (a cap against misuse).
-export async function countRecentInvitations(userId, sinceMs) {
-  const { rows } = await query("select count(*)::int as n from cat_form_invitations where invited_by_user_id = $1 and created_at > $2", [
-    String(userId),
-    new Date(Date.now() - sinceMs),
-  ]);
+    await run("update cat_form_invitations set revoked_at = now() where cat_id = $1 and revoked_at is null", [Number(catId)]);
 
-  return rows[0].n;
+    const { rows } = await run(
+      `insert into cat_form_invitations
+         (cat_id, token_hash, invited_by_user_id, invited_by_name, invited_by_email, foster_first_name, foster_last_name, foster_email, expires_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
+      [Number(catId), hashCode(code), String(invitedBy.id), invitedBy.name, invitedBy.email, foster.firstName, foster.lastName, foster.email, expiresAt],
+    );
+
+    return String(rows[0].id);
+  });
+
+  return { id, code, expiresAt };
 }
 
 // What the last email about this invitation did: "sent", "skipped" or "failed".
@@ -74,10 +83,7 @@ export async function recordInvitationEmail(id, { status, error }) {
 
 // The invitation a link opens, while the link works (not revoked, not expired), else null.
 export async function findOpenInvitation(code) {
-  const { rows } = await query(
-    "select * from cat_form_invitations where (token_hash = $1 or $1 = any(previous_hashes)) and revoked_at is null and expires_at > now()",
-    [hashCode(code)],
-  );
+  const { rows } = await query("select * from cat_form_invitations where token_hash = $1 and revoked_at is null and expires_at > now()", [hashCode(code)]);
 
   return rows[0] ? toInvitation(rows[0]) : null;
 }
@@ -87,15 +93,16 @@ export async function markOpened(id) {
   await query("update cat_form_invitations set opened_at = coalesce(opened_at, now()) where id = $1", [Number(id)]);
 }
 
-// The foster saved: keeps who they are (the form lets them correct the name,
-// the email and the phone) and when. `foster` is { firstName, lastName, email, phone, fosterId }.
+// The foster saved: keeps their name and phone (the form lets them correct them) and
+// when. The email stays the one the partner invited: it is what a foster record may be
+// linked to. `foster` is { firstName, lastName, phone, fosterId }.
 export async function markSaved(id, foster) {
   await query(
     `update cat_form_invitations
-        set saved_at = now(), foster_first_name = $2, foster_last_name = $3, foster_email = $4, foster_phone = $5,
-            foster_id = coalesce($6, foster_id)
+        set saved_at = now(), foster_first_name = $2, foster_last_name = $3, foster_phone = $4,
+            foster_id = coalesce($5, foster_id)
       where id = $1`,
-    [Number(id), foster.firstName, foster.lastName, foster.email, foster.phone ?? "", foster.fosterId ? Number(foster.fosterId) : null],
+    [Number(id), foster.firstName, foster.lastName, foster.phone ?? "", foster.fosterId ? Number(foster.fosterId) : null],
   );
 }
 
@@ -150,11 +157,12 @@ export async function recordReminder(id, expected, { to } = {}) {
 }
 
 // A reminder needs a link, and the code of the first email is not stored. This gives
-// the invitation a new code and keeps the old ones working. Resolves to the new code.
+// the invitation a new code, and the older one stops working, so an invitation has one
+// working link. Resolves to the new code.
 export async function replaceCode(id) {
   const code = newCode();
 
-  await query("update cat_form_invitations set previous_hashes = previous_hashes || token_hash, token_hash = $2 where id = $1", [Number(id), hashCode(code)]);
+  await query("update cat_form_invitations set token_hash = $2 where id = $1", [Number(id), hashCode(code)]);
 
   return code;
 }

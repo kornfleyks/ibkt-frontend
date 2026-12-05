@@ -7,7 +7,8 @@ import { isDatabaseBoard } from "../database/switches.js";
 import { listCats, getCat } from "../cats.js";
 import { notifySuperAdmins } from "../notifySuperAdmins.js";
 import { partnerOf } from "./partner.js";
-import { sendFosterReminderEmail, sendPartnerChaseEmail } from "../mail/catFormEmails.js";
+import { sendFosterReminderEmail, sendPartnerChaseEmail, catWords } from "../mail/catFormEmails.js";
+import { emailName } from "../mail/emailText.js";
 import { INVITATION_TTL_MS, listForChase, recordReminder, replaceCode } from "./invitations.js";
 
 // The automatic chasing of what a cat's form still needs (docs/cat-form.md). The
@@ -139,9 +140,9 @@ export async function runCatFormChase({ now = Date.now() } = {}) {
           cat: action.cat,
           email: action.invitation.invitedByEmail,
           partnerFirstName: firstNameOf(action.invitation.invitedByName),
-          lines: [`The link we sent to ${action.invitation.fosterFirstName} ${action.invitation.fosterLastName} for ${action.cat.name}'s profile ran out before it was used.`, "You can ask the foster again from the cat's page, and we'll send a new link."],
-          subject: `${action.invitation.fosterFirstName}'s link for ${action.cat.name} has run out`,
-          buttonLabel: `Open ${action.cat.name}'s form`,
+          lines: [`The link we sent to ${emailName(action.invitation.fosterFirstName)} ${emailName(action.invitation.fosterLastName)} for ${catWords(action.cat).name}'s profile ran out before it was used.`, "You can ask the foster again from the cat's page, and we'll send a new link."],
+          subject: `${emailName(action.invitation.fosterFirstName)}'s link for ${catWords(action.cat).name} has run out`,
+          buttonLabel: `Open ${catWords(action.cat).name}'s form`,
         });
         stats.expired += 1;
       } else if (action.type === "partnerReminder") {
@@ -162,9 +163,9 @@ export async function runCatFormChase({ now = Date.now() } = {}) {
           cat: fresh,
           email: partner.email,
           partnerFirstName: partner.firstName,
-          lines: [`${fresh.name} still needs a few things before it can be listed:`, ...missing.slice(0, 15).map((item) => `- ${item}`)],
-          subject: `${fresh.name} still needs a few things`,
-          buttonLabel: `Continue ${fresh.name}'s form`,
+          lines: [`${catWords(fresh).name} still needs a few things before it can be listed:`, ...missing.slice(0, 15).map((item) => `- ${item}`)],
+          subject: `${catWords(fresh).name} still needs a few things`,
+          buttonLabel: `Continue ${catWords(fresh).name}'s form`,
         });
         stats.partnerReminders += 1;
       } else if (action.type === "flagMia") {

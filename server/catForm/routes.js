@@ -9,7 +9,7 @@ import { toPhoneValue } from "../phoneValue.js";
 import { findFosterByEmail, createUnregisteredFoster } from "../catShareLinks/fosters.js";
 import { handle, PortalError, myRescuerId, onlyInDatabase, ownCat, storeCatFile, upload } from "../rescuerPortal/routes.js";
 import { profileValues, profileChanges } from "../rescuerPortal/catProfile.js";
-import { createInvitation, countRecentInvitations, recordInvitationEmail, findOpenInvitation, markOpened, markSaved, claimPartnerNotice } from "./invitations.js";
+import { createInvitation, InvitationLimitError, recordInvitationEmail, findOpenInvitation, markOpened, markSaved, claimPartnerNotice } from "./invitations.js";
 import { sendFosterInvitationEmail, sendPartnerInvitationCopyEmail, sendPartnerFosterSavedEmail } from "../mail/catFormEmails.js";
 import { ROLES } from "../../src/constants/roles.js";
 
@@ -37,10 +37,10 @@ const CODE_PATTERN = /^[A-Za-z0-9_-]{20,100}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GONE = "This link has expired or has been replaced. Reply to the email you got and IBKT will send a new one.";
 const CLOSED = "IBKT has started working on this cat, so the form is closed. Thank you for your help.";
+const SUBMITTED = "The profile was already sent to IBKT, so it can no longer be changed from this link. Thank you! If something needs changing, tell the person who asked you.";
 const FOSTER_FORBIDDEN = ["name", "microchipNumber"];
 const FILE_KINDS = Object.keys(PORTAL_FILE_RULES);
 const MAX_INVITATIONS_PER_HOUR = 20;
-const HOUR_MS = 60 * 60 * 1000;
 // The partner is emailed about the foster's saves at most this often.
 const NOTICE_GAP_MS = 30 * 60 * 1000;
 const LINKABLE_FOSTER_STATUSES = [FOSTERS_STATUS_OPTIONS.STATUS.ACTIVE, FOSTERS_STATUS_OPTIONS.STATUS.NOT_YET_REGISTERED];
@@ -63,7 +63,7 @@ function onlyRescuers(req, res, next) {
 
 // The open invitation of the link and its cat, or throws: a link that stopped working is
 // 404, a cat IBKT has taken over is 410.
-async function openForm(code) {
+async function openForm(code, { forWrite = false } = {}) {
   const invitation = await findOpenInvitation(code);
 
   if (!invitation) throw new PortalError(GONE, 404);
@@ -72,6 +72,7 @@ async function openForm(code) {
 
   if (!cat) throw new PortalError(GONE, 404);
   if (cat.status !== STATUS.INTAKE) throw new PortalError(CLOSED, 410);
+  if (forWrite && cat.formSubmittedAt) throw new PortalError(SUBMITTED, 409);
 
   return { invitation, cat };
 }
@@ -105,12 +106,17 @@ export function registerCatFormRoutes(app, { requireAnyAuth }) {
         if (!foster.firstName || !foster.lastName) throw new PortalError("Enter the foster's first name and surname.", 400);
         if (!EMAIL_PATTERN.test(foster.email) || foster.email.length > 320) throw new PortalError("Enter the foster's email address.", 400);
 
-        if ((await countRecentInvitations(req.user.sub, HOUR_MS)) >= MAX_INVITATIONS_PER_HOUR) {
-          throw new PortalError("You have sent a lot of invitations in the last hour. Try again later.", 429);
+        const partnerName = `${req.user.firstName ?? ""} ${req.user.lastName ?? ""}`.trim() || "Your Rescue Partner";
+        let issued;
+
+        try {
+          issued = await createInvitation({ catId: cat.id, invitedBy: { id: req.user.sub, name: partnerName, email: req.user.email }, foster, maxPerHour: MAX_INVITATIONS_PER_HOUR });
+        } catch (err) {
+          if (err instanceof InvitationLimitError) throw new PortalError("You have sent a lot of invitations in the last hour. Try again later.", 429);
+
+          throw err;
         }
 
-        const partnerName = `${req.user.firstName ?? ""} ${req.user.lastName ?? ""}`.trim() || "Your Rescue Partner";
-        const issued = await createInvitation({ catId: cat.id, invitedBy: { id: req.user.sub, name: partnerName, email: req.user.email }, foster });
         const actor = actorOf(req);
         const sent = await sendFosterInvitationEmail({
           catId: cat.id,
@@ -161,6 +167,8 @@ export function registerCatFormRoutes(app, { requireAnyAuth }) {
           files: fileNames(cat),
           missing: readinessProblems(cat).map((problem) => problem.label),
           savedAt: invitation.savedAt,
+          // The partner has submitted the form: the link only shows it from now on.
+          submitted: Boolean(cat.formSubmittedAt),
           expiresAt: invitation.expiresAt,
         };
       },
@@ -172,7 +180,7 @@ export function registerCatFormRoutes(app, { requireAnyAuth }) {
     handle(
       res,
       async () => {
-        const { invitation, cat } = await openForm(req.params.code);
+        const { invitation, cat } = await openForm(req.params.code, { forWrite: true });
         const body = req.body ?? {};
         const person = body.foster ?? {};
         const foster = { firstName: cleanName(person.firstName), lastName: cleanName(person.lastName), email: String(person.email ?? "").trim() };
@@ -196,10 +204,16 @@ export function registerCatFormRoutes(app, { requireAnyAuth }) {
         if (!changes.fosterContact && (!cat.fosterContact || cat.fosterContact === "N/A")) changes.fosterContact = fullName;
 
         // The foster's own record (Fosters), found by email or added as "Not yet
-        // registered", and the cat is linked to it. A problem here never loses the answers.
+        // registered", and the cat is linked to it. This is only for the address the
+        // partner invited: the link has no account behind it, so an email typed here
+        // that differs is kept as text in "Who is the cat with now?" and never
+        // attaches the cat to someone else's record. A problem here never loses the answers.
         let fosterId = invitation.fosterId;
+        const invited = foster.email.toLowerCase() === String(invitation.fosterEmail).trim().toLowerCase();
 
-        if (!fosterId) {
+        if (!invited && !changes.fosterContact && !cat.linkedFosterId) changes.fosterContact = `${fullName} (${foster.email})`;
+
+        if (!fosterId && invited) {
           try {
             const found = await findFosterByEmail(foster.email);
 
@@ -217,7 +231,7 @@ export function registerCatFormRoutes(app, { requireAnyAuth }) {
 
         if (Object.keys(changes).length > 0) await changeCat(actor, cat.id, changes);
 
-        await markSaved(invitation.id, { ...foster, phone: phone.value.phone, fosterId });
+        await markSaved(invitation.id, { firstName: foster.firstName, lastName: foster.lastName, phone: phone.value.phone, fosterId });
 
         // The partner is told, at most every 30 minutes (the saves may be many).
         if (invitation.invitedByEmail && (await claimPartnerNotice(invitation.id, NOTICE_GAP_MS))) {
@@ -257,7 +271,7 @@ export function registerCatFormRoutes(app, { requireAnyAuth }) {
       handle(
         res,
         async () => {
-          const { invitation, cat } = await openForm(req.params.code);
+          const { invitation, cat } = await openForm(req.params.code, { forWrite: true });
 
           if (!FILE_KINDS.includes(req.body?.kind)) throw new InputError(`kind must be one of ${FILE_KINDS.join(", ")}.`);
 
