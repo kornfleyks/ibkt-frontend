@@ -14,7 +14,7 @@ import { getAdoptionStageColor } from "../../utils/adoptionStageColor";
 import LinkedCatChips from "../Common/LinkedCatChips";
 import useDateFormat from "../../hooks/useDateFormat";
 
-function ActiveApplicationCard({ application }) {
+function ActiveApplicationCard({ application, brief = null }) {
   const navigate = useNavigate();
   const { formatDate } = useDateFormat();
 
@@ -74,6 +74,15 @@ function ActiveApplicationCard({ application }) {
             <Typography variant="body2" sx={{ mt: 1 }}>
               Case Owner: {application.caseOwner || "—"}
             </Typography>
+
+            {brief?.text && (
+              <Typography
+                variant="body2"
+                sx={{ mt: 1, p: 1, bgcolor: "action.hover", borderRadius: 1, display: "-webkit-box", WebkitLineClamp: 5, WebkitBoxOrient: "vertical", overflow: "hidden" }}
+              >
+                {brief.text}
+              </Typography>
+            )}
 
             {application.createdAt && (
               <Typography variant="body2" color="text.secondary">

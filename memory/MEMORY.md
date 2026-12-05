@@ -18,3 +18,4 @@
 - [Security tasks go to Client Review](security-tasks-go-to-client-review.md) - standing rule 2026-11-26: every security finding or task is an item of category security on /client-review
 - [Mia 2 Dec brief, section 1](mia-2-dec-brief-section1.md) - section 1 of her 2 Dec list built 2026-12-05 (uncommitted); open: IBKT domain and sender, test request cleanup, section 2
 - [Cat form B](cat-form-b-2026-12-05.md) - partner cat form, foster link, chasing, check-ins and the rebuilt advert (Mia's format, no lock, Mia approves) built 2026-12-05; open items inside
+- [Application flow](application-flow-2026-12-05.md) - section 3 first slice built 2026-12-05: withdraw, Super Admin approve, Ready for Mia, pipeline, Admin-only ID files; next slices inside

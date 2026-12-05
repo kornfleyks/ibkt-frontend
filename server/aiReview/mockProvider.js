@@ -85,8 +85,20 @@ export async function review({ kind, fields, inputs }) {
     else if (field.key === "aiRecommendation") output[field.key] = recommendationFor(score, byType.aiRecommendation.options);
     else if (field.key === "call1Sentiment") output[field.key] = found.length ? "Concern" : text ? "Positive" : "Neutral";
     else if (field.key === "call2Required") output[field.key] = score >= 50 ? "Yes" : "No";
+    else if (field.type === "status") output[field.key] = field.options[0];
     else output[field.key] = values[field.key] ?? `${MARK} ${field.label}`;
   }
 
   return { model: "mock-1", output };
+}
+
+// The sample shortlist: the first three candidates, each clearly marked. Nothing is sent anywhere.
+export async function shortlist({ cats }) {
+  return {
+    model: "mock-1",
+    output: {
+      shortlist: cats.slice(0, 3).map((cat) => ({ catId: String(cat.id), reason: `${MARK} Sample suggestion: ${cat.name} is one of the cats ready for a home.`, watchOut: "" })),
+      note: `${MARK} The mock suggests the first cats on the list. Connect Claude for real suggestions.`,
+    },
+  };
 }

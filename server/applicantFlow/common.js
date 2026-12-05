@@ -1,0 +1,37 @@
+import { NOTIFICATIONS_STATUS_OPTIONS } from "../../src/constants/statuses/notificationsStatuses.js";
+import { getUserDirectory } from "../auth.js";
+import { createNotification } from "../notifications.js";
+import { isSuperAdminRole } from "../../src/constants/roles.js";
+
+// What the applicant routes share (docs/application-flow.md).
+
+// The "person" that acts on an application when the applicant or a referee used an emailed link.
+export const LINK_ACTOR = { id: "", name: "Applicant link" };
+
+export const FIRST_NAME = (fullName) => String(fullName ?? "").trim().split(/\s+/)[0] || "there";
+
+// The actor of an email a signed-in volunteer sends: their first name is the sender name and the sign-off.
+export function emailActor(user) {
+  return { id: user.sub, name: `${user.firstName} ${user.lastName}`.trim(), firstName: user.firstName };
+}
+
+// A bell for the application's Case Owner and every Active Super Admin: something arrived through a link
+// (a video, the second form, a reference) or a request nobody answered needs a person. Never throws.
+export async function notifyApplication({ application, message }) {
+  try {
+    const link = `/active-applications/${application.id}`;
+    const target = { boardId: "applications", itemId: String(application.id), name: application.name };
+    const directory = await getUserDirectory();
+    const recipients = new Set(
+      directory
+        .filter((user) => user.accountStatus === "Active" && (isSuperAdminRole(user.role) || String(user.id) === String(application.caseOwnerId ?? "")))
+        .map((user) => String(user.id)),
+    );
+
+    for (const recipientId of recipients) {
+      createNotification({ recipientId, type: NOTIFICATIONS_STATUS_OPTIONS.TYPE.APPLICATION_UPDATE, message, actor: LINK_ACTOR, target, link });
+    }
+  } catch (err) {
+    console.error(`Application ${application.id}: couldn't send the notification.`, err.message);
+  }
+}

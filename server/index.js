@@ -56,6 +56,9 @@ import { registerRescuerPortalRoutes } from "./rescuerPortal/routes.js";
 import { registerCatShareLinkRoutes } from "./catShareLinks/routes.js";
 import { registerCatFormRoutes } from "./catForm/routes.js";
 import { startCatFormChase } from "./catForm/chase.js";
+import { startApplicantChase } from "./applicantFlow/chase.js";
+import { registerApplicantStaffRoutes } from "./applicantFlow/staffRoutes.js";
+import { registerApplicantPublicRoutes } from "./applicantFlow/publicRoutes.js";
 import { registerCheckInRoutes } from "./checkIns/routes.js";
 import { registerCatFileRoutes } from "./catFiles.js";
 import { startCheckInSchedule } from "./checkIns/schedule.js";
@@ -91,6 +94,7 @@ import { refreshFileCopy } from "./database/fileCopies.js";
 import { MIRRORED_BOARDS } from "./database/mondaySchema.js";
 import { registerCatRoutes } from "./cats.js";
 import { registerApplicationRoutes } from "./applications.js";
+import { registerApplicationFlowRoutes } from "./applicationFlow.js";
 import { registerPreAdoptionRoutes } from "./preAdoption/routes.js";
 import { registerContractRoutes, CONTRACT_FILE_COLUMN_ID } from "./contracts.js";
 import { registerPostAdoptionRoutes } from "./postAdoption/routes.js";
@@ -574,6 +578,9 @@ registerTaskRoutes(app, { requireAuth });
 registerCatRoutes(app, { requireAuth });
 registerAdvertRoutes(app, { requireAuth, requireAdmin, requireAnyAuth });
 registerAssistantRoutes(app, { requireAuth });
+// The flow routes first: /api/applications/withdrawals must not be taken as an application id.
+registerApplicationFlowRoutes(app, { requireAuth });
+registerApplicantStaffRoutes(app, { requireAuth });
 registerApplicationRoutes(app, { requireAuth });
 registerPreAdoptionRoutes(app, { requireAuth });
 registerContractRoutes(app, { requireAuth });
@@ -600,6 +607,7 @@ registerCatFileRoutes(app, { requireAuth, requireAnyAuth });
 registerFosterPortalRoutes(app, { requireAnyAuth });
 registerFosterReviewRoutes(app, { requireAuth });
 registerPublicFormRoutes(app);
+registerApplicantPublicRoutes(app);
 registerCatUpdateRoutes(app, { requireAuth });
 registerMondayApiVersionRoutes(app, { requireAuth, requireAdmin });
 registerHealthRoutes(app, { requireAuth, requireAdmin });
@@ -969,7 +977,7 @@ app.post("/api/upload", requireAuth, upload.single("file"), async (req, res) => 
 // live database, so these checks would act on live data and notify real staff.
 const BACKGROUND_JOBS = process.env.BACKGROUND_JOBS !== "false";
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Upload proxy listening on http://localhost:${PORT}`);
   // Settings first: they carry the MONDAY_API_VERSION pin used by every
   // later Monday request.
@@ -994,6 +1002,7 @@ app.listen(PORT, () => {
       startCheckInSchedule();
       // Every 6 hours: chase what the cat forms still need (catForm/chase.js).
       startCatFormChase();
+      startApplicantChase();
       // Daily: remind the staff of post-adoption check-ins (postAdoption/reminders.js).
       startPostAdoptionReminders();
     }
@@ -1003,6 +1012,11 @@ app.listen(PORT, () => {
   // Nightly database -> Monday sync, only where SYNC_ENABLED=true (Render).
   startSyncSchedule();
 });
+
+// Node ends a request that is not fully received within 5 minutes. A 250 MB home video from a phone on a slow
+// connection (5 Mbps up is about 7 minutes) needs longer, so the limit is 15 minutes. Slow requests can hold a
+// connection that long, which the per-address limits on /api/public keep in check.
+server.requestTimeout = 15 * 60 * 1000;
 
 // A normal stop (Render redeploy/sleep, Ctrl+C, node --watch restart)
 // writes the activity-log entries still waiting in the buffer first.

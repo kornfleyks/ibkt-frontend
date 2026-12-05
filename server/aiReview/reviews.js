@@ -12,6 +12,9 @@ import { aiProvider, aiProviderName } from "./provider.js";
 import { readApplication, saveReviewFields } from "./applicationFields.js";
 import * as runs from "./runsStore.js";
 import { recordAiUsage } from "../aiUsage/store.js";
+import { listReferenceChecks } from "../referenceChecks/store.js";
+import { getFormAnswers } from "../preAdoption/answersStore.js";
+import { FORM2_FORM_ID } from "../applicantFlow/form2.js";
 
 // AI reviews of an application: run one (the provider proposes values for
 // the kind's fields), keep it as a draft, and accept it whole or discard
@@ -23,7 +26,7 @@ const TEXT_MAX_LENGTH = 10_000;
 
 // What a run reads from the application (kept with the run as its input).
 const FORM_KEYS = ["name", "whyAdopt", "adoptionMotivation", "previousCatExperience", "householdInformation", "existingPets", "workSchedule", "country", "city", "linkedCatName"];
-const CURRENT_KEYS = ["call1Summary", "call1Sentiment", "call2Required", "call2Summary", ...Object.keys(AI_REVIEW_FIELDS).filter((key) => key.startsWith("ai") || key.startsWith("suggested"))];
+const CURRENT_KEYS = ["call1Summary", "call1Sentiment", "call2Required", "call2Summary", "referenceNotes", "referenceOutcome", ...Object.keys(AI_REVIEW_FIELDS).filter((key) => key.startsWith("ai") || key.startsWith("suggested"))];
 
 function requireDatabase() {
   if (!isDatabaseEnabled()) throw new HttpError(503, "AI reviews need the app's database, which isn't set up on this server.");
@@ -66,6 +69,19 @@ async function transcriptsFor(applicationId, call) {
     ...texts.map((text) => ({ source: "text", id: text.id, text: text.text, createdAt: text.createdAt })),
     ...files.map((file) => ({ source: "file", assetId: file.assetId, name: file.name, extension: file.extension, readBytes: () => assetBytes(file.assetId) })),
   ];
+}
+
+// What the references review and the brief for Mia also read: what each referee answered (the
+// references tab's data) and the key answers of Form 2 that are not about identity (the provider takes out
+// names and contact details). Never the ID documents.
+async function referenceInputs(applicationId) {
+  const checks = await listReferenceChecks(applicationId);
+  const form2 = await getFormAnswers(applicationId, FORM2_FORM_ID);
+
+  return {
+    references: checks.map((check) => ({ slot: check.refereeSlot, answers: (check.answers ?? []).map(({ question, answer }) => ({ question, answer })) })),
+    form2: form2?.answers ?? null,
+  };
 }
 
 // The provider's output, checked: exactly the kind's fields, each shaped
@@ -122,7 +138,9 @@ async function log(actor, applicationId, description, raw) {
 }
 
 export function aiStatus() {
-  return { provider: aiProviderName(), available: Boolean(aiProvider()) && isDatabaseEnabled(), mock: aiProviderName() === "mock" };
+  const provider = aiProvider();
+
+  return { provider: aiProviderName(), available: Boolean(provider) && (provider?.ready?.() ?? true) && isDatabaseEnabled(), mock: aiProviderName() === "mock" };
 }
 
 // { draft | null, runs: [...] } - the open draft with its input.
@@ -154,13 +172,17 @@ export async function startReview({ applicationId, kindKey, actor, uploader }) {
   if (kind.call && !transcripts.length) throw new InputError(`Add the Call ${kind.call} transcript first (upload a file or paste the text).`);
 
   let result;
+  const more = kind.references ? await referenceInputs(applicationId) : {};
+
+  if (kindKey === "references_review" && more.references.length === 0) throw new InputError("No referee has sent a reference yet.");
 
   try {
-    result = await provider.review({ kind: kindKey, fields: fieldsOf(kind), inputs: { application, transcripts } });
+    result = await provider.review({ kind: kindKey, fields: fieldsOf(kind), inputs: { application, transcripts, ...more } });
   } catch (err) {
     console.error("AI review: the provider failed.", err);
     // The mock provider calls no AI service, so it is not counted.
-    if (provider.name !== "mock") await recordAiUsage({ provider: provider.name, model: provider.model, ok: false, error: err.message });
+    if (provider.name !== "mock" && !err.public) await recordAiUsage({ provider: provider.name, model: provider.model, ok: false, error: err.message });
+    if (err.public) throw new HttpError(err.status, err.message);
     throw new HttpError(502, `The AI couldn't do the ${kind.label.toLowerCase()}. Try again in a moment.`);
   }
 
@@ -175,18 +197,20 @@ export async function startReview({ applicationId, kindKey, actor, uploader }) {
     throw new HttpError(502, `The AI's answer couldn't be used (${err.message}). Try again.`);
   }
 
-  const run = await runs.createDraft({
+  // A review kept only as a run (the brief for Mia) is accepted at once and leaves any open draft alone.
+  const make = kind.keepOnly ? runs.createAccepted : runs.createDraft;
+  const run = await make({
     boardId: BOARD_ID,
     applicationId,
     kind: kindKey,
     provider: provider.name,
     model: result.model,
-    input: describeInput(application, transcripts),
+    input: { ...describeInput(application, transcripts), ...(more.references ? { references: more.references.length } : {}) },
     output,
     by: uploader,
   });
 
-  log(actor, applicationId, `ran the AI ${kind.label.toLowerCase()} (draft)`, { runId: run.id, kind: kindKey, provider: provider.name });
+  log(actor, applicationId, `ran the AI ${kind.label.toLowerCase()}${kind.keepOnly ? "" : " (draft)"}`, { runId: run.id, kind: kindKey, provider: provider.name });
 
   return run;
 }

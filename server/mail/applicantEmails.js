@@ -1,0 +1,168 @@
+import { sendOrLog } from "./accountEmails.js";
+import { emailName } from "./emailText.js";
+import { ibktEmail } from "./ibktEmail.js";
+import { appLink } from "./rescuerEmails.js";
+
+// The emails Oriel sends to adopters and to their referees (client brief, 30 Nov 2026, section 3):
+// the confirmation of Form 1, the booking of Call 1, the home video request, a request for more
+// information, the second form, a status update, and the reference request with its reminder. They
+// come from the shared IBKT address with the volunteer's name ("Sarah at IBKT"), end "Sarah, for the
+// IBKT team", and show a button, never a raw link. The wording is a draft until Mia approves it
+// (docs/application-flow.md). Each sender resolves to { status, error? } and never throws.
+//
+// A staff message typed into "more information" or "update" is escaped by ibktEmail like any text.
+
+const target = (applicationId) => ({ boardId: "applications", boardName: "Active Applications", itemId: String(applicationId) });
+
+function linkOrFailure(path) {
+  try {
+    return { url: appLink(path) };
+  } catch (err) {
+    return { failure: { status: "failed", error: err.message } };
+  }
+}
+
+const MESSAGE_PARAGRAPHS_MAX = 12;
+
+// The paragraphs of a message typed by staff: split on blank lines, trimmed, bounded.
+export function messageParagraphs(message) {
+  return String(message ?? "")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+    .slice(0, MESSAGE_PARAGRAPHS_MAX);
+}
+
+// The subject and body of each template: { subject, paragraphs, button?, after? }. `url` is the
+// button's address, `message` the volunteer's own text.
+const TEMPLATES = {
+  received: ({ first }) => ({
+    subject: "We have your adoption application",
+    paragraphs: [
+      `Hi ${first},`,
+      "Thank you for applying to adopt a rescue cat. We have received your application and one of our volunteers will read it carefully.",
+      "We are all volunteers, so it can take a couple of days for us to get back to you. The next step is usually a friendly call to get to know you, your home and what you are looking for.",
+      "There is nothing more you need to do for now.",
+    ],
+  }),
+  booking: ({ first, url }) => ({
+    subject: "Let's book your adoption call",
+    paragraphs: [
+      `Hi ${first},`,
+      "Thank you for your application. The next step is a call with one of our volunteers, so we can get to know you, your home and the kind of cat who would suit you.",
+      "It takes about 30 minutes. Please pick a time that suits you.",
+    ],
+    button: { label: "Book your call", url },
+    after: ["If none of the times work, reply to this email and we will find one together."],
+  }),
+  video: ({ first, url }) => ({
+    subject: "Please send us a short video of your home",
+    paragraphs: [
+      `Hi ${first},`,
+      "It was lovely talking to you. The next step is a short video of your home, so we can see where a cat would live.",
+      "A phone video is perfect. Walk through the rooms the cat would use, and show where they would eat, sleep and use a litter tray, and any garden or balcony. Two or three minutes is plenty.",
+    ],
+    button: { label: "Upload your video", url },
+    after: ["You do not need an account. The link works for 2 weeks, and if it runs out, reply to this email and we will send a new one."],
+  }),
+  references: ({ first, url }) => ({
+    subject: "Your adoption details and references",
+    paragraphs: [
+      `Hi ${first},`,
+      "Thank you for your time on our call. The next step is a short form with a few details we still need, such as your photo ID and proof of address, your vet, and three people who can speak for you as a cat owner.",
+      "We already have your answers from the first form, so we only ask for what is new.",
+    ],
+    button: { label: "Complete your details", url },
+    after: ["When you send it, we will email your references for you. The link works for 2 weeks. If it runs out, reply to this email and we will send a new one."],
+  }),
+  more: ({ first, message }) => ({
+    subject: "A few more questions about your application",
+    paragraphs: [`Hi ${first},`, ...messageParagraphs(message)],
+  }),
+  update: ({ first, message }) => ({
+    subject: "An update on your adoption application",
+    paragraphs: [`Hi ${first},`, ...messageParagraphs(message)],
+  }),
+  refereeRequest: ({ refereeFirst, applicantName, url }) => ({
+    subject: `A reference for ${applicantName}`,
+    paragraphs: [
+      `Hi ${refereeFirst},`,
+      `${applicantName} has applied to adopt a rescue cat from Itty Bitty Kitty Tails and gave your name as someone who can speak for them. Thank you for being willing to help.`,
+      "It takes about 5 minutes. We ask how you know them, and what you have seen of how they care for animals.",
+    ],
+    button: { label: "Give your reference", url },
+    after: ["Your answers are only read by our adoption team. The link works for 3 weeks."],
+  }),
+  refereeReminder: ({ refereeFirst, applicantName, url }) => ({
+    subject: `A gentle reminder: a reference for ${applicantName}`,
+    paragraphs: [
+      `Hi ${refereeFirst},`,
+      `We wrote a few days ago to ask for a reference for ${applicantName}, who is applying to adopt a rescue cat. We have not heard back yet, and the application cannot move on without it.`,
+      "If you have a few minutes, we would be very grateful.",
+    ],
+    button: { label: "Give your reference", url },
+    after: ["If you would rather not, just reply to this email and tell us, so we can let the applicant know."],
+  }),
+  applicantReminder: ({ first, kind, url }) => ({
+    subject: kind === "video" ? "A reminder: your home video" : "A reminder: your adoption details",
+    paragraphs: [
+      `Hi ${first},`,
+      kind === "video"
+        ? "A friendly reminder that we are still waiting for the short video of your home. We would love to move your application forward."
+        : "A friendly reminder that we are still waiting for the form with your details and references. We would love to move your application forward.",
+    ],
+    button: { label: kind === "video" ? "Upload your video" : "Complete your details", url },
+    after: ["If something is in the way, or you have changed your mind, just reply to this email and tell us."],
+  }),
+};
+
+// Where each template's link goes, by its code.
+const PATHS = {
+  video: (code) => `/home-video/${encodeURIComponent(code)}`,
+  references: (code) => `/apply/details/${encodeURIComponent(code)}`,
+  refereeRequest: (code) => `/reference/${encodeURIComponent(code)}`,
+  refereeReminder: (code) => `/reference/${encodeURIComponent(code)}`,
+  applicantReminder: (code, extra) => (extra?.kind === "video" ? `/home-video/${encodeURIComponent(code)}` : `/apply/details/${encodeURIComponent(code)}`),
+};
+
+// The subject, HTML and text of a template. `fields`: first, message, url, applicantName, refereeFirst, kind.
+export function applicantEmailContent(template, fields, signedBy) {
+  const build = TEMPLATES[template];
+
+  if (!build) throw new Error(`Unknown email "${template}".`);
+
+  const body = build(fields);
+
+  return { subject: body.subject, ...ibktEmail({ paragraphs: body.paragraphs, button: body.button ?? null, afterButton: body.after ?? [], signedBy }) };
+}
+
+// Sends one email. `fields.code` is the link's code for the templates that carry a link, or `fields.url` is
+// given for a booking link. `actor` is the volunteer who sent it: their first name is the sender name and the
+// sign-off. Resolves to { status, error? }.
+export async function sendApplicantEmail({ template, applicationId, to, fields, actor = null }) {
+  const first = emailName(fields.first ?? fields.refereeFirst ?? "there", 40);
+  let url = fields.url ?? null;
+
+  if (!url && PATHS[template]) {
+    const { url: made, failure } = linkOrFailure(PATHS[template](fields.code, fields));
+
+    if (failure) return failure;
+
+    url = made;
+  }
+
+  const content = applicantEmailContent(
+    template,
+    { ...fields, first, refereeFirst: emailName(fields.refereeFirst ?? first, 40), applicantName: emailName(fields.applicantName ?? "", 80), url },
+    actor?.firstName ?? null,
+  );
+
+  return sendOrLog(
+    `applicant_${template}`,
+    `Applicant email (${template})`,
+    { to, subject: content.subject, text: content.text, html: content.html, fromName: actor?.firstName ?? null },
+    { userName: first, actorId: actor?.id, actorName: actor?.name, target: target(applicationId) },
+  );
+}
+
+export const APPLICANT_EMAIL_TEMPLATES = Object.keys(TEMPLATES);

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getActiveApplications } from "../services/ActiveApplicationsService";
+import { getActiveApplications, getWithdrawals, getBriefs } from "../services/ActiveApplicationsService";
 import { ACTIVE_APPLICATIONS_STATUS_OPTIONS } from "../constants/statuses/activeApplicationsStatuses";
 import { useLoading } from "../context/LoadingContext";
 import ActiveApplicationCard from "../components/ActiveApplications/ActiveApplicationCard";
@@ -13,6 +13,10 @@ import CardContent from "@mui/material/CardContent";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import Typography from "@mui/material/Typography";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import ApplicationPipeline from "../components/ActiveApplications/ApplicationPipeline";
+import { isReadyForMia } from "../constants/applicationPipeline";
 import useTabParam from "../hooks/useTabParam";
 import useMyCasesFilter from "../hooks/useMyCasesFilter";
 import MyCasesToggle from "../components/Common/MyCasesToggle";
@@ -26,14 +30,24 @@ import { sortByCreationDate } from "../utils/creationOrder";
 
 const { ADOPTION_STAGE } = ACTIVE_APPLICATIONS_STATUS_OPTIONS;
 
+// `matches(application, withdrawals)` says which applications a tab lists. Ready for Mia is an active application
+// that can be approved (applicationPipeline.js); Withdrawn is an archived one with a withdrawal reason.
 const TABS = [
-  { label: "New Applications", slug: "new-applications", stage: ADOPTION_STAGE.NEW_APPLICATION },
-  { label: "Active", slug: "active", stage: ADOPTION_STAGE.ACTIVE_APPLICATION },
-  { label: "Rejected", slug: "rejected", stage: ADOPTION_STAGE.REJECTED_APPLICATION },
+  { label: "New Applications", slug: "new-applications", matches: (application) => application.adoptionStage === ADOPTION_STAGE.NEW_APPLICATION },
+  { label: "Active", slug: "active", matches: (application) => application.adoptionStage === ADOPTION_STAGE.ACTIVE_APPLICATION },
+  { label: "Ready for Mia", slug: "ready-for-mia", matches: isReadyForMia },
+  { label: "Rejected", slug: "rejected", matches: (application) => application.adoptionStage === ADOPTION_STAGE.REJECTED_APPLICATION },
+  {
+    label: "Withdrawn",
+    slug: "withdrawn",
+    matches: (application, withdrawals) => application.adoptionStage === ADOPTION_STAGE.ARCHIVED_APPLICATION && Boolean(withdrawals[application.id]),
+  },
 ];
 
 function ActiveApplications() {
   const [applications, setApplications] = useState([]);
+  const [withdrawals, setWithdrawals] = useState({});
+  const [briefs, setBriefs] = useState({});
   const [tab, setTab] = useTabParam(TABS);
   const { showLoading, hideLoading } = useLoading();
   const myCases = useMyCasesFilter("activeApplications");
@@ -42,6 +56,21 @@ function ActiveApplications() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [order, setOrder] = useCreationOrder();
   const search = searchParams.get("q") ?? "";
+  const pipeline = searchParams.get("view") === "pipeline";
+
+  function setView(view) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+
+        if (view === "pipeline") next.set("view", "pipeline");
+        else next.delete("view");
+
+        return next;
+      },
+      { replace: true },
+    );
+  }
 
   function setSearch(value) {
     setSearchParams(
@@ -61,8 +90,10 @@ function ActiveApplications() {
     showLoading("Loading active applications...");
 
     try {
-      const data = await getActiveApplications();
+      const [data, withdrawn, written] = await Promise.all([getActiveApplications(), getWithdrawals().catch(() => ({})), getBriefs().catch(() => ({}))]);
       setApplications(data);
+      setWithdrawals(withdrawn);
+      setBriefs(written);
     } finally {
       hideLoading();
     }
@@ -76,7 +107,7 @@ function ActiveApplications() {
   const term = search.trim().toLowerCase();
   const matching = myCases.filter(applications).filter((application) => !term || searchIndex.get(application.id)?.includes(term));
   const visibleApplications = sortByCreationDate(
-    matching.filter((application) => application.adoptionStage === TABS[tab].stage),
+    matching.filter((application) => TABS[tab].matches(application, withdrawals)),
     order,
   );
 
@@ -88,6 +119,11 @@ function ActiveApplications() {
         actions={
           <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
             {myCases.canToggle && <MyCasesToggle enabled={myCases.enabled} onChange={myCases.setEnabled} />}
+
+            <ToggleButtonGroup size="small" exclusive value={pipeline ? "pipeline" : "list"} onChange={(event, value) => value && setView(value)} aria-label="View">
+              <ToggleButton value="list">List</ToggleButton>
+              <ToggleButton value="pipeline">Pipeline</ToggleButton>
+            </ToggleButtonGroup>
 
             <Button
               variant="contained"
@@ -105,19 +141,21 @@ function ActiveApplications() {
 
       <Card sx={{ mb: 3 }}>
         <CardContent>
-          <Tabs
-            value={tab}
-            onChange={(event, newValue) => setTab(newValue)}
-            variant="scrollable"
-            scrollButtons="auto"
-          >
-            {TABS.map((item) => (
-              <Tab
-                key={item.label}
-                label={`${item.label} (${matching.filter((application) => application.adoptionStage === item.stage).length})`}
-              />
-            ))}
-          </Tabs>
+          {!pipeline && (
+            <Tabs
+              value={tab}
+              onChange={(event, newValue) => setTab(newValue)}
+              variant="scrollable"
+              scrollButtons="auto"
+            >
+              {TABS.map((item) => (
+                <Tab
+                  key={item.label}
+                  label={`${item.label} (${matching.filter((application) => item.matches(application, withdrawals)).length})`}
+                />
+              ))}
+            </Tabs>
+          )}
 
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mt: 2 }}>
             <SearchField
@@ -134,7 +172,9 @@ function ActiveApplications() {
         </CardContent>
       </Card>
 
-      {visibleApplications.length === 0 ? (
+      {pipeline ? (
+        <ApplicationPipeline applications={matching} />
+      ) : visibleApplications.length === 0 ? (
         <Typography color="text.secondary">
           {term ? `No applications in this stage match "${search.trim()}".` : "No applications in this stage."}
         </Typography>
@@ -149,7 +189,7 @@ function ActiveApplications() {
                 lg: 4,
               }}
             >
-              <ActiveApplicationCard application={application} />
+              <ActiveApplicationCard application={application} brief={TABS[tab].slug === "ready-for-mia" ? briefs[application.id] : null} />
             </Grid>
           ))}
         </Grid>
@@ -160,7 +200,7 @@ function ActiveApplications() {
         onClose={() => setAddOpen(false)}
         // New applications start as New Application - show that tab.
         onCreated={() => {
-          setTab(TABS.findIndex((item) => item.stage === ADOPTION_STAGE.NEW_APPLICATION));
+          setTab(TABS.findIndex((item) => item.slug === "new-applications"));
           loadActiveApplications();
         }}
       />

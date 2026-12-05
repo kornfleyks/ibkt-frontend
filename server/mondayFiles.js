@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { mondayHeaders } from "./mondayApiVersion.js";
 import { mondayFetch } from "./mondayRateLimit.js";
 import { mondayDirectRequest } from "./mondayClient.js";
@@ -8,7 +9,8 @@ const MONDAY_API_URL = process.env.MONDAY_API_URL;
 // endpoint as multipart; there's no per-file delete, so removing a file
 // re-sets the column to the files that remain (`files` fully replaces).
 
-// `file`: a multer file ({ buffer, mimetype, originalname }). Answers the
+// `file`: a multer file ({ buffer | path, mimetype, originalname }). A file on disk (`path`, the home video) is sent
+// from there and never loaded into memory. Answers the
 // new asset's id. Throws on Monday errors (err.rateLimited on its limit,
 // from mondayFetch).
 export async function addFileToColumn(itemId, columnId, file) {
@@ -26,7 +28,9 @@ export async function addFileToColumn(itemId, columnId, file) {
 
   const formData = new FormData();
   formData.append("query", query);
-  formData.append("variables[file]", new Blob([file.buffer], { type: file.mimetype }), file.originalname);
+  const blob = file.path ? await fs.openAsBlob(file.path, { type: file.mimetype }) : new Blob([file.buffer], { type: file.mimetype });
+
+  formData.append("variables[file]", blob, file.originalname);
 
   const response = await mondayFetch(`${MONDAY_API_URL}/file`, {
     method: "POST",

@@ -7,6 +7,9 @@ import SectionCard from "../../Common/SectionCard";
 import LinkedCatChips from "../../Common/LinkedCatChips";
 import UserPicker from "../../Common/UserPicker";
 import AiReviewCard from "./AiReview/AiReviewCard";
+import IdDocumentsCard from "./IdDocumentsCard";
+import Form2AnswersCard from "./Form2AnswersCard";
+import DecisionBriefCard from "./DecisionBriefCard";
 import useCanAssignCaseOwner from "../../../hooks/useCanAssignCaseOwner";
 import useDateFormat from "../../../hooks/useDateFormat";
 import {
@@ -166,6 +169,32 @@ function OverviewTab({ application, onApplicationChange }) {
           <InfoRow labelWidth={LABEL_WIDTH} label="Work Schedule" value={application.workSchedule} />
         </SectionCard>
       </Grid>
+
+      <Grid
+        size={{
+          xs: 12,
+        }}
+      >
+        <IdDocumentsCard application={application} />
+      </Grid>
+
+      <Grid
+        size={{
+          xs: 12,
+        }}
+      >
+        <Form2AnswersCard application={application} />
+      </Grid>
+
+      {application.adoptionStage === "Active Application" && (
+        <Grid
+          size={{
+            xs: 12,
+          }}
+        >
+          <DecisionBriefCard application={application} />
+        </Grid>
+      )}
 
       <Grid
         size={{

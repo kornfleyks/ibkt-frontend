@@ -6,15 +6,21 @@ The "Applications" page lists the people who have applied to adopt a cat. Open i
 
 An Admin sees every application. A Volunteer sees only the applications where that Volunteer is the Case Owner. An Admin can turn on the "My cases" switch at the top of the page to see only their own applications.
 
-## The three tabs
+## The tabs
 
-The page has three tabs. Each tab shows how many applications it holds.
+The page has five tabs. Each tab shows how many applications it holds.
 
 - "New Applications" holds applications in the stage New Application.
 - "Active" holds applications in the stage Active Application.
+- "Ready for Mia" holds the Active applications that can be approved now: a cat is matched and References Submitted is Yes. Mia gives the final approval from here.
 - "Rejected" holds applications in the stage Rejected Application.
+- "Withdrawn" holds applications that were withdrawn with a reason. They are archived.
 
-Applications in other stages (Approved, Completed or Archived) are not listed on this page. Approved applications are listed on the "Adoptions" page.
+Applications in other stages (Approved, Completed or Archived without a withdrawal) are not listed on this page. Approved applications are listed on the "Adoptions" page.
+
+## The pipeline view
+
+Click "Pipeline" at the top of the page (next to "List") to see every adoption at a glance. The board has one column for each step: New, Call 1, Home video, Matching, Call 2, References, Ready for Mia and Approved. Each card shows the applicant, the cat, the Case Owner and the Assigned Volunteer. Click a card to open the application. Oriel places each card from what is on the record, so a card moves by itself when the next step is filled in. Rejected and withdrawn applications are not on the board. Click "List" to go back to the tabs.
 
 ## The application cards
 

@@ -20,6 +20,28 @@ function toRun(row, { withInput = false } = {}) {
   };
 }
 
+// A run that is accepted at once and never replaces an open draft (a keepOnly review, such as the brief for Mia).
+export async function createAccepted({ boardId, applicationId, kind, provider, model, input, output, by }) {
+  const { rows } = await query(
+    `insert into ai_runs (board_id, monday_item_id, kind, provider, model, input, output, status, created_by_id, created_by_name, created_by_role, decided_by_id, decided_by_name, decided_at)
+     values ($1, $2, $3, $4, $5, $6, $7, 'accepted', $8, $9, $10, $8, $9, now()) returning *`,
+    [String(boardId), Number(applicationId), kind, provider, model ?? null, JSON.stringify(input), JSON.stringify(output), by.id, by.name, by.role],
+  );
+
+  return toRun(rows[0], { withInput: true });
+}
+
+// The newest accepted run of `kind` for each application: { [applicationId]: { output, createdAt } }.
+export async function latestAccepted(boardId, kind) {
+  const { rows } = await query(
+    `select distinct on (monday_item_id) monday_item_id, output, created_at from ai_runs
+     where board_id = $1 and kind = $2 and status = 'accepted' order by monday_item_id, created_at desc`,
+    [String(boardId), kind],
+  );
+
+  return Object.fromEntries(rows.map((row) => [String(row.monday_item_id), { output: row.output, createdAt: new Date(row.created_at).toISOString() }]));
+}
+
 export async function createDraft({ boardId, applicationId, kind, provider, model, input, output, by }) {
   return transaction(async (run) => {
     await run(

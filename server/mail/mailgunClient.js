@@ -36,14 +36,18 @@ export function normalizeMessageId(value) {
 const SENDER_NAME = "Itty Bitty Kitty Tails";
 const DEFAULT_REPLY_TO = "info@ittybittykittytails.com";
 
-function defaultFrom() {
-  return `${SENDER_NAME} <${process.env.MAIL_FROM_ADDRESS?.trim() || `postmaster@${DOMAIN}`}>`;
+// `personName`: an email to an applicant carries the volunteer's name, "Sarah at IBKT" (client
+// brief, 30 Nov 2026). The address stays the shared IBKT one.
+function defaultFrom(personName) {
+  const name = personName ? `${String(personName).replace(/[<>"\r\n]/g, "").trim().slice(0, 60)} at IBKT` : SENDER_NAME;
+
+  return `${name} <${process.env.MAIL_FROM_ADDRESS?.trim() || `postmaster@${DOMAIN}`}>`;
 }
 
 // `attachments` is a list of { filename, data (Buffer), contentType }.
 // Resolves to Mailgun's { id, message } - id is this send's message id, for
 // recording in email_log.
-export async function sendEmail({ to, subject, text, html, from = defaultFrom(), replyTo = process.env.MAIL_REPLY_TO?.trim() || DEFAULT_REPLY_TO, attachments }) {
+export async function sendEmail({ to, subject, text, html, fromName, from = defaultFrom(fromName), replyTo = process.env.MAIL_REPLY_TO?.trim() || DEFAULT_REPLY_TO, attachments }) {
   if (!isMailerConfigured()) {
     throw new Error("Mailgun isn't configured (MAILGUN_API_SANDBOX_KEY / MAILGUN_SANDBOX_DOMAIN missing).");
   }

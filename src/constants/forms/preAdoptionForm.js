@@ -275,6 +275,9 @@ export function questionError(question, answers) {
 
   const value = answers[question.key];
 
+  // A tick box that must be ticked (the privacy notice of Form 1).
+  if (question.mustBeYes && value !== "Yes") return question.mustBeYesMessage ?? "This must be ticked.";
+
   switch (question.type) {
     case "fullName":
       return question.required && (isBlank(value?.first) || isBlank(value?.last)) ? "Enter a first and last name." : null;

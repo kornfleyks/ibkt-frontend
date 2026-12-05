@@ -15,6 +15,7 @@ import { PRE_ADOPTION_FORM_ID, PRE_ADOPTION_PAGES, PHOTO_EXTENSIONS, answersErro
 import { ADOPTION_REFERENCES_FORM } from "./adoptionReferencesForm.js";
 import { UAE_ADOPTION_FORM } from "./uaeAdoptionForm.js";
 import { REFERENCE_CHECK_FORM } from "./referenceCheckForm.js";
+import { APPLICATION_FORM1 } from "./applicationForm1.js";
 
 const PRE_ADOPTION_PUBLIC_FORM = {
   key: "pre-adoption",
@@ -32,12 +33,12 @@ function withQuestions(form) {
 }
 
 export const PUBLIC_FORMS = Object.fromEntries(
-  [PRE_ADOPTION_PUBLIC_FORM, ADOPTION_REFERENCES_FORM, UAE_ADOPTION_FORM, REFERENCE_CHECK_FORM].map((form) => [form.key, withQuestions(form)]),
+  [APPLICATION_FORM1, PRE_ADOPTION_PUBLIC_FORM, ADOPTION_REFERENCES_FORM, UAE_ADOPTION_FORM, REFERENCE_CHECK_FORM].map((form) => [form.key, withQuestions(form)]),
 );
 
 // { key: message } for every problem in `answers` for this form.
 export function publicFormErrors(form, answers) {
-  return answersErrors(answers, form.questions);
+  return { ...answersErrors(answers, form.questions), ...(form.extraErrors?.(answers) ?? {}) };
 }
 
 // What the public upload route accepts, as on Jotform (about 10 MB a file),

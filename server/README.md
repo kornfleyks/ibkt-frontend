@@ -484,11 +484,24 @@ draft (`/api/applications/:id` keeps them read-only).
 - `POST .../ai/reviews` `{ kind }`, `GET .../ai/reviews/:runId`,
   `POST .../ai/reviews/:runId/accept`, `POST .../ai/reviews/:runId/discard`.
 
-The provider is chosen by `AI_PROVIDER` (`aiReview/provider.js`); only
-`mock` exists so far (the default): clearly marked sample text from simple
-rules, nothing sent anywhere. A real provider is one module with the same
-`review({ kind, fields, inputs })` and its API key; its answer is always
-checked against the kind's fields (status labels, 0-100 risk score) before
+The provider is chosen by `AI_PROVIDER` (`aiReview/provider.js`):
+
+- `claude` (or `anthropic`, `aiReview/claudeProvider.js`) asks Claude. It needs
+  `ANTHROPIC_API_KEY` (shared with the adverts), and optionally
+  `AI_REVIEW_MODEL` (default `claude-sonnet-5-5`) and `AI_REVIEW_MAX_PER_DAY`
+  (default 100, counted from `ai_runs`). It sends the form answers and the
+  call notes with the applicant's name, email addresses, phone numbers and
+  web addresses taken out, and the team's standard questions
+  (`aiReview/standardQuestions.md`, read on each run, Mia can replace the
+  list). It never sends ID documents, addresses or the microchip number.
+  Uploaded transcripts are read only as plain text (txt, md, vtt, srt, csv);
+  any other file is not sent, and the review says it was not read. Names of
+  other people in the notes (for example a spouse) are sent as typed.
+- `mock` (the default) gives clearly marked sample text from simple rules,
+  nothing sent anywhere.
+
+A provider is one module with `review({ kind, fields, inputs })`; its answer
+is always checked against the kind's fields (status labels, 0-100 risk score) before
 it becomes a draft. Screening and AI reviews are Admin / Case Owner only.
 
 ## Own account (`account.js`)

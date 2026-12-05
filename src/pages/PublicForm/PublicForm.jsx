@@ -79,11 +79,15 @@ function firstPageWithError(form, errors) {
 // sign-in. The hidden "website" field is the bot trap the server checks.
 // ?applicationId= (from "Send Adoption Form") ties the answers to that
 // application.
-function PublicForm() {
+//
+// The emailed-link pages (Form 2, a reference) draw their own `definition` (it needs `questions`, the flat list of
+// its pages' questions), show `context` above the questions and send through `onSubmit(answers, website)`
+// instead of the public form route.
+function PublicForm({ definition = null, context = null, onSubmit = null }) {
     const { formKey } = useParams();
     const [searchParams] = useSearchParams();
     // Only a listed form: not an inherited name such as "constructor".
-    const form = Object.hasOwn(PUBLIC_FORMS, formKey) ? PUBLIC_FORMS[formKey] : undefined;
+    const form = definition ?? (Object.hasOwn(PUBLIC_FORMS, formKey) ? PUBLIC_FORMS[formKey] : undefined);
 
     const [answers, setAnswers] = useState(() => (form ? initialAnswers(form) : {}));
     const [errors, setErrors] = useState({});
@@ -97,7 +101,7 @@ function PublicForm() {
 
     if (!form) {
         return (
-            <AuthLayout title="Form not found" width={520}>
+            <AuthLayout title="Form not found" width={520} brand="ibkt">
                 <Alert severity="warning">This form does not exist. Please check the link you were sent.</Alert>
             </AuthLayout>
         );
@@ -155,7 +159,10 @@ function PublicForm() {
         setError(null);
 
         try {
-            await submitPublicForm(form.key, await withUploads(), { applicationId, website });
+            const sent = await withUploads();
+
+            if (onSubmit) await onSubmit(sent, website);
+            else await submitPublicForm(form.key, sent, { applicationId, website });
             setDone(true);
         } catch (err) {
             if (err.fields) {
@@ -171,14 +178,16 @@ function PublicForm() {
 
     if (done) {
         return (
-            <AuthLayout title="Thank You" width={520}>
+            <AuthLayout title="Thank You" width={520} brand="ibkt">
                 <Alert severity="success">{form.successMessage}</Alert>
             </AuthLayout>
         );
     }
 
     return (
-        <AuthLayout title={form.heading} width={760}>
+        <AuthLayout title={form.heading} width={760} brand="ibkt">
+            {context}
+
             {form.intro && (
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
                     {form.intro}

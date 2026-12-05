@@ -23,6 +23,7 @@ import {
 } from "../../services/MatchingService";
 import { ACTIVE_APPLICATIONS_STATUS_OPTIONS } from "../../constants/statuses/activeApplicationsStatuses";
 import SearchField from "../Common/SearchField";
+import ShortlistPanel from "./ShortlistPanel";
 
 const CONFIDENCE_OPTIONS = Object.values(ACTIVE_APPLICATIONS_STATUS_OPTIONS.MATCH_CONFIDENCE);
 
@@ -141,6 +142,20 @@ function MatchDialog({ application, groups, onClose, onMatched }) {
 
           <Grid size={{ xs: 12, md: 8 }}>
             <Stack spacing={2}>
+              <ShortlistPanel
+                applicationId={application.id}
+                disabled={saving}
+                isAvailable={(catId) => groups.some((group) => group.cats.some((cat) => String(cat.id) === String(catId)))}
+                onChoose={(catId) => {
+                  const group = groups.find((item) => item.cats.some((cat) => String(cat.id) === String(catId)));
+
+                  if (group) {
+                    setSearch("");
+                    setSelectedKey(group.key);
+                  }
+                }}
+              />
+
               <SearchField
                 size="small"
                 label="Search cats"

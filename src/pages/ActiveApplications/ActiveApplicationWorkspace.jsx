@@ -10,10 +10,13 @@ import { getActiveApplication } from "../../services/ActiveApplicationsService";
 import { useLoading } from "../../context/LoadingContext";
 import { Box, Stack, Tabs, Tab } from "@mui/material";
 import PreviewApplicationButton from "../../components/ActiveApplications/PreviewApplication/PreviewApplicationButton";
-import SendAdoptionFormButton from "../../components/ActiveApplications/SendAdoptionForm/SendAdoptionFormButton";
 import { ACTIVE_APPLICATIONS_STATUS_OPTIONS } from "../../constants/statuses/activeApplicationsStatuses";
 import { activeApplicationWorkspaceTabs } from "../../config/activeApplicationWorkspaceTabs";
 import DecisionActions from "../../components/ActiveApplications/DecisionActions";
+import WithdrawApplicationButton from "../../components/ActiveApplications/WithdrawApplicationButton";
+import WithdrawnNotice from "../../components/ActiveApplications/WithdrawnNotice";
+import EmailApplicantButton from "../../components/ActiveApplications/EmailApplicantButton";
+import MatchPackButton from "../../components/ActiveApplications/MatchPackButton";
 import { APPLICATION_STAGE_ACTIONS } from "../../config/applicationStageActions";
 import useTabParam from "../../hooks/useTabParam";
 import useAuth from "../../hooks/useAuth";
@@ -69,13 +72,18 @@ function ActiveApplicationWorkspace() {
           <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap" }}>
             <PreviewApplicationButton key={application.id} applicationId={application.id} applicationName={application.name} />
 
-            {application.adoptionStage === ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE.ACTIVE_APPLICATION && (
-              <SendAdoptionFormButton
-                key={`send-${application.id}`}
+            {application.linkedCatIds.length > 0 && <MatchPackButton key={`pack-${application.id}`} applicationId={application.id} />}
+
+            {[ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE.NEW_APPLICATION, ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE.ACTIVE_APPLICATION].includes(application.adoptionStage) && (
+              <EmailApplicantButton key={`email-${application.id}`} applicationId={application.id} applicantName={application.name} />
+            )}
+
+            {[ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE.NEW_APPLICATION, ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE.ACTIVE_APPLICATION].includes(application.adoptionStage) && (
+              <WithdrawApplicationButton
+                key={`withdraw-${application.id}`}
                 applicationId={application.id}
                 applicationName={application.name}
-                applicantEmail={application.email}
-                applicantCountry={application.country}
+                onWithdrawn={() => loadActiveApplication()}
               />
             )}
 
@@ -83,7 +91,11 @@ function ActiveApplicationWorkspace() {
               <DecisionActions
                 applicationId={application.id}
                 applicationName={application.name}
-                actions={stageActions.actions}
+                actions={stageActions.actions.map((action) => ({
+                  ...action,
+                  disabledReason: action.blockedReason?.(application, user) ?? null,
+                  confirmDetail: action.confirmDetail?.(application),
+                }))}
                 disabledReason={stageActions.blockedReason(application)}
                 // Reloaded, not just the stage: approving or rejecting also
                 // changes the linked cats on the server.
@@ -93,6 +105,7 @@ function ActiveApplicationWorkspace() {
           </Stack>
         }
       />
+      {application.adoptionStage === ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE.ARCHIVED_APPLICATION && <WithdrawnNotice applicationId={application.id} />}
       <Box sx={{ mb: 3 }}>
         <Tabs
           value={tab}

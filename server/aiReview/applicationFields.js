@@ -25,6 +25,8 @@ const AI_WRITES = {
   suggestedNextAction: { column: A.SUGGESTED_NEXT_ACTION, write: "longText" },
   aiRecommendation: { column: A.AI_RECOMMENDATION, write: "status" },
   aiRiskScore: { column: A.AI_RISK_SCORE, write: "number", label: "AI Risk Score" },
+  referenceNotes: { column: A.REFERENCE_NOTES, write: "longText" },
+  referenceOutcome: { column: A.REFERENCE_OUTCOME, write: "status" },
 };
 
 // Everything a review reads or writes, with the AI fields writable.
@@ -46,6 +48,8 @@ const MONDAY_READ_FIELDS = Object.fromEntries(
     "call1Sentiment",
     "call2Required",
     "call2Summary",
+    "referenceNotes",
+    "referenceOutcome",
     ...Object.keys(AI_WRITES),
   ].map((key) => [key, REVIEW_FIELDS[key]]),
 );

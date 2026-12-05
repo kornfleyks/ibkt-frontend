@@ -317,6 +317,17 @@ await transaction(async (run) => {
     unique (monday_item_id, call_number)
   )`);
 
+  // Why an application was withdrawn (server/applicationWithdrawals.js,
+  // docs/application-flow.md). One row for each application; the application itself is
+  // archived, which frees its cat. App-only: never sent to Monday.
+  await run(`create table if not exists application_withdrawals (
+    monday_item_id bigint primary key,
+    reason text not null,
+    by_id text,
+    by_name text,
+    created_at timestamptz not null default now()
+  )`);
+
   // AI reviews of an application (server/aiReview/): each run keeps its
   // input and the AI's output. A draft becomes the application's values
   // only when someone accepts it; a newer run supersedes an open draft.
@@ -341,7 +352,7 @@ await transaction(async (run) => {
   // The kinds first were form_review, call_1_review and call_2_review; any
   // call number is allowed now (extra screening calls).
   await run("alter table ai_runs drop constraint if exists ai_runs_kind_check");
-  await run("alter table ai_runs add constraint ai_runs_kind_check check (kind = 'form_review' or kind ~ '^call_[0-9]+_review$')");
+  await run("alter table ai_runs add constraint ai_runs_kind_check check (kind = 'form_review' or kind ~ '^call_[0-9]+_review$' or kind in ('references_review', 'decision_brief', 'match_shortlist'))");
   await run("create index if not exists ai_runs_item on ai_runs (board_id, monday_item_id, created_at desc)");
 
   // Jotform submissions received by the server (server/jotform/): full
@@ -666,6 +677,31 @@ await transaction(async (run) => {
   await run("create index if not exists cat_form_checkins_cat on cat_form_checkins (cat_id, created_at desc)");
   await run("create index if not exists cat_form_checkins_status on cat_form_checkins (status)");
 
+  // The links Oriel emails to an applicant or a referee (server/applicantLinks/, docs/application-flow.md):
+  // Form 2, the home video upload and a reference request. The code in the address is the only
+  // credential, so only a hash is kept. A new link of the same purpose (and referee) for an
+  // application replaces the old one. used_at is when it was answered. App-only.
+  await run(`create table if not exists applicant_links (
+    id bigserial primary key,
+    purpose text not null check (purpose in ('form2', 'video', 'referee')),
+    application_id bigint not null,
+    referee_slot smallint,
+    token_hash text not null unique,
+    email text,
+    recipient_name text,
+    created_by_id text,
+    created_by_name text,
+    created_at timestamptz not null default now(),
+    expires_at timestamptz not null,
+    opened_at timestamptz,
+    used_at timestamptz,
+    revoked_at timestamptz,
+    reminders_sent integer not null default 0,
+    last_reminder_at timestamptz,
+    escalated_at timestamptz
+  )`);
+  await run("create index if not exists applicant_links_application on applicant_links (application_id, purpose)");
+
   // What Oriel's calls to the Claude API used, for each day, provider and
   // model (aiUsage/store.js), shown on the App Settings page. App-only.
   await run(`create table if not exists ai_usage_daily (
@@ -868,7 +904,7 @@ await transaction(async (run) => {
   // Reachable only by this server's connection; Supabase's public API
   // (anon / authenticated keys) gets nothing without policies. Every app table
   // is listed here, so add a new table to this list when creating it.
-  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "cat_form_checkins", "cat_website_listings", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
+  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "cat_form_checkins", "applicant_links", "cat_website_listings", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "application_withdrawals", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
     await run(`alter table if exists ${ident(table)} enable row level security`);
   }
 });

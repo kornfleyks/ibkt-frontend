@@ -338,3 +338,23 @@ export async function assignVolunteer(applicationId, userId) {
 
   return assignedVolunteer;
 }
+
+// Withdraws a new or active application with a reason: it is archived and its cat is freed.
+export function withdrawApplication(applicationId, reason) {
+  return serverPost(`/api/applications/${applicationId}/withdraw`, { reason });
+}
+
+// { [applicationId]: { reason, by, at } } of the applications that were withdrawn.
+export function getWithdrawals() {
+  return serverGet("/api/applications/withdrawals");
+}
+
+// The applicant's ID documents as { idDocuments: [{ assetId, name, url, extension }] }. Admins only: the server refuses everyone else.
+export async function getIdDocuments(applicationId) {
+  return { idDocuments: await serverGet(`/api/applications/${applicationId}/id-documents`) };
+}
+
+// { [applicationId]: { text, at } }: the newest decision brief of each application. Admins only.
+export function getBriefs() {
+  return serverGet("/api/applications/briefs");
+}

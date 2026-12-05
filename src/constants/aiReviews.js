@@ -23,6 +23,11 @@ export const AI_REVIEW_FIELDS = {
   // The summary of an extra call (Call 3 and above): saved to that call, not
   // to an application column (server/aiReview/applicationFields.js).
   callSummary: { label: "Call Summary", type: "text" },
+  // The references review: saved to the References tab's notes and outcome.
+  referenceNotes: { label: "Reference Notes", type: "text" },
+  referenceOutcome: { label: "Reference Outcome", type: "status", options: Object.values(S.REFERENCE_OUTCOME) },
+  // The brief for Mia: kept with the run (keepOnly), not saved to a column.
+  decisionBrief: { label: "Decision Brief", type: "text" },
 };
 
 export const AI_REVIEW_KINDS = {
@@ -50,6 +55,21 @@ export const AI_REVIEW_KINDS = {
     call: 2,
     fields: ["call2Summary", "aiReview", "aiConcerns", "aiMissingInformation", "aiRecommendation", "aiRiskScore", "suggestedNextAction"],
   },
+};
+
+// Reviews that are not about a call. `keepOnly` ones are not saved to the application: the run itself is the
+// result (the brief for Mia), made accepted at once, and they never replace another open draft.
+AI_REVIEW_KINDS.references_review = {
+  label: "References review",
+  references: true,
+  fields: ["referenceNotes", "referenceOutcome"],
+};
+
+AI_REVIEW_KINDS.decision_brief = {
+  label: "Decision brief",
+  references: true,
+  keepOnly: true,
+  fields: ["decisionBrief"],
 };
 
 // The first call that is an "extra call" (docs/screening-extra-calls.md).

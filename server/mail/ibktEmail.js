@@ -8,6 +8,7 @@ import { IBKT_SIGNATURE_HTML } from "./ibktSignature.js";
 //   paragraphs   text before the button, one string per paragraph
 //   button       { label, url }, a list of them, or omitted; the HTML shows buttons, never raw links
 //   afterButton  text after the button, one string per paragraph
+//   signedBy     a person's first name: the email ends "Sarah, for the IBKT team" (emails to applicants)
 // Everything is escaped, so a name or a reason typed by a person cannot add markup.
 
 const CREAM = "#fbf6ee";
@@ -25,7 +26,8 @@ function buttonHtml({ label, url }) {
   return `<p style="margin:8px 0 20px 0"><a href="${escapeHtml(url)}" style="display:inline-block;background-color:${DEEP_ROSE};color:#ffffff;font-size:15px;font-weight:bold;padding:12px 24px;border-radius:24px;text-decoration:none">${escapeHtml(label)}</a></p>`;
 }
 
-export function ibktEmail({ paragraphs = [], button = null, afterButton = [] }) {
+export function ibktEmail({ paragraphs = [], button = null, afterButton = [], signedBy = null }) {
+  const signOff = signedBy ? `${String(signedBy).replace(/\s+/g, " ").trim().slice(0, 40)}, for the IBKT team` : SIGN_OFF;
   const buttons = [].concat(button ?? []);
   const html =
     `<!DOCTYPE html><html><body style="margin:0;padding:0;background-color:${CREAM}">` +
@@ -34,10 +36,10 @@ export function ibktEmail({ paragraphs = [], button = null, afterButton = [] }) 
     paragraphs.map(paragraphHtml).join("") +
     buttons.map(buttonHtml).join("") +
     afterButton.map(paragraphHtml).join("") +
-    paragraphHtml(SIGN_OFF) +
+    paragraphHtml(signOff) +
     `</td></tr><tr><td style="padding-top:8px">${IBKT_SIGNATURE_HTML}</td></tr></table></td></tr></table></body></html>`;
 
-  const text = [...paragraphs, ...buttons.map((item) => `${item.label}: ${item.url}`), ...afterButton, SIGN_OFF, PLAIN_SIGNATURE].join("\n\n");
+  const text = [...paragraphs, ...buttons.map((item) => `${item.label}: ${item.url}`), ...afterButton, signOff, PLAIN_SIGNATURE].join("\n\n");
 
   return { html, text };
 }

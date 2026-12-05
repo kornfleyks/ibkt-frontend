@@ -45,6 +45,10 @@ export const NOTIFICATIONS_STATUS_OPTIONS = {
     // (create_labels_if_missing).
     CAT_UPDATE_TO_REVIEW: "Cat Update To Review",
     AGREEMENT_SIGNED: "Agreement Signed",
+    // An applicant sent something through an emailed link: the home video, the second form or a
+    // reference, or a request nobody answered needs a person (the Case Owner and the Super Admins).
+    // Created on the board the first time one is sent (create_labels_if_missing).
+    APPLICATION_UPDATE: "Application Update",
   },
   READ: {
     UNREAD: "Unread",

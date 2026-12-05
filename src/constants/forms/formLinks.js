@@ -18,15 +18,21 @@ export const FORM_LINKS = [
     path: "/become-a-foster",
   },
   {
+    key: "apply",
+    title: "Adoption Application (Form 1)",
+    description: "The IBKT-branded first form, before Call 1: about the person, their home and their pets. It creates a new application and emails the applicant to confirm. Use this link instead of Jotform's Pre-Adoption Form.",
+    path: "/forms/apply",
+  },
+  {
     key: "pre-adoption",
-    title: "Pre-Adoption Form",
-    description: "An applicant tells us about themselves and the cat they are interested in. It creates a new application.",
+    title: "Pre-Adoption Form (old copy of Jotform, replaced by Form 1)",
+    description: "The word-for-word copy of the Jotform form. It still works, but Form 1 above replaces it: send Form 1 instead.",
     path: "/forms/pre-adoption",
   },
   {
     key: "adoption-form",
-    title: "Adoption Form and References",
-    description: "The second step for UK and other non-UAE applicants, with three personal references. It is added to the applicant's application.",
+    title: "Adoption Form and References (old copy of Jotform, replaced by Form 2)",
+    description: "The word-for-word copy of the Jotform form. It still works, but Form 2 replaces it. Form 2 is sent from the application page (Email applicant, Send the second form), as a personal link, and it emails the referees.",
     path: "/forms/adoption-form",
   },
   {

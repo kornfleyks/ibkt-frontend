@@ -36,7 +36,7 @@ const MAX_CHOICES = 20;
 
 // A cap of `max` calls per `windowMs` for each address. Answers 0 when the
 // call is allowed (and counted), else how many seconds until it would be.
-function makeLimiter(max, windowMs) {
+export function makeLimiter(max, windowMs) {
   const calls = new Map();
 
   return (key) => {
@@ -66,7 +66,7 @@ const uploadLimit = makeLimiter(MAX_UPLOADS_PER_IP_PER_HOUR, HOUR_MS);
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: UPLOAD_MAX_BYTES, files: 1 } });
 
-function tooMany(res, seconds) {
+export function tooMany(res, seconds) {
   res.set("Retry-After", String(seconds));
 
   return res.status(429).json({ error: "Too many requests from this address. Please try again later.", retryAfterSeconds: seconds });
@@ -109,7 +109,7 @@ function cleanValue(question, value) {
   }
 }
 
-function cleanAnswers(form, body) {
+export function cleanAnswers(form, body) {
   const answers = {};
 
   for (const question of form.questions) {
@@ -123,7 +123,7 @@ function cleanAnswers(form, body) {
 
 // { key: message } for the answers: the form's own rules, then the uploads
 // (a required one is missing, or its file has expired).
-async function submissionErrors(form, answers) {
+export async function submissionErrors(form, answers) {
   const errors = publicFormErrors(form, answers);
   let totalFiles = 0;
 

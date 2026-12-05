@@ -9,7 +9,9 @@ Admins and Super Admins can open every application. A Volunteer can open an appl
 The header shows the applicant name and the current stage. These buttons can appear at the top right.
 
 - "Preview" shows the Pre-Adoption Form answers that were saved with the application, read-only, on one scrolling page. The button is disabled, with an explanation on hover, when no answers were saved. That happens for applications created before Add Application existed or outside Oriel.
-- "Email References" appears only while the stage is Active Application. See the section "Sending the second form" below.
+- "Email applicant" appears while the stage is New Application or Active Application. See the section "Emailing the applicant" below.
+- "Match and Call 2 pack" appears when a cat is matched. It shows the adopter, the cat and the call notes side by side, and the pack for Call 2: the cat's profile, the fee, the nearest airports and travel, and the open points from Call 1. "Copy the pack as text" copies it. The fee is set when the contract is issued, so the pack says when it is not set yet.
+- "Withdrawn" appears while the stage is New Application or Active Application. It asks why the adopter pulled out, archives the application and sets the cat back to Adoption Ready. The reason stays on the application and shows under the header.
 - The stage buttons move the application to the next stage. See the section "Adoption stages".
 
 ## Adoption stages
@@ -19,7 +21,8 @@ An application has one stage at a time. The stages are New Application, Active A
 ### Buttons in the header
 
 - In New Application, the buttons are "Mark Active" and "Reject". They are disabled until a Case Owner is assigned on the "Overview" tab. Hover over a disabled button to see the reason.
-- In Active Application, the buttons are "Approve" and "Reject". They are disabled until a cat is linked to the application on the "Matching" page.
+- In Active Application, the buttons are "Approve" and "Reject". "Reject" is disabled until a cat is linked on the "Matching" page.
+- "Approve" is for a Super Admin only (Mia). It is disabled, with the reasons on hover, until a cat is matched and References Submitted is Yes on the "References" tab. The server enforces the same rules. An Admin or a Case Owner prepares the application, and Mia approves it from the "Ready for Mia" tab.
 - Each button asks for confirmation. Click "Confirm" to continue or "Cancel" to stop.
 - No buttons appear in the other stages.
 
@@ -37,23 +40,22 @@ Oriel moves some applications on its own when a form arrives.
 - When the Adoption Form arrives (either the UK and other countries version or the UAE version), an application in New Application moves to Active Application.
 - When a volunteer issues the final adoption contract through the contract form, an application in New Application or Active Application moves to Approved Application. Oriel also links the cat by microchip number when no cat is linked yet.
 - Oriel never moves an application backwards by itself. It never changes an application that is already Approved, Rejected, Archived or Completed, except for the contract move described above.
-- Declines, withdrawals and applicants who choose fostering are handled by staff with "Reject" or by archiving the application.
+- Declines and applicants who choose fostering are handled by staff with "Reject" or by archiving the application. An applicant who pulls out is handled with "Withdrawn", which keeps the reason.
 
 Admins can change the stage to any other value from the adoption page (see the guide section about adoptions).
 
-## Sending the second form
+## Emailing the applicant
 
-The "Email References" button sends the applicant the second adoption form. It works only for applicants whose country is United Arab Emirates. For every other country the button stays disabled, and the hover text explains that the existing approval flow sends that form itself.
+Click "Email applicant" to send an email from Oriel. It comes from the shared IBKT address with your first name on it, for example "Sarah at IBKT", and ends "Sarah, for the IBKT team". The wording is a draft until Mia approves it. The window offers these emails.
 
-For a UAE applicant, click "Email References". A window opens with these parts.
+- "Book Call 1" sends the booking link. It works only when the booking link has been set up on the server.
+- "Request the home video" sends a personal link where the applicant uploads the video. The video goes straight onto the application's Screening tab. The link works for 2 weeks.
+- "Send the second form" sends Form 2, a personal link to a short form that asks only what is new: ID, proof of address, the vet, insurance, home and care questions and three references. For an applicant in the United Arab Emirates it sends the UAE Adoption Form and Agreement instead. When the applicant sends Form 2, Oriel emails each of the three referees automatically.
+- "Ask for more information" and "Send an update" open a box where you write the message. Leave a blank line between paragraphs. The greeting and the sign-off are added.
 
-- "Form": the form to send. The form that fits the applicant country is marked "(suggested)". If you choose the other one, a warning appears.
-- "Pre-filled link": the form link with the applicant details already filled in. The arrow icon opens the form so you can check it.
-- "Copy link" copies the link so you can paste it into your own email.
-- "Open in email" opens your email program with the applicant address, a subject and a message ready. Check the message and send it yourself.
-- "Sent before" lists earlier sends with the date, the form and the person.
+Below the emails, "References" lists each referee with the state of their request (Sent, Opened, Answered) and a "Send request" or "Send again" button, and "Links sent" lists the video and second form links. Oriel reminds the applicant or a referee every 3 days, up to 3 times. After the third reminder the Case Owner and Mia get a notification. The notification also arrives when a video, the second form or a reference comes in. You can send 30 emails an hour.
 
-Oriel cannot send email itself. Either "Copy link" or "Open in email" records that the form was sent. After a first send, the button is named "Resend References". Sending does not change the stage. The button is available to Admins and to the Case Owner.
+Replies to these emails go to the IBKT info mailbox. They are not added to the application yet.
 
 ## Tabs of the application page
 
@@ -66,6 +68,9 @@ The "Overview" tab shows these cards.
 - "Applicant Information": name, email, phone, country and city.
 - "Case Information": created date, adoption stage, priority, Case Owner, Assigned Volunteer, case health, and the linked cat or cats. The linked cat shows "Not matched yet" until a cat is linked.
 - "Application Details": why adopt, adoption motivation, previous cat experience, household, existing pets and work schedule.
+- "ID documents": the applicant's ID files. Only Admins and Super Admins can see them. Everyone else, and the AI review, never gets them.
+- "Form 2 answers": what the applicant answered in the second form. It shows once they have sent it. The ID files are not in this card.
+- "Brief for Mia": shown while the stage is Active Application. "Write the brief" asks the AI for a short brief of who the applicant is, the cat, what went well, the open concerns and whether to approve. It changes nothing on the application. The newest brief shows on the cards of the "Ready for Mia" tab. Write it again after anything changes.
 - "AI Review": see the section "AI review" below.
 
 The Case Owner can be changed only by the roles that the Super Admin allows in the app settings. By default that is the Admin role. The "Assigned Volunteer" can be changed by anyone who can open the application, and only an active Volunteer can be chosen. Click the pencil icon next to a value to change it.
@@ -86,11 +91,11 @@ The "Screening" tab follows the steps of screening in order. See the section "Sc
 
 The "References" tab has three cards.
 
-- "References": the fields "References submitted" (Yes or No), "Outcome" (Positive, Mixed or Negative) and "Notes". The team fills these in.
+- "References": the fields "References submitted" (Yes or No), "Outcome" (Positive, Mixed or Negative) and "Notes". The team fills these in. The button "Review references with AI" asks the AI to summarise what each referee said, flag anything that does not match the application, the calls or the other referees, and draft the notes and the outcome. It needs at least one reference. Check and accept the draft like any AI review.
 - "Referees": three cards, "Referee 1", "Referee 2" and "Referee 3". Each shows a name, a phone number and an email. Click the pencil icon, enter "Name", "Phone" and "Email", and click "Save". Phone numbers and emails are links you can click to call or write. The names normally come from the Adoption Form, and you can type them yourself.
 - "Reference checks": one card for each referee who has answered the Reference Check form, with all their answers and a signature link or the signed name. The card shows a red "Knows of criminal history" label and an alert when the referee answered Yes to the question about criminal history. Oriel does not notify anyone about this, so check the card. Before any referee has answered, the card says that no referee has answered yet.
 
-When the first Reference Check answer arrives, "References submitted" is set to Yes.
+When a referee answers through the link Oriel emailed, "References submitted" is set to Yes once every referee that was emailed has answered. A reference that arrives from the old Jotform form sets it to Yes at the first answer.
 
 ### Travel
 
@@ -149,7 +154,7 @@ Click a pasted transcript to open its full text in a window. That window has "Co
 
 ## AI review
 
-Oriel can ask an AI to review an application. The AI only makes a draft. A person decides whether to keep it.
+Oriel can ask an AI (Claude) to review an application. The AI only makes a draft. A person decides whether to keep it. Before the AI reads anything, Oriel takes out the applicant's name, email addresses and phone numbers. ID documents are never sent. The AI compares the form and the call notes with IBKT's standard questions, flags anything that does not match, lists what is still unanswered and suggests follow-up questions. The standard questions are kept in a list that Mia can change.
 
 ### Reviewing the form
 
@@ -157,7 +162,7 @@ On the "Overview" tab, click "Review form with AI" in the "AI Review" card. The 
 
 ### Reviewing a call
 
-On the "Screening" tab, click "Review call with AI" in a call. The button works only when the call has a transcript. The AI reads the transcript and suggests a call summary, the other review texts, a recommendation, a risk score and a suggested next action. For Call 1 it also suggests the sentiment and whether Call 2 is required.
+On the "Screening" tab, click "Review call with AI" in a call. The button works only when the call has a transcript. The AI reads pasted text and uploaded text files (txt, md, vtt, srt, csv). It cannot read other files, such as a Word document, and the review says which files it did not read. The AI reads the transcript and suggests a call summary, the other review texts, a recommendation, a risk score and a suggested next action. For Call 1 it also suggests the sentiment and whether Call 2 is required.
 
 ### Checking the draft
 
@@ -171,7 +176,7 @@ On the "Screening" tab, click "Review call with AI" in a call. The button works 
 
 The "AI Review" card on the "Overview" tab shows the accepted values: "Recommendation" (Needs Review, Proceed or High Risk), "Risk score" out of 100, "Summary", "Review", "Concerns", "Missing information", "Suggested next action" and "Suggested questions". A higher risk score means a riskier application. The line at the bottom says which review the values came from and who accepted it. The link "AI history" opens the earlier runs with what the AI suggested and what it was given.
 
-Treat the AI result as a help. Check it against the application before acting on it. If a "Mock AI" label appears on the card, the text is sample text and not a real review. If the AI is not set up, a message says so, and transcripts can still be added.
+Treat the AI result as a help. Check it against the application before acting on it. If a "Mock AI" label appears on the card, the text is sample text and not a real review (the server is not connected to Claude). There is a daily limit on reviews. If the AI is not set up, a message says so, and transcripts can still be added.
 
 ## Travel
 

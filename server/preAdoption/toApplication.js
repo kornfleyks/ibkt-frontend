@@ -1,6 +1,7 @@
 import { ACTIVE_APPLICATIONS } from "../../src/constants/boards/activeApplications.js";
 import { COUNTRIES } from "../../src/constants/countries.js";
 import { PRE_ADOPTION_QUESTIONS, OTHER, FRIEND_RELATIVE, NOT_APPLICABLE, isVisible } from "../../src/constants/forms/preAdoptionForm.js";
+import { FORM1_EXTRA_QUESTIONS } from "../../src/constants/forms/applicationForm1.js";
 import { toPhoneValue } from "../phoneValue.js";
 
 // Pre-Adoption Form answers (keys of src/constants/forms/preAdoptionForm.js)
@@ -58,6 +59,11 @@ function lines(pairs) {
     .join("\n");
 }
 
+// A phone answer ({ country, number }) as text, "" when no number was typed.
+function phoneText(value) {
+  return clean(value?.number) ? `${value.country ? `(${value.country}) ` : ""}${clean(value.number)}` : "";
+}
+
 function addressText({ line1, line2, city, state, postal, country }) {
   const place = [clean(state), clean(postal)].filter(Boolean).join(" ");
 
@@ -68,7 +74,7 @@ function addressText({ line1, line2, city, state, postal, country }) {
 export function visibleAnswers(answers) {
   const visible = {};
 
-  for (const question of PRE_ADOPTION_QUESTIONS) {
+  for (const question of [...PRE_ADOPTION_QUESTIONS, ...FORM1_EXTRA_QUESTIONS]) {
     if (isVisible(question, answers) && answers[question.key] !== undefined) {
       visible[question.key] = answers[question.key];
     }
@@ -128,7 +134,7 @@ export function toApplication(rawAnswers, { lenient = false, clearEmpty = false 
 
     // One column per question.
     [A.HOW_HEARD]: text(howHeard),
-    [A.CATS_INTERESTED_IN]: longText(answers.catsInterestedIn),
+    [A.CATS_INTERESTED_IN]: longText(lines([["Cats interested in", answers.catsInterestedIn], ["Open to other cats who might suit better", answers.openToOthers]]) || answers.catsInterestedIn),
     [A.TIME_AT_ADDRESS]: text(answers.timeAtAddress),
     [A.HOME_TENURE]: status(answers.homeTenure),
     [A.ACCOMMODATION_TYPE]: status(answers.accommodationType),
@@ -155,10 +161,13 @@ export function toApplication(rawAnswers, { lenient = false, clearEmpty = false 
     // The grouped summaries the app already shows (docs/jotform-field-mapping.md, section 3).
     [A.PERVIOUS_CAT_EXPERIENCE]: longText(lines([
       ["Experience as a pet owner", petOwnerExperience],
+      ["Cats in the past", answers.pastCats],
       ["Pet ever gone missing or killed in a road accident", answers.petLostBefore],
     ])),
     [A.HOUSEHOLD_INFORMATION]: longText(lines([
+      ["Where in the UK", answers.nation],
       ["Rented / owned", answers.homeTenure],
+      ["Landlord allows cats", answers.landlordAllows],
       ["Accommodation", answers.accommodationType],
       ["Private garden", answers.privateGarden],
       ["Lived at this address", answers.timeAtAddress],
@@ -168,10 +177,13 @@ export function toApplication(rawAnswers, { lenient = false, clearEmpty = false 
       ["Household activity level", activityLevel],
       ["Chief responsibility", chiefCarer],
       ["Allowed outside", answers.outdoorAccess],
+      ["Landline", phoneText(answers.landline)],
+      ["Work phone", phoneText(answers.workPhone)],
     ])),
     [A.EXISTING_PETS]: longText(lines([
       ["Current pets", answers.currentPets],
       ["Current pets sterilised", answers.currentPetsSterilised],
+      ["Cats in the past", answers.pastCats],
     ])),
     [A.WORK_SCHEDULE]: longText(lines([
       ["Hours left alone per day", hoursAlone],

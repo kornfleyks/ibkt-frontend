@@ -1,5 +1,9 @@
 import { COUNTRIES, dialCodeOf } from "../../src/constants/countries.js";
 import { PRE_ADOPTION_QUESTIONS, NOT_APPLICABLE } from "../../src/constants/forms/preAdoptionForm.js";
+import { FORM1_EXTRA_QUESTIONS } from "../../src/constants/forms/applicationForm1.js";
+
+// The questions of the old form and the ones only Form 1 has (applicationForm1.js).
+const ALL_QUESTIONS = [...PRE_ADOPTION_QUESTIONS, ...FORM1_EXTRA_QUESTIONS];
 
 // A Pre-Adoption Form submission as Jotform stores it ({ qid: { type,
 // answer, ... } }) -> the same answers the app's Add Application gives
@@ -78,7 +82,7 @@ export function fromJotform(submissionAnswers) {
   const address = raw(addressQuestion.qid) ?? {};
   const addressCountry = countryCodeOf(address.country);
 
-  for (const question of PRE_ADOPTION_QUESTIONS) {
+  for (const question of ALL_QUESTIONS) {
     const value = raw(question.qid);
 
     switch (question.type) {

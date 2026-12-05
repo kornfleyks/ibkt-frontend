@@ -1,4 +1,5 @@
 import { USERS } from "../src/constants/boards/users.js";
+import { ACTIVE_APPLICATIONS } from "../src/constants/boards/activeApplications.js";
 import { SECRET_COLUMN_IDS } from "./database/mondaySchema.js";
 import { query as dbQuery, ident, isDatabaseEnabled } from "./database/db.js";
 import { databaseBoards } from "./database/switches.js";
@@ -17,8 +18,11 @@ import { databaseBoards } from "./database/switches.js";
 const U = USERS.COLUMNS;
 
 // The database's secret columns (never returned by any endpoint), plus the
-// tokens' expiry dates.
-export const SENSITIVE_COLUMN_IDS = new Set([...SECRET_COLUMN_IDS, U.LOGIN_TOKEN_EXPIRY, U.PASSWORD_RESET_EXPIRY].filter(Boolean));
+// tokens' expiry dates and the applicants' ID documents (only the Admin-only route of
+// applicationFlow.js gives their links, 30 Nov 2026 brief).
+export const SENSITIVE_COLUMN_IDS = new Set(
+  [...SECRET_COLUMN_IDS, U.LOGIN_TOKEN_EXPIRY, U.PASSWORD_RESET_EXPIRY, ACTIVE_APPLICATIONS.COLUMNS.AF_ID_DOCUMENTS].filter(Boolean),
+);
 
 // Monday item ids are 9-12 digit numbers.
 const ITEM_ID = /\b\d{9,12}\b/g;

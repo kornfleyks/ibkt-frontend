@@ -23,7 +23,7 @@ const CACHE_MS = 10 * 60 * 1000;
 const cache = new Map();
 
 // { assetId: { url, extension } } for the assets, with one Monday call for the ones not kept.
-async function linksFor(assetIds) {
+export async function linksFor(assetIds) {
   const now = Date.now();
   const missing = assetIds.filter((id) => !(cache.get(id)?.until > now));
 

@@ -2,6 +2,7 @@ import { requireApplicationAccess } from "../applicationAccess.js";
 import { answer } from "../httpAnswer.js";
 import { actorOf, InputError } from "../database/boardRecords.js";
 import { reviewState, startReview, acceptReview, discardReview, getReview } from "./reviews.js";
+import { matchShortlist } from "./matching.js";
 
 // AI reviews of an application (the Overview's AI Review card and the
 // Screening tab). Admins and the application's Case Owner only.
@@ -28,6 +29,18 @@ export function registerAiReviewRoutes(app, { requireAuth }) {
   const run = (work) => (req, res) => answer(res, (async () => work(req))(), "AI review");
 
   app.get(base, requireAuth, allowed, run((req) => reviewState(req.params.id)));
+
+  // Ask Queenie's shortlist of cats for an application (matching.js). Any staff member who can match: the
+  // Matching page is open to every Admin and Volunteer, so this is not limited to the Case Owner.
+  app.post(
+    "/api/applications/:id/match-shortlist",
+    requireAuth,
+    run(async (req) => {
+      if (!/^\d+$/.test(req.params.id)) throw new InputError("Invalid application id.");
+
+      return matchShortlist({ applicationId: req.params.id, actor: actorOf(req), userId: req.user.sub });
+    }),
+  );
 
   app.post(
     `${base}/reviews`,

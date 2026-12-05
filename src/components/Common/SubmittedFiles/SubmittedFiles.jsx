@@ -16,6 +16,8 @@ const SECTIONS = [
     { kind: 'videos', title: 'Videos' },
     { kind: 'medicalDocuments', title: 'Vet reports and other documents' },
     { kind: 'passportFile', title: 'Passport pages' },
+    // An applicant's ID, on an application (the server answers it to Admins only).
+    { kind: 'idDocuments', title: 'ID documents' },
 ];
 
 // Monday gives the extension with its dot (".png"), the file name without.
@@ -148,7 +150,7 @@ function SubmittedFiles({ load, reloadKey = 0 }) {
                             </Box>
                         )}
 
-                        {(kind === 'medicalDocuments' || kind === 'passportFile') && (
+                        {(kind === 'medicalDocuments' || kind === 'passportFile' || kind === 'idDocuments') && (
                             <Stack spacing={0.5} sx={{ alignItems: 'flex-start' }}>
                                 {files.map((file) => (
                                     <Stack key={file.assetId} direction="row" spacing={1} sx={{ alignItems: 'center' }}>

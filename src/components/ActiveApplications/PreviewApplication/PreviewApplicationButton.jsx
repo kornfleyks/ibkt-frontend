@@ -12,6 +12,7 @@ import { AssignmentIcon, CloseIcon } from '../../icons';
 import PreAdoptionQuestion from '../AddApplicationDialog/PreAdoptionQuestion';
 import { getPreAdoptionAnswers } from '../../../services/ActiveApplicationsService';
 import { PRE_ADOPTION_PAGES, isVisible } from '../../../constants/forms/preAdoptionForm';
+import { FORM1_EXTRA_QUESTIONS } from '../../../constants/forms/applicationForm1';
 import { visibleScrollbarSx } from '../../../utils/scrollbarSx';
 import useDateFormat from '../../../hooks/useDateFormat';
 
@@ -105,6 +106,19 @@ function PreviewApplicationButton({ applicationId, applicationName }) {
                                     ))}
                             </Stack>
                         ))}
+
+                        {/* Answers only the new Form 1 asks (landline, landlord, past cats, ...). */}
+                        {FORM1_EXTRA_QUESTIONS.some((question) => answers[question.key]) && (
+                            <Stack spacing={3}>
+                                <Typography variant="h6" component="h2">
+                                    More from the application form
+                                </Typography>
+
+                                {FORM1_EXTRA_QUESTIONS.filter((question) => answers[question.key] && isVisible(question, answers)).map((question) => (
+                                    <PreAdoptionQuestion key={question.key} question={question} value={answers[question.key]} readOnly />
+                                ))}
+                            </Stack>
+                        )}
                     </Stack>
                 </DialogContent>
 

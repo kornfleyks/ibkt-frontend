@@ -3,6 +3,7 @@ import SectionCard from "../../../Common/SectionCard";
 import RecordField from "../../../Common/RecordField";
 import RefereeCard from "./RefereeCard";
 import ReferenceChecks from "./ReferenceChecks";
+import ReferencesAiReview from "./ReferencesAiReview";
 import { ADOPTION_EDITABLE_FIELDS, updateAdoptionField } from "../../../../services/ActiveApplicationsService";
 import { ACTIVE_APPLICATIONS_STATUS_OPTIONS } from "../../../../constants/statuses/activeApplicationsStatuses";
 
@@ -32,6 +33,8 @@ function ReferencesTab({ application, onApplicationChange }) {
   return (
     <Stack spacing={3}>
       <SectionCard title="References">
+        <ReferencesAiReview application={application} onApplicationChange={onApplicationChange} />
+
         <Stack spacing={0.5}>
           <RecordField
             label="References submitted"

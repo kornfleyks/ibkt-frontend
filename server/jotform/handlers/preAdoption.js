@@ -9,6 +9,7 @@ import { toApplication, preAdoptionColumnsReady } from "../../preAdoption/toAppl
 import { saveFormAnswers, getFormAnswers } from "../../preAdoption/answersStore.js";
 import { fromJotform } from "../preAdoptionFromJotform.js";
 import { copyUploads } from "../uploads.js";
+import { sendApplicantEmail } from "../../mail/applicantEmails.js";
 
 // Handler for Pre-Adoption Form submissions (docs/jotform-pre-adoption-import.md):
 // a new submission creates an application exactly as Add Application does
@@ -101,6 +102,14 @@ export async function handlePreAdoption(submission) {
 
   clearCache([ACTIVE_APPLICATIONS.BOARD_ID]);
   logImport(applicationId, name, !existingId);
+
+  // A new application made on IBKT's own form (not an edit, and not one from Jotform, which sends its own
+  // confirmation) gets IBKT's confirmation email (client brief, 30 Nov 2026, Form 1).
+  if (!existingId && submission.receivedVia === "app") {
+    sendApplicantEmail({ template: "received", applicationId, to: email, fields: { first: answers.fullName?.first } }).catch((err) =>
+      console.error(`Application ${applicationId}: the confirmation email failed.`, err),
+    );
+  }
 
   return { status: "processed", applicationId };
 }

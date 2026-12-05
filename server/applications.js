@@ -3,6 +3,8 @@ import { ACTIVE_APPLICATIONS_STATUS_OPTIONS } from "../src/constants/statuses/ac
 import { CATS_STATUS_OPTIONS } from "../src/constants/statuses/catsStatuses.js";
 import { getCat, changeCat } from "./cats.js";
 import { canAccessApplication } from "./applicationAccess.js";
+import { approvalProblems } from "../src/constants/applicationPipeline.js";
+import { isSuperAdminRole } from "../src/constants/roles.js";
 import { isDatabaseBoard } from "./database/switches.js";
 import { query } from "./database/db.js";
 import { readRecords, readRecord, changeRecord, logChanges, actorOf, send, exists, InputError } from "./database/boardRecords.js";
@@ -253,6 +255,27 @@ async function mayChange(user, id, changes) {
   return canAccessApplication(user, id);
 }
 
+// { status, error } when `changes` approves the application and the user may not, or it is not
+// ready (client brief, 30 Nov 2026: "Mia gives final approval"): only a Super Admin approves,
+// an active application, with a cat matched and its references back. Else null. The server
+// checks it, so the screens (which show the same reasons) are not the only guard.
+export async function approvalRefusal(user, id, changes) {
+  if (changes.adoptionStage !== STAGES.APPROVED_APPLICATION) return null;
+
+  const application = await getApplication(id);
+
+  // Already approved: nothing changes. Unknown: the save answers 404.
+  if (!application || application.adoptionStage === STAGES.APPROVED_APPLICATION) return null;
+
+  if (!isSuperAdminRole(user.role)) return { status: 403, error: "Only a Super Admin can approve an application." };
+
+  if (application.adoptionStage !== STAGES.ACTIVE_APPLICATION) return { status: 409, error: "Only an active application can be approved." };
+
+  const problems = approvalProblems(application);
+
+  return problems.length > 0 ? { status: 409, error: `This application can't be approved yet. ${problems.join(" ")}` } : null;
+}
+
 export function registerApplicationRoutes(app, { requireAuth }) {
   const onlyInDatabase = (req, res, next) =>
     isDatabaseBoard(TABLE) ? next() : res.status(409).json({ error: "Applications are still kept on Monday on this server." });
@@ -274,6 +297,15 @@ export function registerApplicationRoutes(app, { requireAuth }) {
       }
     } catch (err) {
       console.error("Application access check failed:", err);
+      return res.status(500).json({ error: "The applications request failed." });
+    }
+
+    try {
+      const refusal = await approvalRefusal(req.user, req.params.id, changes);
+
+      if (refusal) return res.status(refusal.status).json({ error: refusal.error });
+    } catch (err) {
+      console.error("Application approval check failed:", err);
       return res.status(500).json({ error: "The applications request failed." });
     }
 
