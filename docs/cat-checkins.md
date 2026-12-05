@@ -1,0 +1,24 @@
+# Cat Check-ins (Form C)
+
+Status: built 2026-12-05 from the forms document (21 Nov 2026) and the brief of 2 Dec 2026 (item 2.4). The server parts were tested against the live database with a throwaway cat. The screens have not been tried in a browser, and moving a check-in's photos and videos from the pending column to the cat was not run.
+
+## Flow
+
+1. Every 6 hours `server/checkIns/schedule.js` looks at every Adoption Ready cat. A cat under 7 months (from the date of birth) is due every 14 days, an older cat, or one with no date of birth, every 30 days. The first check-in falls due that long after the cat's update clock started (a cat that was listed before this existed gets a clock when the schedule first sees it).
+2. The Rescue Partner of the cat is emailed a link (`server/mail/checkInEmails.js`). The link opens `/cat-update/:code` with no sign-in and can be forwarded to the foster. It works for 21 days.
+3. The six questions are in `src/constants/catCheckIn.js`. Photos, videos and vet reports can be added. They wait in the cat's pending files column and do not touch its own columns.
+4. The answers are saved as "answered" (table `cat_form_checkins`). Mia gets a bell at once, marked "Urgent" when the cat is no longer with the partner or there is health news.
+5. A check-in nobody answers is reminded after 3 and 6 days. After 9 days the Super Admins get a bell. A check-in the partner asked for with "Send an update" is not reminded.
+6. "Updates to review" (`/updates`, Admins can read, only a Super Admin decides) lists the answers. Accept writes the news onto the cat (one dated line in Special Notes), moves the new files to the cat's Photos, Videos and Medical Documents, restarts the 3-month update clock and asks for a new advert draft when there is news about health, behaviour or how the cat is. If the advert is approved and locked the draft is refused and nothing is lost. Dismiss leaves the cat as it is. A cat that is no longer with the partner is not changed: Mia sets its status herself.
+
+## Send an update
+
+On every cat that is no longer Intake, the partner has "Send an update". It makes a check-in at once (at most 10 a day for one cat) and opens the same form.
+
+## Replaces the 3-monthly reminder
+
+`server/index.js` no longer starts `catUpdates/check.js` (brief 2.4: replace today's 3-monthly staff reminder). The clock rows, the flag and the "Update received" button on the cat page stay, and accepting a check-in records an update received.
+
+## Not built
+
+For a bonded pair both cats update together (brief 2.7), and the advert is not marked "needs review" (it is redrafted instead, which needs the lock of brief 2.3 removed to work on an approved advert). The wording of the emails is a draft for Mia.

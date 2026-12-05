@@ -32,6 +32,10 @@ import RescuerLogin from "../pages/RescuerLogin";
 import RescuerSetPassword from "../pages/RescuerSetPassword";
 import RescuerCats from "../pages/RescuerCats";
 import RescuerAddCat from "../pages/RescuerAddCat";
+import RescuerCatForm from "../pages/RescuerCatForm";
+import FosterCatForm from "../pages/FosterCatForm";
+import CatCheckIn from "../pages/CatCheckIn";
+import UpdatesToReview from "../pages/UpdatesToReview";
 import FosterLogin from "../pages/FosterLogin";
 import FosterSetPassword from "../pages/FosterSetPassword";
 import FosterCats from "../pages/FosterCats";
@@ -57,6 +61,8 @@ function AppRoutes() {
         <Route path="/become-a-rescuer/:code" element={<BecomeRescuer />} />
         <Route path="/rescuer-agreement/:code" element={<RescuerAgreement />} />
         <Route path="/add-cat/:code" element={<SharedAddCat />} />
+        <Route path="/cat-form/:code" element={<FosterCatForm />} />
+        <Route path="/cat-update/:code" element={<CatCheckIn />} />
         <Route path="/forms/:formKey" element={<PublicForm />} />
         <Route path="/rescuer/login" element={<RescuerLogin />} />
         <Route path="/rescuer/set-password" element={<RescuerSetPassword />} />
@@ -107,6 +113,17 @@ function AppRoutes() {
             <RescuerRoute>
               <PortalLayout>
                 <RescuerAddCat />
+              </PortalLayout>
+            </RescuerRoute>
+          }
+        />
+
+        <Route
+          path="/rescuer/cats/:id/form"
+          element={
+            <RescuerRoute>
+              <PortalLayout>
+                <RescuerCatForm />
               </PortalLayout>
             </RescuerRoute>
           }
@@ -267,6 +284,17 @@ function AppRoutes() {
             <ProtectedRoute roles={["Admin"]}>
               <AppLayout>
                 <Users />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/updates"
+          element={
+            <ProtectedRoute roles={["Admin"]}>
+              <AppLayout>
+                <UpdatesToReview />
               </AppLayout>
             </ProtectedRoute>
           }

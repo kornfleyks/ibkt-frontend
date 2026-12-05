@@ -54,12 +54,15 @@ import { registerPasswordResetRoutes } from "./passwordReset/routes.js";
 import { registerRescuerOnboardingRoutes } from "./rescuerOnboarding/routes.js";
 import { registerRescuerPortalRoutes } from "./rescuerPortal/routes.js";
 import { registerCatShareLinkRoutes } from "./catShareLinks/routes.js";
+import { registerCatFormRoutes } from "./catForm/routes.js";
+import { startCatFormChase } from "./catForm/chase.js";
+import { registerCheckInRoutes } from "./checkIns/routes.js";
+import { startCheckInSchedule } from "./checkIns/schedule.js";
 import { registerFosterOnboardingRoutes } from "./fosterOnboarding/routes.js";
 import { registerFosterPortalRoutes } from "./fosterPortal/routes.js";
 import { registerFosterReviewRoutes } from "./fosterPortal/review.js";
 import { registerPublicFormRoutes } from "./publicForms/routes.js";
 import { registerCatUpdateRoutes } from "./catUpdates/routes.js";
-import { startCatUpdateChecks } from "./catUpdates/check.js";
 import { startPostAdoptionReminders } from "./postAdoption/reminders.js";
 import { requestLimiter } from "./requestLimiter.js";
 import { sendRegistrationPendingEmail } from "./mail/accountEmails.js";
@@ -590,6 +593,8 @@ registerRescuerOnboardingRoutes(app, { requireAuth, requireAdmin });
 registerFosterOnboardingRoutes(app, { requireAuth, requireAdmin });
 registerRescuerPortalRoutes(app, { requireAnyAuth });
 registerCatShareLinkRoutes(app, { requireAnyAuth });
+registerCatFormRoutes(app, { requireAnyAuth });
+registerCheckInRoutes(app, { requireAuth, requireAdmin, requireAnyAuth });
 registerFosterPortalRoutes(app, { requireAnyAuth });
 registerFosterReviewRoutes(app, { requireAuth });
 registerPublicFormRoutes(app);
@@ -981,8 +986,12 @@ app.listen(PORT, () => {
       startJotformChecks();
       // Every 10 minutes: read the Wix rescuer requests (wixRescuerForm/pull.js).
       startWixRescuerPull();
-      // Daily: ask for news about cats waiting for a home (catUpdates/check.js).
-      startCatUpdateChecks();
+      // Every 6 hours: the check-ins about listed cats (checkIns/schedule.js). They replace the staff
+      // reminder every 3 months (catUpdates/check.js), which is no longer started. The clocks and the
+      // "Update received" button of the cat page still work.
+      startCheckInSchedule();
+      // Every 6 hours: chase what the cat forms still need (catForm/chase.js).
+      startCatFormChase();
       // Daily: remind the staff of post-adoption check-ins (postAdoption/reminders.js).
       startPostAdoptionReminders();
     }

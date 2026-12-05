@@ -24,6 +24,7 @@ import EditableInfoRow from '../../../Common/EditableInfoRow';
 import RecordField from '../../../Common/RecordField';
 import SectionCard from '../../../Common/SectionCard';
 import FosterProfilesCard from '../../FosterProfiles';
+import FormAnswersCard from './FormAnswersCard';
 import { getRescuers } from '../../../../services/RescuersService';
 import AdoptionReadyDialog from '../../AdoptionReadyDialog';
 import useCatStatusChange from '../../../../hooks/useCatStatusChange';
@@ -864,6 +865,9 @@ function OverviewTab({ cat, onCatUpdate }) {
             </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
                 <UpdateCheckCard cat={cat} />
+            </Grid>
+            <Grid size={12}>
+                <FormAnswersCard cat={cat} />
             </Grid>
         </Grid>
         </>

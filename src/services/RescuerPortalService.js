@@ -1,4 +1,4 @@
-import { serverGet, serverPost, serverUpload } from "./MondayService";
+import { serverGet, serverPost, serverUpload, serverDelete } from "./MondayService";
 
 // The rescuer portal's server calls (server/rescuerPortal/routes.js). The
 // server works out who the rescuer is from their login.
@@ -29,7 +29,7 @@ export function addPortalCatGroup(cats) {
   return serverPost("/api/rescuer-portal/cat-group", { cats });
 }
 
-// kind: photos | videos | medicalDocuments
+// kind: photos | videos | medicalDocuments | passportFile
 export function uploadPortalFile(catId, kind, file) {
   const formData = new FormData();
 
@@ -37,4 +37,27 @@ export function uploadPortalFile(catId, kind, file) {
   formData.append("file", file);
 
   return serverUpload(`/api/rescuer-portal/cats/${catId}/files`, formData);
+}
+
+// ---- Form B, the cat form (server/rescuerPortal/routes.js) ----
+
+// The cat's form: { id, name, catCode, status, editable, values, files: { photos: [{ name }], videos, medicalDocuments, passportFile },
+// missing: [what is still needed to list the cat], confirmedBy, submittedAt }.
+export function getPortalCat(id) {
+  return serverGet(`/api/rescuer-portal/cats/${id}`);
+}
+
+// "Save draft": writes the answers onto the cat. Resolves to { ok, saved }.
+export function savePortalCat(id, values) {
+  return serverPost(`/api/rescuer-portal/cats/${id}`, values);
+}
+
+// "Submit": { confirmedBy } the typed name of the person confirming that the answers are accurate.
+export function submitPortalCat(id, confirmedBy) {
+  return serverPost(`/api/rescuer-portal/cats/${id}/submit`, { confirmedBy, confirm: true });
+}
+
+// Removes one file from the cat (while it is Intake). kind: photos | videos | medicalDocuments | passportFile.
+export function removePortalFile(catId, kind, assetId) {
+  return serverDelete(`/api/rescuer-portal/cats/${catId}/files/${kind}/${assetId}`);
 }

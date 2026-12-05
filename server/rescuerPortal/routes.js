@@ -9,9 +9,9 @@ import { query, ident } from "../database/db.js";
 import { isDatabaseBoard } from "../database/switches.js";
 import { boardFields, StoreError } from "../database/boardStore.js";
 import { InputError, actorOf, optionLabels, send } from "../database/boardRecords.js";
-import { createCatFromInput, listCats, getCat, linkBondedCats, CREATE_FIELDS } from "../cats.js";
+import { createCatFromInput, listCats, getCat, linkBondedCats, changeCat, CREATE_FIELDS } from "../cats.js";
 import { getMaxBondedCats } from "../appSettings.js";
-import { addFileToColumn } from "../mondayFiles.js";
+import { addFileToColumn, setColumnFiles } from "../mondayFiles.js";
 import { refreshFileCopy } from "../database/fileCopies.js";
 import { clearCache } from "../mondayCache.js";
 import { logActivity } from "../activityLog.js";
@@ -21,6 +21,9 @@ import { NOTIFICATIONS_STATUS_OPTIONS } from "../../src/constants/statuses/notif
 import { isSuperAdminRole } from "../../src/constants/roles.js";
 import { getUserDirectory } from "../auth.js";
 import { createNotification } from "../notifications.js";
+import { notifySuperAdmins } from "../notifySuperAdmins.js";
+import { profileValues, profileChanges } from "./catProfile.js";
+import { latestByCat, invitationSummary } from "../catForm/invitations.js";
 
 // The rescuer portal's server side (docs/rescuer-onboarding.md): what a
 // signed-in Rescuer may do - add cats and see the ones they added.
@@ -30,6 +33,10 @@ import { createNotification } from "../notifications.js";
 //   POST /api/rescuer-portal/cats               { name, ...allowed fields }
 //   POST /api/rescuer-portal/cat-group          { cats: [{ name, ...allowed fields }, ...] } added together as a bonded group
 //   POST /api/rescuer-portal/cats/:id/files     multipart { kind, file }
+//   GET  /api/rescuer-portal/cats/:id           Form B: the cat's answers, files and what is missing
+//   POST /api/rescuer-portal/cats/:id           Form B "Save draft": { ...answers } written onto the cat while it is Intake
+//   POST /api/rescuer-portal/cats/:id/submit    Form B "Submit": { confirmedBy, confirm: true }
+//   DELETE /api/rescuer-portal/cats/:id/files/:kind/:assetId   removes one file while the cat is Intake
 //
 // Rescuers are refused everywhere else (requireAuth), so these use
 // requireAnyAuth and check the role themselves. Who the rescuer is comes
@@ -61,6 +68,7 @@ const FILE_RULES = {
   photos: { ...PORTAL_FILE_RULES.photos, column: C.PHOTOS, field: "photos" },
   videos: { ...PORTAL_FILE_RULES.videos, column: C.VIDEOS, field: "videos" },
   medicalDocuments: { ...PORTAL_FILE_RULES.medicalDocuments, column: C.MEDICAL_DOCUMENTS, field: "medicalDocuments" },
+  passportFile: { ...PORTAL_FILE_RULES.passportFile, column: C.PASSPORT_FILE, field: "passportFile" },
 };
 
 export const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * MB, files: 1 } });
@@ -189,7 +197,7 @@ async function checkDailyLimit(rescuerId, adding) {
   if (recent + adding > NEW_CATS_PER_DAY) throw new PortalError(`You can add up to ${NEW_CATS_PER_DAY} cats a day. Contact IBKT if you need more.`, 429);
 }
 
-async function ownCat(req, id) {
+export async function ownCat(req, id) {
   if (!ID_PATTERN.test(String(id))) throw new PortalError("Cat not found.", 404);
 
   const rescuerId = await myRescuerId(req);
@@ -207,7 +215,7 @@ async function ownCat(req, id) {
 export async function storeCatFile({ cat, kind, file, actor, who }) {
   const rule = FILE_RULES[kind];
 
-  if (!rule) throw new InputError("kind must be photos, videos or medicalDocuments.");
+  if (!rule) throw new InputError("kind must be photos, videos, medicalDocuments or passportFile.");
   if (!file) throw new InputError("A file is required.");
   if (cat.status !== STATUS.INTAKE) throw new PortalError("Files can't be added once IBKT has started working on this cat. Contact IBKT.", 409);
 
@@ -218,7 +226,7 @@ export async function storeCatFile({ cat, kind, file, actor, who }) {
 
   if (problem) throw new InputError(problem);
   if (file.size > rule.maxBytes) throw new InputError(`That file is larger than ${rule.maxBytes / MB} MB.`);
-  if (cat[rule.field].length >= rule.max) throw new InputError(`You can add up to ${rule.max} ${kind === "medicalDocuments" ? "documents" : kind} per cat.`);
+  if (cat[rule.field].length >= rule.max) throw new InputError(`You can add up to ${rule.max} ${kind === "photos" || kind === "videos" ? kind : "documents"} per cat.`);
 
   let assetId;
 
@@ -291,8 +299,10 @@ export function registerRescuerPortalRoutes(app, { requireAnyAuth }) {
       async () => {
         const rescuerId = await myRescuerId(req);
 
-        return (await listCats())
-          .filter((cat) => cat.rescuerId === rescuerId)
+        const own = (await listCats()).filter((cat) => cat.rescuerId === rescuerId);
+        const invitations = await latestByCat(own.map((cat) => cat.id));
+
+        return own
           .sort((a, b) => new Date(b.createdAt ?? 0) - new Date(a.createdAt ?? 0))
           .map((cat) => ({
             id: cat.id,
@@ -305,8 +315,10 @@ export function registerRescuerPortalRoutes(app, { requireAnyAuth }) {
             photoCount: cat.photos.length,
             videoCount: cat.videos.length,
             documentCount: cat.medicalDocuments.length,
-            // Files can still be added while staff haven't picked the cat up.
+            // The form and the files can still be changed while staff haven't picked the cat up.
             canAddFiles: cat.status === STATUS.INTAKE,
+            formSubmitted: Boolean(cat.formSubmittedAt),
+            invitation: invitationSummary(invitations[cat.id]),
           }));
       },
       "rescuer portal request",
@@ -389,7 +401,130 @@ export function registerRescuerPortalRoutes(app, { requireAnyAuth }) {
     ),
   );
 
-  // Body (multipart): kind = photos | videos | medicalDocuments, file. Only
+  // Form B (docs/cat-form.md): the cat's answers for the form.
+  app.get("/api/rescuer-portal/cats/:id", ...guard, (req, res) =>
+    handle(
+      res,
+      async () => {
+        const cat = await ownCat(req, req.params.id);
+
+        return {
+          id: cat.id,
+          name: cat.name,
+          catCode: cat.catCode || null,
+          status: cat.status,
+          // The partner can change things until IBKT has picked the cat up.
+          editable: cat.status === STATUS.INTAKE,
+          values: profileValues(cat),
+          files: Object.fromEntries(Object.values(FILE_RULES).map((rule) => [rule.field, cat[rule.field].map((file) => ({ name: file.name, assetId: String(file.assetId) }))])),
+          missing: readinessProblems(cat).map((problem) => (problem.detail ? `${problem.label} (${problem.detail})` : problem.label)),
+          confirmedBy: cat.formConfirmedBy || null,
+          submittedAt: cat.formSubmittedAt || null,
+          // The last link sent to a foster for this cat: sent, opened or saved.
+          invitation: invitationSummary((await latestByCat([cat.id]))[cat.id]),
+        };
+      },
+      "rescuer portal request",
+    ),
+  );
+
+  // "Save draft": the answers go onto the cat's record at once, so the form can
+  // be left and come back to. Only while the cat is Intake.
+  app.post("/api/rescuer-portal/cats/:id", ...guard, (req, res) =>
+    handle(
+      res,
+      async () => {
+        const cat = await ownCat(req, req.params.id);
+
+        if (cat.status !== STATUS.INTAKE) throw new PortalError("IBKT has started working on this cat, so the form is closed. Contact IBKT to change anything.", 409);
+
+        const changes = await profileChanges(req.body, cat);
+
+        if (Object.keys(changes).length > 0) await changeCat(actorOf(req), cat.id, changes);
+
+        return { ok: true, saved: Object.keys(changes).length };
+      },
+      "rescuer portal request",
+    ),
+  );
+
+  // "Submit": the partner confirms that the answers are accurate. The cat stays
+  // Intake and can still be changed until IBKT picks it up. Mia gets a bell.
+  app.post("/api/rescuer-portal/cats/:id/submit", ...guard, (req, res) =>
+    handle(
+      res,
+      async () => {
+        const cat = await ownCat(req, req.params.id);
+
+        if (cat.status !== STATUS.INTAKE) throw new PortalError("IBKT has started working on this cat, so the form is closed.", 409);
+
+        const confirmedBy = typeof req.body?.confirmedBy === "string" ? req.body.confirmedBy.replace(/\s+/g, " ").trim() : "";
+
+        if (req.body?.confirm !== true) throw new PortalError("Tick that everything in the form is accurate.", 400);
+        if (confirmedBy.length < 2 || confirmedBy.length > SHORT_TEXT) throw new PortalError("Type your name to confirm.", 400);
+
+        await changeCat(actorOf(req), cat.id, { formConfirmedBy: confirmedBy, formSubmittedAt: new Date().toISOString().slice(0, 10) });
+
+        const partner = `${req.user.firstName} ${req.user.lastName}`.trim() || "A Rescue Partner";
+
+        notifySuperAdmins({
+          type: NOTIFICATIONS_STATUS_OPTIONS.TYPE.CAT_FROM_PARTNER,
+          message: `${partner} submitted the form for ${cat.name}`,
+          actor: { id: String(req.user.sub), name: partner },
+          target: { boardId: CATS.BOARD_ID, itemId: cat.id, name: cat.name },
+          link: `/cats/${cat.id}`,
+        });
+
+        return { ok: true };
+      },
+      "rescuer portal request",
+    ),
+  );
+
+  // Removes one file the partner added to their own cat, only while the cat is
+  // Intake. Monday has no delete for a single file, so the column is set to the
+  // files that remain (mondayFiles.js).
+  app.delete("/api/rescuer-portal/cats/:id/files/:kind/:assetId", ...guard, (req, res) =>
+    handle(
+      res,
+      async () => {
+        const cat = await ownCat(req, req.params.id);
+        const rule = FILE_RULES[req.params.kind];
+
+        if (!rule) throw new InputError("kind must be photos, videos, medicalDocuments or passportFile.");
+        if (cat.status !== STATUS.INTAKE) throw new PortalError("IBKT has started working on this cat, so files can't be removed. Contact IBKT.", 409);
+
+        const files = cat[rule.field];
+        const removed = files.find((file) => String(file.assetId) === req.params.assetId);
+
+        if (!removed) throw new PortalError("File not found.", 404);
+
+        await setColumnFiles(CATS.BOARD_ID, cat.id, rule.column, files.filter((file) => file !== removed));
+        clearCache([CATS.BOARD_ID]);
+        await refreshFileCopy(cat.id, rule.column);
+
+        const actor = actorOf(req);
+
+        logActivity({
+          actorId: actor.id,
+          actorName: actor.name,
+          boardId: CATS.BOARD_ID,
+          boardName: "Cats",
+          itemId: cat.id,
+          itemName: cat.name,
+          actionType: "Updated",
+          description: `${actor.name} (rescuer) removed a file from ${rule.field} on ${cat.name}`,
+          fieldChanged: rule.field,
+          raw: { itemId: cat.id, fileName: removed.name },
+        });
+
+        return { ok: true };
+      },
+      "rescuer portal request",
+    ),
+  );
+
+  // Body (multipart): kind = photos | videos | medicalDocuments | passportFile, file. Only
   // their own cats, only while the cat is still Intake, within the caps.
   app.post(
     "/api/rescuer-portal/cats/:id/files",

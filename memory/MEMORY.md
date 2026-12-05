@@ -17,3 +17,4 @@
 - [Security review 70299dd](security-review-70299dd.md) - 2026-11-30 open findings (1 medium: Add Rescuer bypasses Mia; 5 low) plus the advert approval findings; none fixed
 - [Security tasks go to Client Review](security-tasks-go-to-client-review.md) - standing rule 2026-11-26: every security finding or task is an item of category security on /client-review
 - [Mia 2 Dec brief, section 1](mia-2-dec-brief-section1.md) - section 1 of her 2 Dec list built 2026-12-05 (uncommitted); open: IBKT domain and sender, test request cleanup, section 2
+- [Cat form B](cat-form-b-2026-12-05.md) - the partner cat form with Save draft built 2026-12-05: 43 new Monday columns, drafts on the cat record, open items

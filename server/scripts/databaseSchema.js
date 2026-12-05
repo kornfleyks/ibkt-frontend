@@ -594,6 +594,78 @@ await transaction(async (run) => {
   await run("alter table rescuer_agreements add column if not exists form_draft jsonb");
   await run("alter table rescuer_agreements add column if not exists form_draft_at timestamptz");
 
+  // The links a Rescue Partner sends to a foster to fill in the cat form of one of
+  // their cats (catForm/). Only a hash of each link's code is kept. App-only:
+  // never sent to Monday. cat_id has no foreign key, like the other app tables.
+  await run(`create table if not exists cat_form_invitations (
+    id bigserial primary key,
+    cat_id bigint not null,
+    token_hash text not null unique,
+    invited_by_user_id text not null,
+    invited_by_name text,
+    invited_by_email text,
+    foster_first_name text,
+    foster_last_name text,
+    foster_email text not null,
+    foster_phone text,
+    foster_id bigint,
+    expires_at timestamptz not null,
+    revoked_at timestamptz,
+    email_status text,
+    email_error text,
+    email_at timestamptz,
+    opened_at timestamptz,
+    saved_at timestamptz,
+    partner_notified_at timestamptz,
+    reminders_sent integer not null default 0,
+    last_reminder_at timestamptz,
+    created_at timestamptz not null default now()
+  )`);
+  await run("create index if not exists cat_form_invitations_cat on cat_form_invitations (cat_id)");
+  // The codes of earlier emails about the same invitation (a reminder carries a new code), which keep working.
+  await run("alter table cat_form_invitations add column if not exists previous_hashes text[] not null default '{}'");
+
+  // How far the automatic chasing of a cat's missing form answers has got
+  // (catForm/chase.js): the reminders sent to the partner, and when Mia was told.
+  await run(`create table if not exists cat_form_chases (
+    cat_id bigint primary key,
+    reminders integer not null default 0,
+    last_reminder_at timestamptz,
+    flagged_at timestamptz
+  )`);
+
+  // Form C, the check-ins about listed cats (checkIns/, docs/cat-checkins.md): one row
+  // for each check-in sent. Only a hash of each link's code is kept (a reminder carries
+  // a new code, and the older codes keep working in previous_hashes). The answers wait
+  // here as "answered" until Mia accepts them. App-only: never sent to Monday.
+  await run(`create table if not exists cat_form_checkins (
+    id bigserial primary key,
+    cat_id bigint not null,
+    token_hash text not null unique,
+    previous_hashes text[] not null default '{}',
+    source text not null default 'scheduled',
+    recipient_email text,
+    recipient_name text,
+    created_at timestamptz not null default now(),
+    expires_at timestamptz not null,
+    email_status text,
+    email_error text,
+    opened_at timestamptz,
+    reminders_sent integer not null default 0,
+    last_reminder_at timestamptz,
+    flagged_at timestamptz,
+    status text not null default 'sent',
+    answered_at timestamptz,
+    answers jsonb,
+    urgent boolean not null default false,
+    pending_files jsonb not null default '[]',
+    decided_by text,
+    decided_at timestamptz,
+    decision_notes text
+  )`);
+  await run("create index if not exists cat_form_checkins_cat on cat_form_checkins (cat_id, created_at desc)");
+  await run("create index if not exists cat_form_checkins_status on cat_form_checkins (status)");
+
   // What Oriel's calls to the Claude API used, for each day, provider and
   // model (aiUsage/store.js), shown on the App Settings page. App-only.
   await run(`create table if not exists ai_usage_daily (
@@ -771,7 +843,7 @@ await transaction(async (run) => {
   // Reachable only by this server's connection; Supabase's public API
   // (anon / authenticated keys) gets nothing without policies. Every app table
   // is listed here, so add a new table to this list when creating it.
-  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
+  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "cat_form_checkins", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
     await run(`alter table if exists ${ident(table)} enable row level security`);
   }
 });

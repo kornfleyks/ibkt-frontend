@@ -112,37 +112,56 @@ The portal has a plain top bar with the links "My Cats" and "Add Cat", the partn
 
 ### My Cats
 
-The "My Cats" page lists the cats the partner added. Its subtitle says "The cats you have added and where each one is. To change anything, contact IBKT." On the first visit from a browser, a card "Welcome to Oriel" explains what Oriel is and what the partner does here. The partner presses "Got it" to close it.
+The "My Cats" page lists the cats the partner added. Its subtitle says "The cats you have added and where each one is. You can change a cat's details until IBKT starts working on it." On the first visit from a browser, a card "Welcome to Oriel" explains what Oriel is and what the partner does here. The partner presses "Got it" to close it.
 
 Under the title are three boxes: how many cats the partner has with IBKT, how many were rehomed through IBKT, and "Tasks you owe". The tasks box says there is nothing to do for now. Tasks with deadlines will appear there once they exist.
 
-Each cat card shows the cat's name with its Cat ID (such as C-0127), its status (where the cat is in the process), the date added, and the number of photos, videos and documents. For a cat that IBKT has not picked up yet, the card also lists "Still needed before this cat can be listed". Mia gets a bell notification each time a partner adds a cat. The page says "You have not added any cats yet." when it is empty. A partner cannot edit a cat after adding it. They contact IBKT at info@ittybittykittytails.com, the address shown at the bottom of the page.
+Each cat card shows the cat's name with its Cat ID (such as C-0127), its status (where the cat is in the process), the date added, and the number of photos, videos and documents. For a cat that IBKT has not picked up yet, the card also lists "Still needed before this cat can be listed". Mia gets a bell notification each time a partner adds a cat. The page says "You have not added any cats yet." when it is empty. A cat that IBKT has not picked up yet (status Intake) has a button "Continue the form" (or "Open the form" once it was submitted), and a green tag "Form submitted". Once IBKT starts working on a cat, the partner cannot change it any more and contacts IBKT at info@ittybittykittytails.com, the address shown at the bottom of the page.
 
 The page has two buttons: the main button "Add a cat", and "Send the cat form to a foster".
 
 ### Adding a cat
 
-1. Press "Add a cat". The page "Add Cat" says "Tell us about a cat you want to rehome. IBKT will review it."
-2. Fill in the form. Only "Name" is required. The sections are "About the cat" (name, gender, age in years, date of birth, breed, colour), "Personality" (personality, energy level, lap cat, indoor only, child friendly, cat friendly, dog friendly, special notes), "Health" (medical summary, vaccinated, neutered or spayed, FeLV status, FIV status, medication required, microchip number) and "Where the cat is now" (foster contact, foster location and the date the cat went into foster).
-3. Add photos, videos and medical documents if you have them. Photos allow up to 10 files (at least 6 are needed before a cat can be listed), and videos and documents up to 5 each. Photos and documents can be up to 10 MB each and videos up to 20 MB each. A file that is the wrong type or too large is flagged, and you must fix it first.
-4. Press "Add Cat".
+1. Press "Add a cat". The page "Add Cat" asks only for the cat's name.
+2. Type the "Name" and press "Start the form". Oriel creates the cat at once, with its Cat ID, status Intake, linked to the partner. Mia gets a bell notification.
+3. The cat form opens. It is described below. The partner fills in what they know and presses "Save draft". They can leave and come back from "My Cats" with "Continue the form".
 
-Oriel creates the cat with the status Intake and links it to the partner. The partner cannot choose another status or another owner. IBKT staff then review the cat. Oriel returns to "My Cats" with a green message.
+To add several bonded cats at once, press "Add Another Cat" on the first page. Each cat gets its own tab and its own name, and the cats are linked together as a bonded group. A limit on the group size applies, and the page tells you when it is reached. The button then reads "Start the form". Press the small cross on a tab to remove that cat. A group can have up to 3 cats (the setting Max Bonded Cats). Each cat has its own form: the form of the first cat opens, and the partner opens the others from "My Cats".
 
-To add several bonded cats at once, press "Add Another Cat". Each cat gets its own tab and needs its own details, and the cats are linked together as a bonded group. A limit on the group size applies, and the page tells you when it is reached. The final button then reads "Add 2 Cats" (or the number of cats). Press the small cross on a tab to remove that cat.
+### The cat form
 
-If a file fails to upload, the cat is still added. The green message lists the files that failed, and the partner contacts IBKT to add them.
+The cat form is one page for each cat. At the top it shows the cat's name and Cat ID. A yellow box lists what is "Still needed before [cat] can be listed", and it shrinks as the partner saves answers. The sections are:
 
-### Inviting someone else to add a cat
+- "About the cat": name, sex, date of birth (with a box "This date of birth is an estimate"), breed and colour (pick from the list or type your own, which Oriel keeps), where the cat is now, who it is with, the date it went into foster, its rescue story, and who is filling the form in. A cat cannot be listed until it has been in foster for at least 3 months.
+- "Medical and passport": neutered or spayed (with the date it is booked when "Booked" is chosen), vaccinated, the vaccination, booster and rabies dates, the FeLV and FIV results with the dates tested, the microchip number and implant date, last dewormed, last flea treatment, the date of the vet's mouth and teeth check and any dental issues, other medical conditions, medication, special diet, the passport status and what is still to do.
+- "Personality and behaviour": 15 words to tick (affectionate, playful and so on), energy level, lap cat, likes being held, likes being picked up, play style and favourite toys, routine, food, litter tray habits, how the cat is with people, quick answers for children, strangers, other cats, dogs, indoors, outdoors and loud noises, other cats and dogs, the current household, bite history, fears, best quality, a description in the partner's own words, something an adopter should know, indoor only or safe outdoor access with the reason, and the ideal home. The quick answers for children, other cats and dogs also fill in the older "Child friendly", "Cat friendly" and "Dog friendly" answers of the cat.
+- "Photos, video and documents": each kind lists the files already added, with a small cross to remove one, and has an "Add" button. A file is checked when it is chosen and uploads at once. The kinds are photos (up to 10, at least 6 are needed), videos (up to 5, at least 3, and at most 20 MB each, so a phone video should be trimmed to about 15 seconds), vet reports and other documents (up to 5), and passport pages (up to 5).
+- "Confirmation": a tick "Everything here is accurate and honest to the best of my knowledge." and the partner's typed name.
 
-A rescue partner can let another person, such as a foster, fill in the Add Cat form without an account.
+"Save draft" writes the answers onto the cat's record straight away, so Mia and the staff can see them on the cat page under "Cat form answers". An empty answer clears the field. A wrong answer, such as a date in the future, is shown in red and is not saved. "Submit" saves the form, records who confirmed it and when, and sends Mia a bell notification. The partner can still change the form until IBKT starts working on the cat. After that, the page says the form is closed and shows the contact address.
 
-- "Send the cat form to a foster" asks for the person's full name and email and whether they are a foster or a rescuer, then press "Send Invitation". Oriel emails them a link. The link works for 3 days and for one cat only.
+### Asking the foster to fill in the profile
 
-Admins and the Super Admin also have "Create Shareable Link" on the "Cats" page. It asks "Who is the link for?" with the choices "A foster (the form asks which foster)" and "A rescuer". Press "Create Link". Oriel shows the link and the date it expires. Press "Copy Link" and send it yourself. The link works for one cat only. Rescue partners do not have this button.
+A rescue partner can ask the foster of one of their cats to fill in the cat's form. The foster needs no account.
 
-The person opens the link on the page "Add a Cat" and does not need to sign in. If the link is for a foster, the form also asks "Who is fostering this cat?". The person types "Foster's email" and presses "Check". If the foster is found and active, the cat is linked to them. If the email is not found, the person fills in the foster's first name, surname and phone. If a foster record is found but is not active, the person is told to contact IBKT. After sending, the page says "Thank you" and that IBKT will review the cat. A used or expired link shows "This link has expired or has already been used. Ask for a new one."
+1. On the cat's card in "My Cats" (or on its form page) press "Ask the foster to fill in the profile".
+2. Type the foster's first name, surname and email, and press "Send the email".
+3. Oriel emails the foster a link, and emails the partner a copy. The email says which cat it is about and who asked. The link works for 3 days. If it runs out, press "Ask the foster again" to send a new one.
 
-Staff can also make these links. Admins see "Invite to Add Cat" on the Dashboard and "Create Shareable Link" on the "Cats" page.
+The foster opens the link and sees the same form the partner has, with what is already filled in and what is still missing. The foster's name and email are filled in from the invitation, and the page asks for their phone number. The foster does not see or change the cat's name or microchip number. The foster presses "Save", which writes the answers onto the cat's form. It is always the same cat and the same form, never a second cat. The foster can add photos, videos and documents.
+
+When the foster saves, the partner gets an email "[Foster] has filled in [cat]'s profile" (at most one every 30 minutes) with a button to open the form. Only the partner presses "Submit". On the cat's card the partner sees whether the link was sent, opened or saved. A foster who has not saved anything gets a reminder after 1 and after 2 days. If the link runs out unused, the partner is emailed.
+
+When IBKT starts working on the cat, the foster's link stops working.
+
+Chasing: if a cat in Intake is still missing things, the partner is emailed the list 3 and 6 days after the cat was added, and Mia is told after 9 days.
+
+Admins and the Super Admin can still make a shareable link for a new cat: "Invite to Add Cat" on the Dashboard and "Create Shareable Link" on the "Cats" page. Rescue partners do not have these.
+
+### Updates about a listed cat
+
+Once IBKT has started working on a cat, the card in "My Cats" has "Send an update" for news at any time. It opens a short form with these questions: whether the cat is still with the partner and available, how the cat is doing, health changes or vet visits, changes in behaviour, and anything else. Photos, videos and vet reports can be added. Nothing on the cat changes until Mia accepts the update.
+
+While a cat is Adoption Ready, Oriel also emails the partner a check-in with the same form every 2 weeks for a cat under 7 months and every month for an older cat. The link needs no sign-in, and the partner can forward it to the foster. A check-in nobody answers is reminded after 3 and 6 days, and Mia is told after 9.
 
 The emails that Oriel sends to rescue partners come from "Itty Bitty Kitty Tails", replies go to info@ittybittykittytails.com, and each ends with "The IBKT team" and the team signature.

@@ -22,7 +22,7 @@ Oriel does not let you set a cat to Adoption Ready, Reserved or Adopted until th
 
 A cat is ready when all of these are filled in.
 
-- Profile: gender, age, date of birth, at least 3 months in foster (counted from "Date into foster" in the Rescue Information card), breed, colour, energy level, personality summary, and the answers for child friendly, cat friendly and dog friendly. The answers "Unknown" and "N/A" do not count.
+- Profile: gender, age, date of birth, at least 3 months in foster (counted from "Date into foster" in the Rescue Information card), breed, colour, energy level, personality summary, and the answers for child friendly, cat friendly and dog friendly. The answers "Unknown" and "N/A" do not count. It also needs the answers of the cat form for the routine, the food, the litter tray habits, the bite history, what frightens the cat, its best quality and its ideal home.
 - Medical: vaccinated (Yes or Planned), sterilised (Yes or Planned), FeLV tested (Negative or Positive), FIV tested (Negative or Positive), a medical summary and a microchip number. The answers "Not Tested Yet" and "Pending" do not count.
 - Passport: "Passport marked complete" is switched on and a passport file is uploaded.
 - Media: at least 6 photos and at least 3 videos.
@@ -45,6 +45,7 @@ The Overview tab has these parts.
 - "Basic Information" shows "Name", "Gender", "Age", "Bonded With", "Breed" and "Colour". Move the pointer over a row and click the pencil icon to edit it. "Bonded With" lists the cats that are bonded to this cat. Click the link icon to bond another cat. A bonded group can have only a limited number of cats, which is set in App Settings.
 - "Rescue Information" shows "Rescuer", "Foster", "Status", "Foster contact" and "Date into foster". The rescuer, the foster, the status and the date into foster can be edited with the pencil icon. The date of birth is set in the Cat Passport section of the Medical tab.
 - "Adoption readiness" lists what is missing before the cat can be set to Adoption Ready, or says that the cat is ready.
+- "Cat form answers" lists everything a rescue partner or foster answered in the cat form (about the cat, medical and passport, personality and behaviour), read-only, with a tag that says when the form was submitted and by whom. Only answers that were given are shown. To change a value, use the page's own sections.
 - "Update check" shows the 3-month update check, described below.
 
 ## Medical tab
@@ -103,6 +104,8 @@ The Post Adoption tab shows the post-adoption record of the application that the
 The Activity tab lists the changes made to the cat, such as edits, status changes and overrides of the Adoption Ready check. Admins can see the whole log of the app on the "Activity Log" page.
 
 ## Update check (every 3 months)
+
+**Since 5 December 2026 the reminder every 3 months is no longer sent.** Oriel now emails the cat's rescue partner a check-in every 2 weeks for a cat under 7 months and every month for an older cat, and the answers appear on the "Updates to review" page (see that guide). The card below and the "Update received" button still work, and accepting an update records an update received. The text that follows describes the old reminder, which does not start by itself any more.
 
 A cat that waits for a home needs regular news from its rescuer or foster. The "Update check" card on the Overview tab tracks this.
 

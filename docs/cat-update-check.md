@@ -1,5 +1,7 @@
 # Cat Update Check
 
+**2026-12-05:** the daily check that sends the reminder every 3 months is no longer started (brief 2.4 replaces it with the check-ins of docs/cat-checkins.md). The clocks, the flag and the Update received button still work, and accepting a check-in records an update received.
+
 Status: built and tested on the server 2026-11-11. The table `cat_update_clock` was created in the database the same day. It is not deployed, and the screens have not been tried in a browser. The step that sends the notifications was not run on real cats (see Testing).
 
 The client brief asks for a 3-month update trigger for unadopted cats. A cat that has been Adoption Ready for 3 months now gets its Update Requested flag set and the Admins and Volunteers are told to ask the rescuer or foster for news. Someone records the news with an Update received button, which restarts the 3 months.

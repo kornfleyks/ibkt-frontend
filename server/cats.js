@@ -1,4 +1,5 @@
 import { CATS } from "../src/constants/boards/cats.js";
+import { CAT_PROFILE_COLUMNS } from "../src/constants/boards/catProfileColumns.js";
 import { FOSTERS } from "../src/constants/boards/fosters.js";
 import { FOSTERS_STATUS_OPTIONS } from "../src/constants/statuses/fostersStatuses.js";
 import { CATS_STATUS_OPTIONS } from "../src/constants/statuses/catsStatuses.js";
@@ -41,6 +42,13 @@ import { nextCatCode } from "./catCodes.js";
 
 const C = CATS.COLUMNS;
 const TABLE = "cats";
+
+// A Form B column as a field spec, by the type of its Monday column.
+function profileSpec(column, type) {
+  if (type === "checkbox") return { column, read: "checked", write: "checkbox" };
+
+  return { column, write: type === "long_text" ? "longText" : type };
+}
 const ID_PATTERN = /^\d+$/;
 
 export const CAT_FIELDS = {
@@ -100,6 +108,8 @@ export const CAT_FIELDS = {
   linkedAdopterId: { column: C.LINKED_ADOPTER_2, read: "firstId" },
   bondedWith: { column: C.BONDED_WITH, read: "names" },
   bondedWithIds: { column: C.BONDED_WITH, read: "ids", write: "links", shownBy: "bondedWith", label: "Bonded With" },
+  // What Form B, the cat form, asks beyond the fields above (constants/catProfile.js).
+  ...Object.fromEntries(Object.entries(CAT_PROFILE_COLUMNS).map(([key, { id, type }]) => [key, profileSpec(id, type)])),
 };
 
 // Fields a new cat may be given (the Add Cat form).

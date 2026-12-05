@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Button, Card, CardContent, Chip, CircularProgress, Stack, Typography } from '@mui/material';
 
 import PageHeader from '../../components/PageHeader';
-import InviteCatFormButton from '../../components/CatForm/InviteCatFormButton';
+import AskFosterButton from '../../components/CatForm/AskFosterButton';
+import FosterInvitationNote from '../../components/CatForm/FosterInvitationNote';
 import { getMyCats } from '../../services/RescuerPortalService';
+import { createUpdateLink } from '../../services/CheckInService';
 import { PORTAL_CONTACT_EMAIL } from '../../constants/rescuerPortal';
 import useDateFormat from '../../hooks/useDateFormat';
 
@@ -36,6 +38,8 @@ function rememberWelcome() {
 // here can be edited - changes go through IBKT.
 function RescuerCats() {
     const { formatDate } = useDateFormat();
+    const navigate = useNavigate();
+    const [updatingId, setUpdatingId] = useState(null);
     // e.g. "Mittens was added" after the Add Cat page.
     const notice = useLocation().state?.notice;
 
@@ -44,12 +48,31 @@ function RescuerCats() {
     const [error, setError] = useState(null);
     const [showWelcome, setShowWelcome] = useState(() => !welcomeSeen());
 
+    // "Send an update": opens the same check-in form the emails link to, for this cat, now.
+    async function handleSendUpdate(cat) {
+        setUpdatingId(cat.id);
+        setError(null);
+
+        try {
+            const { code } = await createUpdateLink(cat.id);
+
+            navigate(`/cat-update/${code}`);
+        } catch (err) {
+            console.error('Failed to start an update:', err);
+            setError(err.message || 'Could not start the update.');
+            setUpdatingId(null);
+        }
+    }
+
     function dismissWelcome() {
         rememberWelcome();
         setShowWelcome(false);
     }
 
     const rehomed = cats.filter((cat) => cat.status === 'Adopted').length;
+
+    // Raised after a link is sent to a foster, so the list loads again.
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         let cancelled = false;
@@ -58,7 +81,10 @@ function RescuerCats() {
             try {
                 const data = await getMyCats();
 
-                if (!cancelled) setCats(data);
+                if (!cancelled) {
+                    setCats(data);
+                    setError(null);
+                }
             } catch (err) {
                 console.error('Failed to load the cats:', err);
 
@@ -73,20 +99,17 @@ function RescuerCats() {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [reloadKey]);
 
     return (
         <>
             <PageHeader
                 title="My Cats"
-                subtitle="The cats you have added and where each one is. To change anything, contact IBKT."
+                subtitle="The cats you have added and where each one is. You can change a cat's details until IBKT starts working on it."
                 actions={
-                    <Stack direction="row" spacing={1}>
-                        <InviteCatFormButton label="Send the cat form to a foster" variant="outlined" />
-                        <Button variant="contained" component={RouterLink} to="/rescuer/add-cat">
-                            Add a cat
-                        </Button>
-                    </Stack>
+                    <Button variant="contained" component={RouterLink} to="/rescuer/add-cat">
+                        Add a cat
+                    </Button>
                 }
             />
 
@@ -194,6 +217,30 @@ function RescuerCats() {
                                 <Typography variant="body2" color="text.secondary">
                                     {plural(cat.photoCount, 'photo')} - {plural(cat.videoCount, 'video')} - {plural(cat.documentCount, 'document')}
                                 </Typography>
+
+                                {cat.canAddFiles && (
+                                    <Stack direction="row" spacing={1} sx={{ mt: 1.5, alignItems: 'center' }}>
+                                        <Button size="small" variant="outlined" component={RouterLink} to={`/rescuer/cats/${cat.id}/form`}>
+                                            {cat.formSubmitted ? 'Open the form' : 'Continue the form'}
+                                        </Button>
+                                        <AskFosterButton cat={cat} onSent={() => setReloadKey((key) => key + 1)} />
+                                        {cat.formSubmitted && <Chip label="Form submitted" size="small" color="success" variant="outlined" />}
+                                    </Stack>
+                                )}
+
+                                {cat.canAddFiles && cat.invitation && (
+                                    <Stack sx={{ mt: 1 }}>
+                                        <FosterInvitationNote invitation={cat.invitation} />
+                                    </Stack>
+                                )}
+
+                                {!cat.canAddFiles && cat.status !== 'Archived' && (
+                                    <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
+                                        <Button size="small" variant="outlined" disabled={updatingId === cat.id} onClick={() => handleSendUpdate(cat)}>
+                                            {updatingId === cat.id ? 'Opening...' : 'Send an update'}
+                                        </Button>
+                                    </Stack>
+                                )}
 
                                 {cat.missing?.length > 0 && (
                                     <>

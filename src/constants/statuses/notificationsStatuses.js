@@ -40,6 +40,10 @@ export const NOTIFICATIONS_STATUS_OPTIONS = {
     // agreement (Super Admins). Created on the board the first time one is sent
     // (create_labels_if_missing).
     RESCUER_REQUEST: "Rescue Partner Request",
+    // A check-in about a listed cat was answered, or one nobody answered needs
+    // Mia (Super Admins). Created on the board the first time one is sent
+    // (create_labels_if_missing).
+    CAT_UPDATE_TO_REVIEW: "Cat Update To Review",
     AGREEMENT_SIGNED: "Agreement Signed",
   },
   READ: {

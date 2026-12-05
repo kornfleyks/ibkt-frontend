@@ -8,4 +8,4 @@ export const EMPTY_CAT_FORM = {
     fivStatus: S.FIV_STATUS.NOT_TESTED_YET,
 };
 
-export const EMPTY_CAT_FILES = { photos: [], videos: [], medicalDocuments: [] };
+export const EMPTY_CAT_FILES = { photos: [], videos: [], medicalDocuments: [], passportFile: [] };

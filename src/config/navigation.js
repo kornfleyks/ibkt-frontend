@@ -14,6 +14,12 @@ export const navigationItems = [
         icon: PetsIcon,
         roles: ["Admin", "Volunteer"]
     },
+    {
+        title: "Updates to review",
+        path: "/updates",
+        icon: ChatBubbleOutlineIcon,
+        roles: ["Admin"]
+    },
     // {
     //     title: "Adopters",
     //     path: "/adopters",
