@@ -1,6 +1,6 @@
 # Send Adoption Form
 
-Status: **built** (2026-09-30), table created; not yet tested end to end.
+Status: **built** (2026-09-30), table created; not yet tested end to end. **Replaced on 2026-12-06:** the Send Adoption Form button is no longer on the application page. "Email applicant" sends the second form as a personal link instead (docs/application-flow.md). The server routes and the `adoption_form_invites` table are still there.
 
 Once a volunteer has reviewed an application and marked it **Active**, they send the applicant the second-stage Jotform form. Before this, they built and sent the link by hand. Now the application page has a **Send Adoption Form** button.
 

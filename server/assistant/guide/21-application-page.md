@@ -54,6 +54,8 @@ Click "Email applicant" to send an email from Oriel. It comes from the shared IB
 - "Ask for more information" and "Send an update" open a box where you write the message. Leave a blank line between paragraphs. The greeting and the sign-off are added.
 - "Decline the application", "Adopted elsewhere or no longer adopting" and "Suggest fostering" send a ready-made email with an optional personal note. They send the email only and do not change the stage: use "Reject" or "Withdrawn" to close the application. The fostering email links to the foster application.
 
+Under "Updates at each milestone" the same window sends short emails to the adopter, each with an optional personal note: "adoption approved", "fee received", "flight date confirmed" (with the flight details from the Travel tab), "on the way" and "landed". A chip says "Suggested now" when the application or the Travel record has reached that milestone, and "Sent" with the date when the email was already sent. The updates are never sent automatically.
+
 Below the emails, "References" lists each referee with the state of their request (Sent, Opened, Answered) and a "Send request" or "Send again" button, and "Links sent" lists the video and second form links. Oriel reminds the applicant or a referee every 3 days, up to 3 times. After the third reminder the Case Owner and Mia get a notification. The notification also arrives when a video, the second form or a reference comes in. You can send 30 emails an hour.
 
 Replies to these emails go to the IBKT info mailbox. They are not added to the application yet.
@@ -188,5 +190,7 @@ The "Travel" tab is available to Admins and the Case Owner. An application has a
 - Each field is saved when you change it.
 - The crate weight must be above zero. A weight without a unit is saved in kg. The arrival date cannot be before the travel date.
 - Changes are written to the activity log. Nobody is notified about travel changes.
+
+Below the travel record, once the adoption is approved, the Travel tab has a "Going home" card for each cat. It shows the rescuer's checklist with how many reminders were sent and whether Mia was told it is late, with "Remind the Rescue Partner now" when something is missing. It also shows the going-home list and where it is: with the foster, filled in by the foster, confirmed by the Rescue Partner, or sent to the adopter. Staff can read and edit the list. When the Rescue Partner has confirmed it, "Check done: send the list to the adopter" emails it to the adopter as a shopping list, with an optional personal note, and the list is then locked.
 
 The Travel tab on the cat page shows the same travel record of the application the cat is matched to. An edit on either page appears on the other. A travel record can only be started from the application page.

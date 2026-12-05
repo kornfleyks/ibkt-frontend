@@ -88,6 +88,9 @@ The Super Admin can do everything an Admin can do, plus use App Settings and Cli
 - Only Admins and the Super Admin can see a cat's microchip number. A Volunteer sees "Hidden" in its place, and the number cannot be found through search.
 - On the Dashboard, only Admins see the "Invite to Add Cat" button. On the Cats page, only Admins see the "Create Shareable Link" button.
 - In global search, a Volunteer finds only the applications and tasks they own. Admins find all of them.
+- Only a Super Admin can press "Approve" on an application. An Admin or a Case Owner prepares it, and the Super Admin approves it from the "Ready for Mia" tab.
+- An applicant's ID documents (the "ID documents" card of an application) are visible to Admins and the Super Admin only. A Volunteer, even the Case Owner, never sees them, and the AI review never receives them.
+- A Volunteer who is the Case Owner of an application can email the applicant and the referees, see the match view and ask Queenie for a shortlist for that application. For every other application, those are refused. The list of withdrawal reasons shows a Volunteer only their own applications, and the decision briefs are for Admins.
 - Who may pick or change an application's Case Owner is a setting in App Settings. By default only Admins can change it.
 - If an Admin changes your role while you are signed in, Oriel shows a blue message with your old and new role. Some pages may stop being available, and Oriel moves you to the Dashboard if you were on a page you can no longer open.
 
@@ -135,6 +138,8 @@ Notifications are sent for these things:
 - A rescue partner adds a cat or submits its cat form, or a cat is still missing things 9 days after it was added and two reminders (Super Admins).
 - A check-in or an update about a listed cat was answered, with "Urgent" in the text when the cat is no longer with the partner or there is health news, or nobody answered a check-in after 9 days (Super Admins). The notification opens the "Updates to review" page.
 - A foster has sent a Kitty Profile for a cat (staff).
+- The Rescue Partner has confirmed the going-home list of an adopted cat, or the rescuer checklist is still missing something after its due date (the application's Case Owner and the Super Admins).
+- An applicant sent the home video or the second form, a referee sent a reference, or an applicant or referee did not answer after 3 reminders (the application's Case Owner and the Super Admins). The notification opens the application.
 - A form submission could not be matched to an application, or an escalation needs attention (Admins).
 
 The bell is available only in the staff app. Rescue partners and fosters do not have one.

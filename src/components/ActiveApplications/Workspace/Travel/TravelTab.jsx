@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Alert, CircularProgress, Stack } from "@mui/material";
 import SectionCard from "../../../Common/SectionCard";
 import StartTravel from "./StartTravel";
+import GoingHomeCard from "./GoingHomeCard";
 import TravelFields from "./TravelFields";
 import { getApplicationTravel, updateTravel } from "../../../../services/TravelService";
 
@@ -66,19 +67,28 @@ function TravelTab({ application }) {
   }
 
   if (!record) {
-    return error ? <Alert severity="error">{error}</Alert> : <StartTravel applicationId={application.id} onStarted={(data) => setRecord(data.record)} />;
+    return (
+      <Stack spacing={3}>
+        {error ? <Alert severity="error">{error}</Alert> : <StartTravel applicationId={application.id} onStarted={(data) => setRecord(data.record)} />}
+        <GoingHomeCard application={application} />
+      </Stack>
+    );
   }
 
   const linkedCats = application.linkedCats ?? [];
 
   return (
-    <SectionCard title="Travel">
-      <Stack spacing={2}>
-        {error && <Alert severity="error">{error}</Alert>}
+    <Stack spacing={3}>
+      <SectionCard title="Travel">
+        <Stack spacing={2}>
+          {error && <Alert severity="error">{error}</Alert>}
 
-        <TravelFields record={record} save={save} linkedCats={linkedCats} />
-      </Stack>
-    </SectionCard>
+          <TravelFields record={record} save={save} linkedCats={linkedCats} />
+        </Stack>
+      </SectionCard>
+
+      <GoingHomeCard application={application} />
+    </Stack>
   );
 }
 

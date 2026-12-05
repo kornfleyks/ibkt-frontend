@@ -2,6 +2,8 @@
 
 Status: built 2026-11-11. The conversion and the routes are tested. The pages are not yet clicked through in a browser, and no submission has been applied to a real application yet (see Testing).
 
+**Update 2026-12-06:** Form 1 (`/forms/apply`, the IBKT-branded first form) replaces the Pre-Adoption Form copy, and Form 2 and the reference page, opened from personal links, replace the Adoption Form and the Reference Check copies. The old copies below still work. See docs/application-flow.md.
+
 The app has its own copies of four of the client's Jotform forms. Each has a public page that needs no sign-in, and each is listed on the Forms page (sidebar item Forms) with Copy link and Open.
 
 | Form | Address | Jotform form it copies | What a submission does |

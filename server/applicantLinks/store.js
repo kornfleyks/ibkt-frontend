@@ -6,11 +6,12 @@ import { query, transaction } from "../database/db.js";
 //   form2    the second form, after Call 2
 //   video    the home video upload
 //   referee  a reference request, one for each referee slot (1 to 3) of an application
+//   goinghome  the going-home list for a foster, one for each cat of an application
 //
 // The code in the address is the only credential, so only a SHA-256 hash of it is stored. A new link of the
 // same purpose (and referee slot) for an application revokes the old one, so there is one working link at a time.
 
-export const LINK_DAYS = { form2: 14, video: 14, referee: 21 };
+export const LINK_DAYS = { form2: 14, video: 14, referee: 21, goinghome: 14 };
 
 const hashCode = (code) => crypto.createHash("sha256").update(String(code)).digest("hex");
 const newCode = () => crypto.randomBytes(32).toString("base64url");
@@ -22,6 +23,7 @@ function toLink(row) {
     purpose: row.purpose,
     applicationId: String(row.application_id),
     refereeSlot: row.referee_slot,
+    catId: row.cat_id === null || row.cat_id === undefined ? null : String(row.cat_id),
     email: row.email,
     recipientName: row.recipient_name,
     createdByName: row.created_by_name,
@@ -38,21 +40,21 @@ function toLink(row) {
 
 // Makes a link and revokes the earlier working one of the same purpose and slot, in one transaction.
 // Resolves to { id, code, expiresAt }.
-export async function createLink({ purpose, applicationId, refereeSlot = null, email = null, recipientName = null, by = null }) {
+export async function createLink({ purpose, applicationId, refereeSlot = null, catId = null, email = null, recipientName = null, by = null }) {
   const code = newCode();
   const expiresAt = new Date(Date.now() + (LINK_DAYS[purpose] ?? 14) * 24 * 60 * 60 * 1000);
 
   return transaction(async (run) => {
     await run(
       `update applicant_links set revoked_at = now()
-       where application_id = $1 and purpose = $2 and referee_slot is not distinct from $3 and revoked_at is null and used_at is null`,
-      [Number(applicationId), purpose, refereeSlot],
+       where application_id = $1 and purpose = $2 and referee_slot is not distinct from $3 and cat_id is not distinct from $4 and revoked_at is null and used_at is null`,
+      [Number(applicationId), purpose, refereeSlot, catId === null ? null : Number(catId)],
     );
 
     const { rows } = await run(
-      `insert into applicant_links (purpose, application_id, referee_slot, token_hash, email, recipient_name, created_by_id, created_by_name, expires_at)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
-      [purpose, Number(applicationId), refereeSlot, hashCode(code), email, recipientName, by?.id ? String(by.id) : null, by?.name ?? null, expiresAt],
+      `insert into applicant_links (purpose, application_id, referee_slot, cat_id, token_hash, email, recipient_name, created_by_id, created_by_name, expires_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning id`,
+      [purpose, Number(applicationId), refereeSlot, catId === null ? null : Number(catId), hashCode(code), email, recipientName, by?.id ? String(by.id) : null, by?.name ?? null, expiresAt],
     );
 
     return { id: String(rows[0].id), code, expiresAt };

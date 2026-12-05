@@ -228,6 +228,20 @@ function RescuerCats() {
                                     </Stack>
                                 )}
 
+                                {cat.goingHome?.active && (
+                                    <Stack direction="row" spacing={1} sx={{ mt: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
+                                        <Button size="small" variant="contained" component={RouterLink} to={`/rescuer/cats/${cat.id}/going-home`}>
+                                            Going home checklist
+                                        </Button>
+                                        <Chip
+                                            size="small"
+                                            variant="outlined"
+                                            color={cat.goingHome.done === cat.goingHome.total ? 'success' : 'warning'}
+                                            label={`${cat.goingHome.done} of ${cat.goingHome.total} done${cat.goingHome.dueDate ? `, due ${formatDate(new Date(`${cat.goingHome.dueDate}T00:00:00`))}` : ''}`}
+                                        />
+                                    </Stack>
+                                )}
+
                                 {cat.canAddFiles && cat.invitation && (
                                     <Stack sx={{ mt: 1 }}>
                                         <FosterInvitationNote invitation={cat.invitation} />

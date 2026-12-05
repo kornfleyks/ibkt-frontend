@@ -19,3 +19,5 @@
 - [Mia 2 Dec brief, section 1](mia-2-dec-brief-section1.md) - section 1 of her 2 Dec list built 2026-12-05 (uncommitted); open: IBKT domain and sender, test request cleanup, section 2
 - [Cat form B](cat-form-b-2026-12-05.md) - partner cat form, foster link, chasing, check-ins and the rebuilt advert (Mia's format, no lock, Mia approves) built 2026-12-05; open items inside
 - [Application flow](application-flow-2026-12-05.md) - section 3 first slice built 2026-12-05: withdraw, Super Admin approve, Ready for Mia, pipeline, Admin-only ID files; next slices inside
+- [Open questions](open-questions-2026-12-06.md) - decisions waiting on the user and on Mia (PDF library, per-cat fee, inbound replies, booking link, wording approval), and what is not tested yet
+- [Section 4 going home](section4-going-home-2026-12-06.md) - checklist, crate training, going-home list and milestone emails built 2026-12-06; contracts (4.1) decided, not built

@@ -165,4 +165,14 @@ Once IBKT has started working on a cat, the card in "My Cats" has "Send an updat
 
 While a cat is Adoption Ready, Oriel also emails the partner a check-in with the same form every 2 weeks for a cat under 7 months and every month for an older cat. The link needs no sign-in, and the partner can forward it to the foster. A check-in nobody answers is reminded after 3 and 6 days, and Mia is told after 9.
 
+### When an adoption is confirmed: the going-home checklist
+
+When Mia approves an adoption, the cat's card in "My Cats" shows "Going home checklist" with how many items are done and the due date. The checklist is due two weeks before the flight, and the flight date comes from the Travel tab of the application. Oriel emails the partner the checklist once, when the adoption is confirmed. The page has three parts.
+
+- "Checklist": the final passport (marked complete, with the passport pages uploaded), the vaccinations (first Tricat, booster Tricat and rabies dates), the microchip (number and implant date), the medical records (at least one vet report), the going-home list, and crate training. An item that is not done says what is missing. The first four are fixed in the cat form, which "Open the cat form" opens. The microchip number is never shown on this page.
+- "Crate training": a few lines of guidance, and the button "Crate training has started", with an optional note. Crate training should start as soon as the adoption is confirmed, so the flight is not the first time the cat is in a crate.
+- "Going-home list": food, treats, litter, toys, where the cat sleeps, the daily routine, likes and dislikes, scratching and what helps the cat settle. The partner enters the foster's name and email and clicks "Send the link", and the foster fills the list in without an account. The partner then reads and corrects the answers, clicks "Save changes" and "Confirm the list". IBKT checks it and sends it to the new family as a shopping list for the first day. The partner and IBKT can change the list until IBKT sends it.
+
+Oriel reminds the partner by email 7 days before the due date, 3 days before and on the due date when something is still missing. After the due date Mia and the Case Owner are told once, and the partner is reminded every 3 days, up to 3 more times. Nothing is chased once the flight is over or cancelled.
+
 The emails that Oriel sends to rescue partners come from "Itty Bitty Kitty Tails", replies go to info@ittybittykittytails.com, and each ends with "The IBKT team" and the team signature.

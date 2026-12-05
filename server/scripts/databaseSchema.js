@@ -701,6 +701,36 @@ await transaction(async (run) => {
     escalated_at timestamptz
   )`);
   await run("create index if not exists applicant_links_application on applicant_links (application_id, purpose)");
+  // The going-home list link for a foster (server/goingHome/): one for each cat of the application.
+  await run("alter table applicant_links add column if not exists cat_id bigint");
+  await run("alter table applicant_links drop constraint if exists applicant_links_purpose_check");
+  await run("alter table applicant_links add constraint applicant_links_purpose_check check (purpose in ('form2', 'video', 'referee', 'goinghome'))");
+
+  // The going-home side of an adoption (server/goingHome/, docs/going-home.md): one row for each cat of an approved
+  // adoption, with the going-home list (Form D), the crate training and the checklist reminders. App-only.
+  await run(`create table if not exists going_home (
+    cat_id bigint primary key,
+    application_id bigint not null,
+    list_status text not null default 'not_started' check (list_status in ('not_started', 'with_foster', 'foster_done', 'rescuer_confirmed', 'sent')),
+    list_answers jsonb not null default '{}',
+    foster_name text,
+    foster_email text,
+    foster_sent_at timestamptz,
+    foster_done_at timestamptz,
+    rescuer_confirmed_at timestamptz,
+    rescuer_confirmed_by text,
+    sent_at timestamptz,
+    sent_by text,
+    crate_started_at timestamptz,
+    crate_note text,
+    first_notice_at timestamptz,
+    reminders_sent integer not null default 0,
+    last_reminder_at timestamptz,
+    flagged_at timestamptz,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+  )`);
+  await run("create index if not exists going_home_application on going_home (application_id)");
 
   // What Oriel's calls to the Claude API used, for each day, provider and
   // model (aiUsage/store.js), shown on the App Settings page. App-only.
@@ -904,7 +934,7 @@ await transaction(async (run) => {
   // Reachable only by this server's connection; Supabase's public API
   // (anon / authenticated keys) gets nothing without policies. Every app table
   // is listed here, so add a new table to this list when creating it.
-  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "cat_form_checkins", "applicant_links", "cat_website_listings", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "application_withdrawals", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
+  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "cat_form_checkins", "applicant_links", "going_home", "cat_website_listings", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "application_withdrawals", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
     await run(`alter table if exists ${ident(table)} enable row level security`);
   }
 });

@@ -83,13 +83,13 @@ function firstPageWithError(form, errors) {
 // The emailed-link pages (Form 2, a reference) draw their own `definition` (it needs `questions`, the flat list of
 // its pages' questions), show `context` above the questions and send through `onSubmit(answers, website)`
 // instead of the public form route.
-function PublicForm({ definition = null, context = null, onSubmit = null }) {
+function PublicForm({ definition = null, context = null, onSubmit = null, initialAnswers: given = null }) {
     const { formKey } = useParams();
     const [searchParams] = useSearchParams();
     // Only a listed form: not an inherited name such as "constructor".
     const form = definition ?? (Object.hasOwn(PUBLIC_FORMS, formKey) ? PUBLIC_FORMS[formKey] : undefined);
 
-    const [answers, setAnswers] = useState(() => (form ? initialAnswers(form) : {}));
+    const [answers, setAnswers] = useState(() => (form ? { ...initialAnswers(form), ...(given ?? {}) } : {}));
     const [errors, setErrors] = useState({});
     const [step, setStep] = useState(0);
     const [saving, setSaving] = useState(false);

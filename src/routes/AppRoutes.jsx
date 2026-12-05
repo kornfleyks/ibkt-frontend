@@ -31,6 +31,8 @@ import PublicForm from "../pages/PublicForm";
 import Form2Page from "../pages/ApplicantLinks/Form2Page";
 import ReferencePage from "../pages/ApplicantLinks/ReferencePage";
 import HomeVideoPage from "../pages/ApplicantLinks/HomeVideoPage";
+import GoingHomePage from "../pages/ApplicantLinks/GoingHomePage";
+import RescuerGoingHome from "../pages/RescuerGoingHome";
 import RescuerLogin from "../pages/RescuerLogin";
 import RescuerSetPassword from "../pages/RescuerSetPassword";
 import RescuerCats from "../pages/RescuerCats";
@@ -70,6 +72,7 @@ function AppRoutes() {
         <Route path="/apply/details/:code" element={<Form2Page />} />
         <Route path="/reference/:code" element={<ReferencePage />} />
         <Route path="/home-video/:code" element={<HomeVideoPage />} />
+        <Route path="/going-home/:code" element={<GoingHomePage />} />
         <Route path="/rescuer/login" element={<RescuerLogin />} />
         <Route path="/rescuer/set-password" element={<RescuerSetPassword />} />
         <Route path="/become-a-foster" element={<BecomeFoster />} />
@@ -130,6 +133,17 @@ function AppRoutes() {
             <RescuerRoute>
               <PortalLayout>
                 <RescuerCatForm />
+              </PortalLayout>
+            </RescuerRoute>
+          }
+        />
+
+        <Route
+          path="/rescuer/cats/:id/going-home"
+          element={
+            <RescuerRoute>
+              <PortalLayout>
+                <RescuerGoingHome />
               </PortalLayout>
             </RescuerRoute>
           }

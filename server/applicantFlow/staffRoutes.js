@@ -9,6 +9,11 @@ import { refereesOf } from "./referees.js";
 import { getFormAnswers } from "../preAdoption/answersStore.js";
 import { FORM2_FORM_ID } from "./form2.js";
 import { matchView } from "./matchView.js";
+import { query, isDatabaseEnabled } from "../database/db.js";
+import { travelStore } from "../travel/store.js";
+import { longDate } from "../mail/goingHomeEmails.js";
+import { ACTIVE_APPLICATIONS_STATUS_OPTIONS } from "../../src/constants/statuses/activeApplicationsStatuses.js";
+import { TRAVEL_STATUS_OPTIONS } from "../../src/constants/statuses/travelStatuses.js";
 
 // Emails to the applicant and the referees, sent by a volunteer from the application page
 // (docs/application-flow.md). All of them come from the shared IBKT address with the volunteer's name.
@@ -32,6 +37,12 @@ export const STAFF_TEMPLATES = [
   { key: "references", label: "Send the second form", needsMessage: false },
   { key: "more", label: "Ask for more information", needsMessage: true },
   { key: "update", label: "Send an update", needsMessage: true },
+  // The adopter updates at each milestone (4.5): sent from here with an optional personal note.
+  { key: "approved", label: "Milestone: adoption approved", needsMessage: false, optionalMessage: true, group: "milestone", note: "Tells the adopter the adoption is approved." },
+  { key: "paid", label: "Milestone: fee received", needsMessage: false, optionalMessage: true, group: "milestone", note: "Tells the adopter their fee was received." },
+  { key: "flight", label: "Milestone: flight date confirmed", needsMessage: false, optionalMessage: true, group: "milestone", note: "Includes the flight details from the Travel tab." },
+  { key: "departed", label: "Milestone: on the way", needsMessage: false, optionalMessage: true, group: "milestone", note: "Tells the adopter the cat has set off." },
+  { key: "arrived", label: "Milestone: landed", needsMessage: false, optionalMessage: true, group: "milestone", note: "Tells the adopter the cat has landed." },
   // The emails Jotform's workflow sent when an application ends. They send the email only: Reject or Withdrawn closes
   // the application. A personal note is optional.
   { key: "decline", label: "Decline the application", needsMessage: false, optionalMessage: true, note: "Sends the email only. Use Reject to close the application." },
@@ -87,6 +98,55 @@ async function linkFields(template, application, actor) {
   return {};
 }
 
+const STAGES = ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE;
+const TRAVEL = TRAVEL_STATUS_OPTIONS.STATUS;
+
+// "Biscuit", or "Biscuit and Rocket" for a pair.
+function catNames(application) {
+  const names = String(application.linkedCatName ?? "").split(",").map((name) => name.trim()).filter(Boolean);
+
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "your cat");
+}
+
+// The flight in a sentence for the "flight date confirmed" update, from the Travel tab.
+function flightLine(travel) {
+  if (!travel?.travelDate) return "";
+
+  return [
+    `The flight is on ${longDate(travel.travelDate)}.`,
+    travel.departureAirport || travel.arrivalAirport ? `It goes ${[travel.departureAirport && `from ${travel.departureAirport}`, travel.arrivalAirport && `to ${travel.arrivalAirport}`].filter(Boolean).join(" ")}.` : "",
+    travel.flightNumber ? `Flight number: ${travel.flightNumber}.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+// Which milestone updates fit where the adoption is now, from the application and its Travel record: the keys to suggest.
+export function suggestedMilestones(application, travel) {
+  const suggested = [];
+
+  if ([STAGES.APPROVED_APPLICATION, STAGES.COMPLETED_APPLICATION].includes(application.adoptionStage)) suggested.push("approved");
+  if (application.paymentStatus === "Paid") suggested.push("paid");
+  if (travel?.travelDate) suggested.push("flight");
+  if (travel?.status === TRAVEL.IN_TRANSIT) suggested.push("departed");
+  if (travel?.status === TRAVEL.COMPLETED) suggested.push("arrived");
+
+  return suggested;
+}
+
+// When each milestone update was last sent to this address: { approved: "2026-12-06T...", ... }.
+async function sentMilestones(address) {
+  if (!isDatabaseEnabled() || !address) return {};
+
+  const keys = STAFF_TEMPLATES.filter((item) => item.group === "milestone").map((item) => item.key);
+  const { rows } = await query(
+    "select kind, max(created_at) as at from email_log where lower(to_address) = lower($1) and kind = any($2) and status = 'sent' group by kind",
+    [address, keys.map((key) => `applicant_${key}`)],
+  );
+
+  return Object.fromEntries(rows.map((row) => [row.kind.replace(/^applicant_/, ""), new Date(row.at).toISOString()]));
+}
+
 async function sendToApplicant(user, applicationId, body) {
   const template = STAFF_TEMPLATES.find((item) => item.key === body?.template);
 
@@ -105,6 +165,13 @@ async function sendToApplicant(user, applicationId, body) {
 
   const actor = emailActor(user);
   const fields = { first: FIRST_NAME(application.name), message, ...(await linkFields(template.key, application, actor)) };
+
+  if (template.group === "milestone") {
+    fields.cat = catNames(application);
+
+    if (template.key === "flight") fields.flightLine = flightLine(await travelStore().findByApplication(applicationId).catch(() => null));
+  }
+
   const result = await sendApplicantEmail({ template: template.key === "references" ? "references" : template.key, applicationId, to: application.email, fields, actor });
 
   if (result.status === "failed") throw new InputError(`The email could not be sent: ${result.error}`);
@@ -170,6 +237,8 @@ export function registerApplicantStaffRoutes(app, { requireAuth }) {
           templates: STAFF_TEMPLATES,
           bookingConfigured: Boolean(bookingUrl()),
           formVersion: isUae(application) ? "uae" : "uk",
+          suggested: suggestedMilestones(application, await travelStore().findByApplication(req.params.id).catch(() => null)),
+          sent: await sentMilestones(application.email),
           email: application.email,
           referees: refereesOf(application).map(({ slot, name, email }) => ({ slot, name, email })),
           // The links with their state, never their codes.

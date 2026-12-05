@@ -504,6 +504,21 @@ A provider is one module with `review({ kind, fields, inputs })`; its answer
 is always checked against the kind's fields (status labels, 0-100 risk score) before
 it becomes a draft. Screening and AI reviews are Admin / Case Owner only.
 
+## Application flow (`applicationFlow.js`, `applicantFlow/`, `applicantLinks/`)
+
+The adopter journey of Mia's brief (30 Nov 2026), described in docs/application-flow.md. Routes:
+
+- `POST /api/applications/:id` refuses an Approve unless the user is a Super Admin, the application is Active, a cat is matched and References Submitted is Yes (`approvalRefusal` in `applications.js`).
+- `POST /api/applications/:id/withdraw` `{ reason }` (Admin / Case Owner) archives the application, frees its cat and keeps the reason in `application_withdrawals`. `GET /api/applications/withdrawals` answers every reason to an Admin and only the owned applications to a Volunteer. `GET /api/applications/briefs` (Admin) answers the newest brief for Mia of each application.
+- `GET /api/applications/:id/id-documents` (Admin only) answers short-lived links of the ID documents. The Monday proxy blanks that column everywhere else.
+- `GET|POST /api/applications/:id/applicant-emails` (Admin / Case Owner) lists and sends the emails to the applicant (booking, video, second form, more information, update, decline, adopted elsewhere, fostering). `POST .../referee-requests` `{ slot }` sends a referee request. `GET .../form2-answers` and `GET .../match-view` (Admin / Case Owner) answer the Form 2 answers and the match view with the Call 2 pack. `POST .../match-shortlist` (Admin / Case Owner) asks Claude for up to 3 cats.
+- Pages opened from an emailed link, no sign-in, the code in the address is the credential (only its SHA-256 hash is stored in `applicant_links`): `GET|POST /api/public/home-video/:code` (multipart, 250 MB, written to a temporary file and deleted), `GET|POST /api/public/form2/:code` (the UK or the UAE version, from the applicant's country) and `GET|POST /api/public/reference/:code`. Form 1 is the public form `apply` of `/api/public/forms/:formKey`.
+- A background job (`applicantFlow/chase.js`, with the other jobs, `BACKGROUND_JOBS`) reminds an applicant or a referee every 3 days, up to 3 times, then notifies the Case Owner and the Super Admins.
+
+The going-home side of an adopted cat (`goingHome/`, docs/going-home.md): `GET /api/rescuer-portal/cats/:id/going-home` and `POST .../crate`, `.../list`, `.../send-to-foster`, `.../confirm` for the Rescue Partner of that cat (a cat that is not yet adopted answers 404); `GET|POST /api/public/going-home/:code` for the foster (a code in the address, hash only, like the other emailed links); `GET /api/applications/:id/going-home` and `POST .../:catId/list`, `.../send`, `.../remind` for Admins and the Case Owner. The reminders job (`goingHome/reminders.js`) runs every 6 hours with the other jobs.
+
+Emails come from the shared IBKT address with the sender's first name (`mail/applicantEmails.js`). An address gets at most 6 of them a day. Settings: `APP_BASE_URL` (every link is built from it), `IBKT_BOOKING_URL` (the Call 1 booking page) and `AI_PROVIDER=claude`.
+
 ## Own account (`account.js`)
 
 Behind the app's Account page (`/account`, Profile and Settings tabs). Every

@@ -49,3 +49,7 @@ After that (contract, payment) there is no workflow: the Contract E&W automation
 1. Should the app **replace** the Jotform approvals (stage buttons, emails, sending the Adoption Form, emailing referees), or keep Jotform running them while the app only receives the data?
 2. If both stay for a while, which one is the source of truth for the stage?
 3. How are UAE applicants sent the UAE form today?
+
+## Update 2026-12-06: what Oriel now does instead
+
+The user chose to replace Jotform at once. Oriel's Form 1, Form 2 and reference page replace the forms, "Email applicant" replaces the approval emails (call, video request, more information, references, decline, adopted elsewhere, fostering), and referees are emailed and chased by Oriel. Jotform's workflows can be switched off once the website links point to `/forms/apply`. Its webhooks and import handlers still work, so a submission that arrives from Jotform is still applied. See docs/application-flow.md.

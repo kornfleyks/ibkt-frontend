@@ -62,7 +62,10 @@ function EmailApplicantButton({ applicationId, applicantName }) {
     }
   }
 
-  const templates = state?.templates ?? [];
+  // The milestone updates come last, under their own heading, with what suits now and what was already sent.
+  const all = state?.templates ?? [];
+  const templates = [...all.filter((item) => item.group !== "milestone"), ...all.filter((item) => item.group === "milestone")];
+  const firstMilestone = templates.find((item) => item.group === "milestone")?.key;
 
   return (
     <>
@@ -86,6 +89,15 @@ function EmailApplicantButton({ applicationId, applicantName }) {
 
               return (
                 <Stack key={template.key} spacing={1}>
+                  {template.key === firstMilestone && (
+                    <>
+                      <Divider />
+                      <Typography variant="subtitle2">Updates at each milestone</Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        Short IBKT emails to the adopter, each with room for a personal note.
+                      </Typography>
+                    </>
+                  )}
                   {writing === template.key ? (
                     <>
                       <TextField
@@ -116,6 +128,8 @@ function EmailApplicantButton({ applicationId, applicantName }) {
                       >
                         {working === template.key ? "Sending..." : template.label}
                       </Button>
+                      {template.group === "milestone" && state?.suggested?.includes(template.key) && !state?.sent?.[template.key] && <Chip size="small" color="primary" label="Suggested now" />}
+                      {template.group === "milestone" && state?.sent?.[template.key] && <Chip size="small" variant="outlined" label={`Sent ${formatDate(new Date(state.sent[template.key]))}`} />}
                       {blocked && (
                         <Typography variant="caption" color="text.secondary">
                           The booking link is not set up yet.

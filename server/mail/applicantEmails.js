@@ -133,6 +133,64 @@ const TEMPLATES = {
     button: { label: "Find out about fostering", url },
     after: ["If you would like to talk about it first, just reply to this email."],
   }),
+  // The adopter updates at each milestone of the adoption (client brief, 4.5), with room for a personal note. The
+  // wording is a draft until Mia approves it. `cat` is the cat's name, or the names of a pair.
+  approved: ({ first, cat, message }) => ({
+    subject: `Good news: your adoption of ${emailName(cat, 80)} is approved`,
+    paragraphs: [
+      `Hi ${first},`,
+      `We are delighted to tell you that your application to adopt ${emailName(cat, 80)} has been approved. Thank you for choosing to give a rescue cat a home.`,
+      "Next we will send you the adoption contract to read and sign. We will keep you posted at every step on the way.",
+      ...messageParagraphs(message),
+    ],
+  }),
+  paid: ({ first, cat, message }) => ({
+    subject: "We have received your adoption fee",
+    paragraphs: [
+      `Hi ${first},`,
+      `Thank you, we have received the adoption fee for ${emailName(cat, 80)}.`,
+      "Next we plan the journey, and we will tell you as soon as the flight date is confirmed.",
+      ...messageParagraphs(message),
+    ],
+  }),
+  flight: ({ first, cat, flightLine, message }) => ({
+    subject: `The flight date for ${emailName(cat, 80)}`,
+    paragraphs: [
+      `Hi ${first},`,
+      `The journey for ${emailName(cat, 80)} is booked.`,
+      flightLine || "We will send you the flight details soon.",
+      "We will be in touch before the flight about how you will collect or receive them.",
+      ...messageParagraphs(message),
+    ],
+  }),
+  departed: ({ first, cat, message }) => ({
+    subject: `${emailName(cat, 80)} is on the way`,
+    paragraphs: [
+      `Hi ${first},`,
+      `${emailName(cat, 80)} has set off on the journey to you. We will tell you as soon as they have landed.`,
+      ...messageParagraphs(message),
+    ],
+  }),
+  arrived: ({ first, cat, message }) => ({
+    subject: `${emailName(cat, 80)} has landed`,
+    paragraphs: [
+      `Hi ${first},`,
+      `${emailName(cat, 80)} has landed safely. Thank you for giving them a home, and welcome to the IBKT family.`,
+      "Give them time and a quiet space to settle. Hiding at first is normal. We will check in soon to see how it is going, and you can always reply to this email or message us.",
+      ...messageParagraphs(message),
+    ],
+  }),
+  // The going-home list, as the adopter's shopping list for the first day. `items` is [{ label, value }].
+  goingHome: ({ first, cat, items = [], message }) => ({
+    subject: `${emailName(cat, 80)}'s going-home list`,
+    paragraphs: [
+      `Hi ${first},`,
+      `Here is what ${emailName(cat, 80)}'s foster family and Rescue Partner say will help them settle in. Think of it as a shopping list for the first day.`,
+      ...items.map((item) => `${emailName(item.label, 60)}: ${String(item.value ?? "").slice(0, 1500)}`),
+      "Keeping the same food and litter for the first few weeks, and changing them slowly afterwards, is kinder on their tummy.",
+      ...messageParagraphs(message),
+    ],
+  }),
   more: ({ first, message }) => ({
     subject: "A few more questions about your application",
     paragraphs: [`Hi ${first},`, ...messageParagraphs(message)],

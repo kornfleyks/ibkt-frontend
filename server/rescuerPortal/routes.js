@@ -24,6 +24,7 @@ import { createNotification } from "../notifications.js";
 import { notifySuperAdmins } from "../notifySuperAdmins.js";
 import { profileValues, profileChanges } from "./catProfile.js";
 import { latestByCat, invitationSummary } from "../catForm/invitations.js";
+import { goingHomeContext, summaryOf } from "../goingHome/context.js";
 
 // The rescuer portal's server side (docs/rescuer-onboarding.md): what a
 // signed-in Rescuer may do - add cats and see the ones they added.
@@ -301,10 +302,20 @@ export function registerRescuerPortalRoutes(app, { requireAnyAuth }) {
 
         const own = (await listCats()).filter((cat) => cat.rescuerId === rescuerId);
         const invitations = await latestByCat(own.map((cat) => cat.id));
+        // For a cat whose adoption is confirmed: how far its going-home checklist is (goingHome/).
+        const goingHome = await Promise.all(
+          own.map((cat) =>
+            cat.linkedAdopterId && [STATUS.RESERVED, STATUS.ADOPTED].includes(cat.status)
+              ? goingHomeContext(cat.id).then(summaryOf).catch((err) => (console.error("Going home: a summary failed.", err.message), { active: false }))
+              : { active: false },
+          ),
+        );
 
         return own
-          .sort((a, b) => new Date(b.createdAt ?? 0) - new Date(a.createdAt ?? 0))
-          .map((cat) => ({
+          .map((cat, index) => ({ cat, goingHome: goingHome[index] }))
+          .sort((a, b) => new Date(b.cat.createdAt ?? 0) - new Date(a.cat.createdAt ?? 0))
+          .map(({ cat, goingHome: summary }) => ({
+            goingHome: summary,
             id: cat.id,
             name: cat.name,
             catCode: cat.catCode || null,

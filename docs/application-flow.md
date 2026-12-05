@@ -82,6 +82,10 @@ Form 1, Form 2 and the reference page replace Jotform's forms. The Forms page li
 
 Run `node scripts/databaseSchema.js` once on each database. It creates `application_withdrawals` and `applicant_links` and widens the AI run kinds (done on the live database on 2026-12-05). Redeploy the server for the new routes. New settings: `IBKT_BOOKING_URL` (the Call 1 booking page, the "Book Call 1" email is refused until it is set), and `AI_PROVIDER=claude` for the Ask Queenie features. `APP_BASE_URL` must be set, because every emailed link is built from it.
 
+## After the approval
+
+The going-home side of an adopted cat is in docs/going-home.md: the rescuer checklist with its reminders, crate training and the going-home list. The adopter milestone emails (adoption approved, fee received, flight date confirmed, on the way, landed) are templates of the "Email applicant" dialog with an optional personal note, suggested from the application and the Travel record and never sent automatically.
+
 ## Security review of 6194247
 
 Two reviewers read the commit on 2026-12-05 and the findings were fixed the same day:
