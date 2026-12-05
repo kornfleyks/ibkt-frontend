@@ -14,15 +14,15 @@ Admins and the Super Admin open the page from the sidebar item "Rescue Partners"
 
 The button "Add Rescue Partner" at the top right adds a rescue partner directly.
 
-Only a Super Admin (Mia) approves or declines a rescue partner. An Admin can see everything on the page but does not see the buttons "Approve and send agreement", "Decline", "Approve" and "Invite existing rescuer".
+Only a Super Admin (Mia) approves or declines a rescue partner. An Admin can see everything on the page but does not see the buttons "Send agreement", "Decline", "Approve" and "Invite existing Rescue Partner".
 
 ## How someone becomes a rescue partner
 
 The normal path has these steps.
 
-1. The person fills in the rescuer form on the IBKT website. The request appears in the "Wix requests" tab with the status "Applied", and the rescuer pack email goes out. The person then has a call with Mia.
-2. After the call, Mia either presses "Decline" (the person is emailed and the request is closed) or "Approve and send agreement". The second one emails the person a link to read and sign the Rescue Partner Agreement.
-3. The person signs the agreement. They get a copy of the signed agreement by email as PDF files, and the page opens the "Become a Rescue Partner" form.
+1. The person fills in the Rescue Partner form on the IBKT website. The request appears in the "Wix requests" tab with the status "Applied", and the rescuer pack email goes out. Mia gets a bell notification for the new request. The person then has a call with Mia.
+2. After the call, Mia either presses "Decline" (the person is emailed and the request is closed) or "Send agreement". The second one emails the person a link to read and sign the Rescue Partner Agreement.
+3. The person signs the agreement once. Mia gets a bell notification. They get a copy of the signed agreement by email as PDF files, with a link to continue the form, and the page opens the "Become a Rescue Partner" form.
 4. The person fills in the form. There is no password. They are told that Mia will review it.
 5. Mia opens the "Applications" tab and approves or declines the form.
 6. On approval, the person gets an email "You're approved as an IBKT Rescue Partner". It introduces Oriel and has a button to create their login. They create a password, and then they can sign in.
@@ -37,7 +37,7 @@ The table has the columns "Rescue partner" (name, email, phone and location), "S
 
 | Status tag | What it means | Button in "Action" |
 |---|---|---|
-| Applied | Waiting for Mia's decision. | "Approve and send agreement" and "Decline" (Super Admin) |
+| Applied | Waiting for Mia's decision. | "Send agreement" and "Decline" (Super Admin) |
 | Agreement sent | The agreement email was sent and is not signed yet. | "Resend agreement" (Super Admin) |
 | Link expired | The agreement link ran out before it was signed. | "Resend agreement" (Super Admin) |
 | Signed | The agreement is signed. The form may not be filled in yet. | "Resend form link" (until the form is submitted) |
@@ -55,31 +55,30 @@ To act on a request:
 
 Sending the agreement again makes a new link, and the older link stops working. A request without an email address has no button. A request cannot be declined after an agreement was sent.
 
-### Inviting an existing rescuer
+### Inviting an existing Rescue Partner
 
-The Super Admin sees the button "Invite existing rescuer" above the list. It asks for a first name, last name and email, and then emails that person the Rescue Partner Agreement without needing a request from the website. After that, the person goes through the same steps as everyone else. The invitation is refused if the email already has an account.
+The Super Admin sees the button "Invite existing Rescue Partner" above the list. It asks for a first name, last name and email, and then emails that person the Rescue Partner Agreement without needing a request from the website. After that, the person goes through the same steps as everyone else. The invitation is refused if the email already has an account.
 
 ## The agreement page
 
-The person opens the link from the email and sees the page "Your Rescue Partner Agreement".
+The person opens the link from the email and sees the page "Your Rescue Partner Agreement" with the IBKT logo. The page does not mention Oriel, and Oriel is introduced only in the approval email.
 
 - "In short" lists the main points. The person must tick every point.
 - "Read the full agreement" opens the full document in a new tab. The page also shows its version.
 - The person types their full name under "Type your full name to sign" and presses "Sign the agreement".
 - The link works once. If it is used up or expired, the page says so, and Mia sends a new one.
 
-After signing, the page opens the "Become a Rescue Partner" form. The person also receives an email with the signed copy as PDF files. That email has no link. Oriel keeps a record of the version they signed.
+After signing, the page opens the "Become a Rescue Partner" form. The person also receives an email with the signed copy as PDF files. That email also has a button "Continue your form" for a person who has not finished it. Oriel keeps a record of the version they signed.
 
 ## The Become a Rescue Partner form
 
 The form opens only from the link on the page after signing. Opening the plain address without that link shows a message to contact IBKT. The email address comes from the agreement and cannot be changed. The name and phone number are filled in from the website request.
 
-The form has four steps, "About you", "Your rescue work", "Agreement" and "Declaration". The person moves with "Next" and "Back".
+The form has three steps, "About you", "Your rescue work" and "Confirm". The person moves with "Next" and "Back". The pages show the IBKT logo, not Oriel's. The button "Save draft" keeps the answers so far. The person can close the page and open the same link from the email later, and the saved answers come back.
 
-- "About you": first name, last name, email, phone, WhatsApp number (optional), country, city and preferred contact method (Email, WhatsApp or Phone).
-- "Your rescue work": an optional box for anything more about their rescue work (they already said where they rescue and how many cats on the website form), the name of their group if any, how they heard about IBKT, and anything else.
-- "Agreement": a list of statements. The person must answer Yes to each one.
-- "Declaration": a final Yes statement and a typed full name that acts as the signature.
+- "About you": first name, last name, email, phone (required), WhatsApp number (optional), country, city and preferred contact method (Email, WhatsApp or Phone).
+- "Your rescue work": "Do you have fosters for your cats?" (Yes, No or Sometimes, required), an optional box "A little about your rescue work" (where the cats come from and how long they have been rescuing), the name of their group if any, how they heard about IBKT, and anything else.
+- "Confirm": the privacy notice and one tick, "Everything I've told you is accurate". The person cannot send the form without it. There is no second signature, because the agreement is signed once, on its own page.
 
 The last button is "Submit". After it, the page says thank you and that Mia will review the form. No account is made yet.
 
@@ -107,7 +106,7 @@ The partner is created as Active straight away and is emailed a link, valid for 
 
 ## The rescuer portal
 
-Rescue partners sign in on the page "Rescuer Sign In" with their email and password. A new partner who got the approval email presses "Create your login", then types "Password" and "Confirm Password" (at least 8 characters), presses "Set Password", and then signs in.
+Rescue partners sign in on the page "Rescue Partner Sign In" with their email and password. A new partner who got the approval email presses "Create your login", then types "Password" and "Confirm Password" (at least 8 characters), presses "Set Password", and then signs in. After the password is set, the sign-in page already shows their email, so they only type the password.
 
 The portal has a plain top bar with the links "My Cats" and "Add Cat", the partner's name, and "Sign out". It has no sidebar, search or bell.
 

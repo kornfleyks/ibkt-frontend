@@ -1,20 +1,20 @@
 # Rescue Partner Agreement
 
-Status: built (2026-11-25), changed to Mia's order on 2026-11-30. The wording of the agreement and of the emails is a placeholder until the client sends the final text.
+Status: built (2026-11-25), changed to Mia's order on 2026-11-30, and changed again on 2026-12-02 (agreement page and form show the IBKT logo and no mention of Oriel, the form has no second signature, "Save draft", bells for Mia). The wording of the agreement and of the emails is a placeholder until the client sends the final text.
 
 ## Flow
 
 1. A visitor fills in the rescuer form on the Wix site, and the request is stored by the Wix integration (`docs/wix-integration.md`). The rescuer pack email goes out automatically.
 2. The person has a call with Mia.
-3. A Super Admin (Mia) opens Rescuers, then the Wix requests tab, and presses "Approve and send agreement" on the request, or "Decline" to refuse it. Decline sends a decline email and is only possible before an agreement is sent.
+3. A Super Admin (Mia) opens Rescuers, then the Wix requests tab, and presses "Send agreement" on the request, or "Decline" to refuse it. Decline sends a decline email and is only possible before an agreement is sent.
 4. The person receives an email with a link to the agreement page (`/rescuer-agreement/<code>`). The link works once and expires after 14 days.
 5. The person ticks every point of the agreement, types their full name, and signs.
-6. Signing opens the Rescue Partner form (`/become-a-rescuer/<code>`). The form has no password. The person also gets a signed copy by email, as PDFs, without a link. The form link works once and expires after 14 days. An Admin can send a new one with "Resend form link".
+6. Signing opens the Rescue Partner form (`/become-a-rescuer/<code>`). The form has no password. The person also gets a signed copy by email, as PDFs, with a button "Continue your form" for a person who has not finished it. The form link works once and expires after 14 days. An Admin can send a new one with "Resend form link".
 7. Submitting the form saves the application as Pending and tells the person that Mia will review it. No account is made.
 8. Mia opens the Applications tab and approves or declines the application (Super Admin only). Approving makes the account and emails "You're approved as an IBKT Rescue Partner", with a single-use link to create the login. Declining sends the decline email.
 9. The partner creates a password from the link. The request then shows as Active once they have signed in.
 
-An existing partner who has no Wix request is invited with "Invite existing rescuer" on the same tab (Super Admin only). The app makes a request for them (form name "Invited by IBKT", no pack email) and sends the agreement, then the flow continues from step 4.
+An existing partner who has no Wix request is invited with "Invite existing Rescue Partner" on the same tab (Super Admin only). The app makes a request for them (form name "Invited by IBKT", no pack email) and sends the agreement, then the flow continues from step 4.
 
 The stages shown on the list are Applied, Agreement sent, Signed, Approved, Active and Declined. A request whose agreement link ran out shows "Link expired".
 
@@ -58,10 +58,15 @@ Public (the code in the address is the only credential, and the rate limiter of 
 
 - `GET /api/public/rescuer-agreements/:code` returns the data for the agreement page.
 - `POST /api/public/rescuer-agreements/:code/sign` signs it. It needs a typed name and every point of the agreement.
-- `GET /api/public/rescuer-agreements/signup/:code` returns the name, email and Wix phone number for the form.
+- `GET /api/public/rescuer-agreements/signup/:code` returns the name, email, Wix phone number and the saved draft (or null) for the form.
+- `PUT /api/public/rescuer-agreements/signup/:code/draft` keeps the answers of "Save draft" in `rescuer_agreements.form_draft`. Only the form's own questions are kept, at most 30000 characters. The draft is removed when the form is submitted.
 - `POST /api/public/rescuer-applications` needs `signupCode` and no password. Without a valid code it answers 403. The code is used up by the application.
 
 The approve and decline routes for the form are in `docs/rescuer-onboarding.md`.
+
+## Bells for Mia
+
+Every active Super Admin gets a bell notification (`server/notifySuperAdmins.js`) when a new request arrives from Wix (`server/wixRescuerForm/notify.js`, types "Rescue Partner Request") and when a partner signs the agreement (type "Agreement Signed"). A form received already had one ("Rescuer Application").
 
 ## Emails
 

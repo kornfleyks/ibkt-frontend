@@ -15,7 +15,7 @@ import AuthLayout from '../../layouts/AuthLayout/AuthLayout';
 import PreAdoptionQuestion from '../../components/ActiveApplications/AddApplicationDialog/PreAdoptionQuestion';
 import { RESCUER_PAGES, rescuerAnswersErrors } from '../../constants/forms/rescuerApplicationForm';
 import { submitRescuerApplication } from '../../services/RescuerApplicationService';
-import { getSignup } from '../../services/RescuerAgreementService';
+import { getSignup, saveSignupDraft } from '../../services/RescuerAgreementService';
 import { phoneFromText } from '../../utils/phone';
 
 function initialAnswers() {
@@ -53,6 +53,8 @@ function BecomeRescuer() {
     const [error, setError] = useState(null);
     const [done, setDone] = useState(false);
     const [website, setWebsite] = useState('');
+    const [savingDraft, setSavingDraft] = useState(false);
+    const [draftNote, setDraftNote] = useState(null);
 
     const page = RESCUER_PAGES[step];
     const lastStep = step === RESCUER_PAGES.length - 1;
@@ -66,13 +68,21 @@ function BecomeRescuer() {
             .then((person) => {
                 if (cancelled) return;
 
+                // What the person saved with "Save draft" comes back; the email always
+                // comes from the agreement, and the phone from the Wix form when the
+                // draft has none.
+                const draft = person.draft ?? {};
+                const wixPhone = person.phone ? phoneFromText(person.phone) : null;
+
                 setAnswers((current) => ({
                     ...current,
-                    firstName: person.firstName ?? '',
-                    lastName: person.lastName ?? '',
+                    ...draft,
+                    firstName: draft.firstName || person.firstName || '',
+                    lastName: draft.lastName || person.lastName || '',
                     email: person.email,
-                    ...(person.phone ? { phone: phoneFromText(person.phone) } : {}),
+                    phone: draft.phone?.number ? draft.phone : (wixPhone ?? current.phone),
                 }));
+                if (person.draft) setDraftNote('Your saved draft is back. Carry on where you left off.');
                 setLinkState('open');
             })
             .catch((err) => {
@@ -91,6 +101,7 @@ function BecomeRescuer() {
 
     function setAnswer(key, value) {
         setAnswers((current) => ({ ...current, [key]: value }));
+        setDraftNote(null);
         setErrors((current) => (current[key] ? { ...current, [key]: undefined } : current));
     }
 
@@ -105,6 +116,22 @@ function BecomeRescuer() {
         setErrors(pageErrors);
 
         if (Object.keys(pageErrors).length === 0) goTo(step + 1);
+    }
+
+    // Keeps the answers so far on the server, for the same link.
+    async function handleSaveDraft() {
+        setSavingDraft(true);
+        setError(null);
+        setDraftNote(null);
+
+        try {
+            await saveSignupDraft(code, answers);
+            setDraftNote('Draft saved. You can close this page and come back with the link in your email.');
+        } catch (err) {
+            setError(err.message || 'Failed to save the draft. Please try again.');
+        } finally {
+            setSavingDraft(false);
+        }
     }
 
     async function handleSubmit() {
@@ -136,7 +163,7 @@ function BecomeRescuer() {
 
     if (done) {
         return (
-            <AuthLayout title="Thank You" width={520}>
+            <AuthLayout title="Thank You" width={520} brand="ibkt">
                 <Alert severity="success" sx={{ mb: 3 }}>
                     Thank you. We have received your agreement and your form. Mia will review them and be in touch by email.
                 </Alert>
@@ -146,7 +173,7 @@ function BecomeRescuer() {
 
     if (linkState === 'loading') {
         return (
-            <AuthLayout title="Become a Rescue Partner" width={520}>
+            <AuthLayout title="Become a Rescue Partner" width={520} brand="ibkt">
                 <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
                     <CircularProgress />
                 </Box>
@@ -156,14 +183,14 @@ function BecomeRescuer() {
 
     if (linkState === 'gone') {
         return (
-            <AuthLayout title="Become a Rescue Partner" width={520}>
+            <AuthLayout title="Become a Rescue Partner" width={520} brand="ibkt">
                 <Alert severity="warning">{linkError}</Alert>
             </AuthLayout>
         );
     }
 
     return (
-        <AuthLayout title="Become a Rescue Partner" width={720}>
+        <AuthLayout title="Become a Rescue Partner" width={720} brand="ibkt">
             <Stepper activeStep={step} alternativeLabel sx={{ mb: 3 }}>
                 {RESCUER_PAGES.map((item) => (
                     <Step key={item.title}>
@@ -180,7 +207,7 @@ function BecomeRescuer() {
                             value={answers[question.key]}
                             onChange={(value) => setAnswer(question.key, value)}
                             error={errors[question.key]}
-                            disabled={saving || question.key === 'email'}
+                            disabled={saving || savingDraft || question.key === 'email'}
                         />
                     </div>
                 ))}
@@ -197,7 +224,13 @@ function BecomeRescuer() {
 
                 {error && <Alert severity="error">{error}</Alert>}
 
+                {draftNote && <Alert severity="success">{draftNote}</Alert>}
+
                 <Stack direction="row" spacing={1} justifyContent="flex-end">
+                    <Button onClick={handleSaveDraft} disabled={saving || savingDraft} sx={{ mr: 'auto' }}>
+                        {savingDraft ? 'Saving...' : 'Save draft'}
+                    </Button>
+
                     {step > 0 && (
                         <Button onClick={() => goTo(step - 1)} disabled={saving}>
                             Back

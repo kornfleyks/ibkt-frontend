@@ -36,7 +36,7 @@ export async function sendRescuerAgreementEmail({ agreementId, email, firstName,
 
   const opening = existing
     ? "Thank you for everything you do for the cats. We are putting our partnership with you in writing, in the Rescue Partner Agreement."
-    : "Thank you for speaking with Mia. We would love to go ahead, and the next step is the Rescue Partner Agreement, which puts our partnership in writing.";
+    : "Thank you for speaking with us. We would love to go ahead, and the next step is the Rescue Partner Agreement, which puts our partnership in writing.";
   const { html, text } = ibktEmail({
     paragraphs: [`Hi ${emailName(firstName)},`, opening, `Please read it and sign it online. The link works for ${days(expiresAt)} days and can be used once.`],
     button: { label: "Read and sign the agreement", url },
@@ -75,12 +75,17 @@ export async function sendRescuerSignedEmail({ agreementId, email, firstName, si
 
     if (agreementFile) attachments.push({ filename: "Rescue-Partner-Agreement.pdf", data: agreementFile, contentType: "application/pdf" });
 
+    const form = linkOrFailure(`/become-a-rescuer/${encodeURIComponent(signupCode)}`);
+
+    // A link that cannot be built (no APP_BASE_URL) leaves the email without the form link.
     content = ibktEmail({
       paragraphs: [
         `Hi ${emailName(firstName)},`,
         `Thank you for signing the Rescue Partner Agreement on ${dateText(signedAt)}. Your signed copy is attached.`,
         "Mia will review your agreement and your form, and be in touch.",
+        ...(form.url ? ["If you haven't finished your form, continue here."] : []),
       ],
+      button: form.url ? { label: "Continue your form", url: form.url } : null,
     });
   }
 

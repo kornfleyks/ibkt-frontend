@@ -12,7 +12,8 @@ import { IBKT_SIGNATURE_HTML } from "./ibktSignature.js";
 
 const CREAM = "#fbf6ee";
 const MIDNIGHT = "#3c3446";
-const DEEP_ROSE = "#f08482";
+// Deep Rose with white text: the lighter Coral was hard to read (client, 2 Dec 2026).
+const DEEP_ROSE = "#B9524F";
 const SIGN_OFF = "The IBKT team";
 const PLAIN_SIGNATURE = "Itty Bitty Kitty Tails\ninfo@ittybittykittytails.com\nittybittykittytails.com";
 

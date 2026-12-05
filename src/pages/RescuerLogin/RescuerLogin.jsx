@@ -14,9 +14,9 @@ function RescuerLogin() {
     const { login } = useAuth();
     const navigate = useNavigate();
     // e.g. "Your password is set" from the set-password page.
-    const notice = useLocation().state?.notice;
+    const { notice, email: knownEmail } = useLocation().state ?? {};
 
-    const [email, setEmail] = useState('');
+    const [email, setEmail] = useState(typeof knownEmail === 'string' ? knownEmail : '');
     const [password, setPassword] = useState('');
     const [error, setError] = useState(null);
     const [loggingIn, setLoggingIn] = useState(false);
@@ -47,7 +47,7 @@ function RescuerLogin() {
     }
 
     return (
-        <AuthLayout title="Rescuer Sign In">
+        <AuthLayout title="Rescue Partner Sign In">
             <TextField
                 fullWidth
                 required
@@ -71,7 +71,7 @@ function RescuerLogin() {
 
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
                 <Link component={RouterLink} to="/become-a-rescuer" variant="body2" sx={{ color: 'info.main' }}>
-                    Become a rescuer
+                    Become a Rescue Partner
                 </Link>
                 <Link component={RouterLink} to="/forgot-password" variant="body2" sx={{ color: 'info.main' }}>
                     Forgot password?

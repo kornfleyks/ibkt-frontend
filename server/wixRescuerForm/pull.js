@@ -1,4 +1,5 @@
 import { insertSubmission } from "./store.js";
+import { notifyNewRequest } from "./notify.js";
 import { sendPackEmails } from "./packEmail.js";
 
 // Reads the rescuer requests straight from Wix, as the safety net for the
@@ -56,7 +57,12 @@ export async function pullRescuerSubmissions() {
       for (const item of body.dataItems ?? []) {
         read += 1;
         // The same shape the automation sends for a collection item.
-        if (await insertSubmission({ data: { id: item.id, dataCollectionId: collectionId, data: item.data ?? {} } })) stored += 1;
+        const saved = await insertSubmission({ data: { id: item.id, dataCollectionId: collectionId, data: item.data ?? {} } });
+
+        if (saved) {
+          stored += 1;
+          notifyNewRequest(saved);
+        }
       }
 
       cursor = body.pagingMetadata?.cursors?.next ?? null;

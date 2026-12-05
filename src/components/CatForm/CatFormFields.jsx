@@ -98,7 +98,12 @@ function Field({ field, value, onChange, options, disabled }) {
                     disabled={disabled}
                     helperText={field.helper}
                     onChange={(event) => onChange(event.target.value)}
-                    slotProps={field.type === 'date' ? { inputLabel: { shrink: true }, htmlInput: { max: new Date().toISOString().slice(0, 10) } } : undefined}
+                    // The label stays above the box when it has text: a browser filling the box in (autofill) did not move it, so it sat on top of the text.
+                    slotProps={
+                        field.type === 'date'
+                            ? { inputLabel: { shrink: true }, htmlInput: { max: new Date().toISOString().slice(0, 10) } }
+                            : { inputLabel: { shrink: value ? true : undefined } }
+                    }
                 />
             )}
         </Grid>

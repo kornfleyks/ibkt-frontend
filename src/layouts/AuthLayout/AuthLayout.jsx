@@ -1,10 +1,13 @@
 import { Box, Card, CardContent, Typography } from '@mui/material';
 
 import BrandMark from '../../components/Brand/BrandMark';
+import IbktMark from '../../components/Brand/IbktMark';
 
 // The signed-out pages (Sign In, Create Account, Forgot / Reset Password):
 // the app name above a centred card titled for the page.
-function AuthLayout({ title, width = 400, children }) {
+// `brand="ibkt"` shows the IBKT logo instead of the Oriel seal, for the pages a
+// new Rescue Partner sees before Mia approves them.
+function AuthLayout({ title, width = 400, brand = 'oriel', children }) {
 
     return (
 
@@ -21,7 +24,7 @@ function AuthLayout({ title, width = 400, children }) {
 
             {/* The seal is for sign-in pages and documents (at least 120 px across). */}
             <Box sx={{ mb: 3 }}>
-                <BrandMark variant="seal" width={140} />
+                {brand === 'ibkt' ? <IbktMark height={130} /> : <BrandMark variant="seal" width={140} />}
             </Box>
 
             <Card sx={{ width: '100%', maxWidth: width }}>

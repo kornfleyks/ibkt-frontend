@@ -589,6 +589,10 @@ await transaction(async (run) => {
     signup_used_at timestamptz,
     created_at timestamptz not null default now()
   )`);
+  // The partner's unfinished "Become a Rescue Partner" form ("Save draft"), kept
+  // until the form is submitted.
+  await run("alter table rescuer_agreements add column if not exists form_draft jsonb");
+  await run("alter table rescuer_agreements add column if not exists form_draft_at timestamptz");
 
   // What Oriel's calls to the Claude API used, for each day, provider and
   // model (aiUsage/store.js), shown on the App Settings page. App-only.

@@ -167,7 +167,7 @@ export async function insertSubmission(payload) {
     ],
   );
 
-  return rows[0] ? { id: String(rows[0].id) } : null;
+  return rows[0] ? { id: String(rows[0].id), name: s.fullName || `${s.firstName ?? ""} ${s.lastName ?? ""}`.trim() || s.email || "Someone" } : null;
 }
 
 // The form name of a request made by IBKT for an existing partner, not by Wix.

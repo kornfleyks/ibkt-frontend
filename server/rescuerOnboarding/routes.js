@@ -114,6 +114,7 @@ function personFromApplication(application) {
   const a = application.answers ?? {};
   const notes = [
     a.catsDescription && `Rescue work: ${a.catsDescription}`,
+    a.fosters && `Has fosters for their cats: ${a.fosters}`,
     a.groupName && `Group or organisation: ${a.groupName}`,
     a.howHeard && `Heard about IBKT: ${a.howHeard}`,
     a.notes && `Applicant notes: ${a.notes}`,

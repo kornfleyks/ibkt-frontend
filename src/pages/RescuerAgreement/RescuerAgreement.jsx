@@ -2,24 +2,25 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Alert, Box, Button, Checkbox, CircularProgress, Divider, FormControl, FormControlLabel, FormGroup, FormHelperText, Stack, TextField, Typography } from '@mui/material';
 
-import BrandMark from '../../components/Brand/BrandMark';
+import IbktMark from '../../components/Brand/IbktMark';
 import BrandFooter from '../../components/Brand/BrandFooter';
 import { agreementFileUrl, getAgreement, signAgreement } from '../../services/RescuerAgreementService';
 
-// The page's frame (Oriel mock-up "Sign the agreement"): the seal on Cream, a
-// narrow column that works on a phone, and the Midnight footer band.
+// The page's frame: the IBKT logo on Cream (not Oriel's: the partner learns
+// about Oriel when Mia approves them), a narrow column that works on a phone,
+// and the Midnight footer band.
 function Frame({ children }) {
     return (
         <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
             <Box component="main" sx={{ flex: 1, width: '100%', maxWidth: 560, mx: 'auto', px: 2.5, py: 4 }}>
                 <Stack spacing={3} sx={{ alignItems: 'center' }}>
-                    <BrandMark variant="seal" width={160} />
+                    <IbktMark height={150} />
 
                     {children}
                 </Stack>
             </Box>
 
-            <BrandFooter />
+            <BrandFooter showOriel={false} />
         </Box>
     );
 }
@@ -120,10 +121,6 @@ function RescuerAgreement() {
 
     return (
         <Frame>
-            <Typography sx={{ fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'text.secondary', mt: -1 }}>
-                Approved by Mia
-            </Typography>
-
             <Typography variant="h2" component="h1" sx={{ textAlign: 'center', fontSize: { xs: '2.5rem', sm: '3rem' } }}>
                 Your Rescue Partner Agreement
             </Typography>

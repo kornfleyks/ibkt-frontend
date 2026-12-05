@@ -4,6 +4,7 @@ import { isDatabaseEnabled } from "../database/db.js";
 import { answer, HttpError } from "../httpAnswer.js";
 import { userById } from "../database/usersStore.js";
 import { insertSubmission, listSubmissions } from "./store.js";
+import { notifyNewRequest } from "./notify.js";
 import { pullRescuerSubmissions, wixPullConfigured } from "./pull.js";
 
 // The Wix rescuer form talks to the app. In Wix, an Automation triggered by
@@ -71,7 +72,9 @@ export function registerWixRescuerFormRoutes(app, { requireAuth, requireAdmin })
       if (!isDatabaseEnabled()) return res.status(503).json({ error: "The app can't store submissions yet." });
 
       try {
-        await insertSubmission(payload);
+        const saved = await insertSubmission(payload);
+
+        if (saved) notifyNewRequest(saved);
 
         // Also 200 for a body already stored, so Wix does not repeat it.
         res.status(200).json({ ok: true });

@@ -118,11 +118,32 @@ export async function findOpenSignup(code) {
 // the single caller that finds it open, null for everyone else.
 export async function claimSignup(code) {
   const { rows } = await query(
-    "update rescuer_agreements set signup_used_at = now() where signup_token_hash = $1 and signup_used_at is null and signup_expires_at > now() returning *",
+    "update rescuer_agreements set signup_used_at = now(), form_draft = null where signup_token_hash = $1 and signup_used_at is null and signup_expires_at > now() returning *",
     [hashCode(code)],
   );
 
   return rows[0] ? toAgreement(rows[0]) : null;
+}
+
+// The saved draft of the form for an open sign-up link: the answers, or null.
+export async function getSignupDraft(code) {
+  const { rows } = await query(
+    "select form_draft from rescuer_agreements where signup_token_hash = $1 and signup_used_at is null and signup_expires_at > now()",
+    [hashCode(code)],
+  );
+
+  return rows[0]?.form_draft ?? null;
+}
+
+// Keeps the answers as the draft of an open sign-up link. Resolves to false
+// when the link is expired or used.
+export async function saveSignupDraft(code, answers) {
+  const { rowCount } = await query(
+    "update rescuer_agreements set form_draft = $2, form_draft_at = now() where signup_token_hash = $1 and signup_used_at is null and signup_expires_at > now()",
+    [hashCode(code), JSON.stringify(answers)],
+  );
+
+  return rowCount > 0;
 }
 
 // Gives the sign-up link back when the application could not be saved.

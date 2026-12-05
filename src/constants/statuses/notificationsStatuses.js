@@ -36,6 +36,11 @@ export const NOTIFICATIONS_STATUS_OPTIONS = {
     // A Rescue Partner added a cat in their login (Super Admins). Created on the
     // board the first time one is sent (create_labels_if_missing).
     CAT_FROM_PARTNER: "Cat From Partner",
+    // A new Rescue Partner request arrived from Wix, or a partner signed the
+    // agreement (Super Admins). Created on the board the first time one is sent
+    // (create_labels_if_missing).
+    RESCUER_REQUEST: "Rescue Partner Request",
+    AGREEMENT_SIGNED: "Agreement Signed",
   },
   READ: {
     UNREAD: "Unread",

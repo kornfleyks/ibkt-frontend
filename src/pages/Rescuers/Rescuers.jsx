@@ -79,9 +79,9 @@ function useList(load, failure) {
 
 // Rescuers, in the order a person goes through (docs/rescuer-agreement.md,
 // docs/rescuer-onboarding.md). Three tabs, each with at most one row of filters:
-//   Wix requests  people who filled in the rescuer form on the Wix site; after
+//   Wix requests  people who filled in the Rescue Partner form on the Wix site; after
 //                 the call an Admin approves them and they are sent the agreement
-//   Applications  the Oriel sign-up form, after the agreement is signed
+//   Applications  the Rescue Partner form, after the agreement is signed
 //   Rescuers      the accounts (managed like the Users page, rescuers only)
 function Rescuers() {
     const applications = useList(getRescuerApplications, 'Failed to load the applications.');
@@ -95,7 +95,7 @@ function Rescuers() {
             slug: 'requests',
             label: 'Wix requests',
             count: unapproved,
-            subtitle: unapproved > 0 ? `${unapproved} request(s) from Wix waiting for approval` : 'Manage rescuers, their requests and applications',
+            subtitle: unapproved > 0 ? `${unapproved} Rescue Partner request(s) from Wix waiting for a decision` : 'Manage rescuers, their requests and applications',
             content: ({ setNotice }) => (
                 <WixRescuerRequests requests={requests.items} loading={requests.loading} error={requests.error} setNotice={setNotice} onChanged={requests.reload} />
             ),
@@ -108,7 +108,7 @@ function Rescuers() {
             content: ({ reloadUsers, setNotice }) => (
                 <>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        Rescue partners who filled in the Oriel sign-up form. They are approved automatically unless the account could not be created.
+                        Rescue Partners who signed the agreement and filled in the Rescue Partner form. Mia reviews each one and approves it, and the partner then gets their login.
                     </Typography>
 
                     <RescuerApplications

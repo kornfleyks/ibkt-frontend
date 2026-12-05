@@ -30,6 +30,9 @@ import { visibleScrollbarSx } from '../../utils/scrollbarSx';
 const FILTERS = ['Pending', 'Approved', 'Rejected', 'All'];
 const STATUS_COLOR = { Pending: 'warning', Approved: 'success', Rejected: 'error' };
 const MAX_REASON = 1000;
+// The name column and the buttons stay in view when the table is wider than the screen.
+const STICKY_LEFT = { position: 'sticky', left: 0, bgcolor: 'background.paper', whiteSpace: 'nowrap', zIndex: 1 };
+const STICKY_RIGHT = { position: 'sticky', right: 0, bgcolor: 'background.paper', whiteSpace: 'nowrap', zIndex: 1 };
 
 // What the applicant sees in the email when it did not go out, in words.
 function emailWarning(email) {
@@ -45,7 +48,7 @@ function ApplicationDialog({ application, onClose }) {
             <DialogTitle sx={{ fontSize: '1.1rem' }}>
                 {application.firstName} {application.lastName}
                 <Typography variant="body2" color="text.secondary">
-                    {application.email} - sent {application.submittedAt ? formatDateTime(application.submittedAt) : 'N/A'} - wording {application.wordingVersion}
+                    {application.email} - sent {application.submittedAt ? formatDateTime(application.submittedAt) : 'N/A'}
                 </Typography>
             </DialogTitle>
 
@@ -246,18 +249,18 @@ function RescuerApplications({ applications, loading, error, onChanged, setNotic
                     <Table size="small">
                         <TableHead>
                             <TableRow>
-                                <TableCell>Name</TableCell>
+                                <TableCell sx={{ ...STICKY_LEFT, zIndex: 3 }}>Name</TableCell>
                                 <TableCell>Email</TableCell>
                                 <TableCell>Sent</TableCell>
                                 <TableCell>Status</TableCell>
-                                <TableCell>Actions</TableCell>
+                                <TableCell sx={{ ...STICKY_RIGHT, zIndex: 3 }}>Actions</TableCell>
                             </TableRow>
                         </TableHead>
 
                         <TableBody>
                             {shown.map((application) => (
                                 <TableRow key={application.id} hover>
-                                    <TableCell>
+                                    <TableCell sx={STICKY_LEFT}>
                                         {application.firstName} {application.lastName}
                                     </TableCell>
                                     <TableCell>{application.email}</TableCell>
@@ -265,8 +268,8 @@ function RescuerApplications({ applications, loading, error, onChanged, setNotic
                                     <TableCell>
                                         <Chip label={application.status} color={STATUS_COLOR[application.status] ?? 'default'} size="small" />
                                     </TableCell>
-                                    <TableCell>
-                                        <Stack direction="row" spacing={1}>
+                                    <TableCell sx={STICKY_RIGHT}>
+                                        <Stack direction="row" spacing={1} sx={{ flexWrap: 'nowrap' }}>
                                             <Button size="small" onClick={() => setViewing(application)}>
                                                 View
                                             </Button>

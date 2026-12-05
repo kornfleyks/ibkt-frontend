@@ -5,7 +5,10 @@ import { handle, PortalError } from "../rescuerPortal/routes.js";
 import { getSubmission, declineSubmission, recordDeclineEmail, insertInvitedSubmission } from "../wixRescuerForm/store.js";
 import { sendRescuerAgreementEmail, sendRescuerSignedEmail, sendRescuerRequestDeclinedEmail } from "../mail/rescuerAgreementEmails.js";
 import { AGREEMENT, agreementFileHash, agreementLinkMs, signupLinkMs } from "./config.js";
-import { issueAgreement, recordEmail, findOpenAgreement, signAgreement, reissueSignup, findOpenSignup } from "./store.js";
+import { issueAgreement, recordEmail, findOpenAgreement, signAgreement, reissueSignup, findOpenSignup, getSignupDraft, saveSignupDraft } from "./store.js";
+import { notifySuperAdmins } from "../notifySuperAdmins.js";
+import { NOTIFICATIONS_STATUS_OPTIONS } from "../../src/constants/statuses/notificationsStatuses.js";
+import { cleanRescuerAnswers } from "../../src/constants/forms/rescuerApplicationForm.js";
 
 // The Rescue Partner Agreement (docs/rescuer-agreement.md). After the call, Mia
 // approves a Wix rescuer request in Oriel, and the person gets a link to the
@@ -27,7 +30,8 @@ import { issueAgreement, recordEmail, findOpenAgreement, signAgreement, reissueS
 // Public (the code in the address is the only credential):
 //   GET  /api/public/rescuer-agreements/:code          -> { firstName, version, date, file, points, expiresAt }
 //   POST /api/public/rescuer-agreements/:code/sign     { typedName, points: [ids] } -> { ok, signupCode }
-//   GET  /api/public/rescuer-agreements/signup/:code   -> { firstName, lastName, email, phone } of the form link
+//   GET  /api/public/rescuer-agreements/signup/:code   -> { firstName, lastName, email, phone, draft } of the form link
+//   PUT  /api/public/rescuer-agreements/signup/:code/draft   { answers } -> { ok }, "Save draft" on the form
 //
 // How long the links work is set by RESCUER_AGREEMENT_LINK_DAYS and
 // RESCUER_SIGNUP_LINK_DAYS (config.js). The sign-up link is used up by the
@@ -36,6 +40,7 @@ import { issueAgreement, recordEmail, findOpenAgreement, signAgreement, reissueS
 const CODE_PATTERN = /^[A-Za-z0-9_-]{20,100}$/;
 const GONE = "This link has expired or has already been used. Ask for a new one.";
 const MAX_NAME = 255;
+const MAX_DRAFT_CHARS = 30000;
 
 function requireDatabase(req, res, next) {
   if (isDatabaseEnabled()) return next();
@@ -190,9 +195,38 @@ export function registerRescuerAgreementRoutes(app, { requireAuth, requireAdmin 
         // The phone number the person gave on the Wix form, so the form need not ask for it again.
         const submission = await getSubmission(agreement.submissionId);
 
-        return { firstName: agreement.firstName, lastName: agreement.lastName, email: agreement.email, phone: submission?.phone ?? null };
+        return {
+          firstName: agreement.firstName,
+          lastName: agreement.lastName,
+          email: agreement.email,
+          phone: submission?.phone ?? null,
+          // What the person saved with "Save draft", or null.
+          draft: await getSignupDraft(req.params.code),
+        };
       },
       "rescuer sign-up link check",
+    ),
+  );
+
+  // "Save draft" on the form: keeps the answers so the person can come back with
+  // the same link. Only the form's own questions are kept, and the link is the
+  // only credential, as for the form itself.
+  app.put("/api/public/rescuer-agreements/signup/:code/draft", validCode, requireDatabase, (req, res) =>
+    handle(
+      res,
+      async () => {
+        const answers = req.body?.answers;
+
+        if (!answers || typeof answers !== "object" || Array.isArray(answers)) throw new PortalError("The answers are missing.", 400);
+
+        const draft = cleanRescuerAnswers(answers);
+
+        if (JSON.stringify(draft).length > MAX_DRAFT_CHARS) throw new PortalError("The draft is too long.", 400);
+        if (!(await saveSignupDraft(req.params.code, draft))) throw new PortalError(GONE, 404);
+
+        return { ok: true };
+      },
+      "rescuer form draft",
     ),
   );
 
@@ -258,6 +292,15 @@ export function registerRescuerAgreementRoutes(app, { requireAuth, requireAdmin 
         });
 
         await recordEmail(agreement.id, sent).catch((err) => console.error("Rescuer agreement: couldn't record the email.", err.message));
+
+        // The bell for Mia: a signed agreement is a step that needs her.
+        notifySuperAdmins({
+          type: NOTIFICATIONS_STATUS_OPTIONS.TYPE.AGREEMENT_SIGNED,
+          message: `${typedName} signed the Rescue Partner Agreement`,
+          actor: { id: `agreement-${agreement.id}`, name: typedName },
+          target: { boardId: "rescuer_agreements", itemId: agreement.id, name: typedName },
+          link: "/rescuers?tab=requests",
+        });
 
         // The page opens the sign-up with this code, so a failed email does not stop the person.
         return { ok: true, signupCode };

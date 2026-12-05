@@ -48,6 +48,16 @@ export function getSignup(code) {
   return publicRequest(`/api/public/rescuer-agreements/signup/${encodeURIComponent(code)}`);
 }
 
+// "Save draft" on the form: keeps the answers for the same link. Throws (status
+// 404) when the link has expired or was already used.
+export function saveSignupDraft(code, answers) {
+  return publicRequest(`/api/public/rescuer-agreements/signup/${encodeURIComponent(code)}/draft`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ answers }),
+  });
+}
+
 // ---- Admin (the Rescuers page) ----
 
 function withDates(request) {

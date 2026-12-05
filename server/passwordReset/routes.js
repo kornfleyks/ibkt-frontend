@@ -112,7 +112,8 @@ export function registerPasswordResetRoutes(app) {
         description: `${fullName} reset their password with a reset link`,
       });
 
-      res.json({ ok: true });
+      // The email belongs to the link's owner, so the sign-in page can fill it in.
+      res.json({ ok: true, email: user.email });
     } catch (err) {
       if (err?.rateLimited) {
         res.set("Retry-After", String(err.retryAfterSeconds));

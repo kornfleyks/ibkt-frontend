@@ -1,8 +1,7 @@
 // The "Become a Rescue Partner" form (docs/rescuer-onboarding.md): the public
 // page a new partner fills in after signing the agreement, and what the server
-// checks. The wording is a
-// DRAFT written by us (no rescuer agreement existed) and must be approved by
-// the client before go-live. Questions use the same shape as the Pre-Adoption
+// checks. The wording is a draft until the client approves the forms document
+// (Form A). Questions use the same shape as the Pre-Adoption
 // Form (constants/forms/preAdoptionForm.js), so the same question component
 // draws them and the same checks run.
 //
@@ -12,15 +11,10 @@
 import { questionError } from "./preAdoptionForm.js";
 
 export const RESCUER_FORM_ID = "rescuer-application";
-export const WORDING_VERSION = "2026-11-30-draft-2";
-
-const YES_NO = ["Yes", "No"];
+export const WORDING_VERSION = "2026-12-02-draft-3";
 
 export const CONTACT_METHODS = ["Email", "WhatsApp", "Phone"];
-
-function agreement(key, label) {
-  return { key, type: "radio", label, options: YES_NO, required: true, mustBeYes: true };
-}
+export const FOSTERS_OPTIONS = ["Yes", "No", "Sometimes"];
 
 export const RESCUER_PAGES = [
   {
@@ -39,13 +33,12 @@ export const RESCUER_PAGES = [
   {
     title: "Your rescue work",
     questions: [
-      // Where they rescue and how many cats were asked on the Wix form, so
-      // this is only for what they did not say there (client, 26 Nov 2026).
+      { key: "fosters", type: "radio", label: "Do you have fosters for your cats?", options: FOSTERS_OPTIONS, required: true },
       {
         key: "catsDescription",
         type: "textarea",
-        label: "Is there more you would like to tell us about your rescue work?",
-        subLabel: "You have already told us where you rescue and how many cats. Add anything else here.",
+        label: "A little about your rescue work",
+        subLabel: "Where the cats come from, and how long you've been rescuing",
       },
       {
         key: "groupName",
@@ -58,43 +51,28 @@ export const RESCUER_PAGES = [
     ],
   },
   {
-    title: "Agreement",
+    // The partner signs the agreement once, on its own page (rescuerAgreement/),
+    // so this page only asks for one tick (client, 2 Dec 2026).
+    title: "Confirm",
     questions: [
-      { key: "agreementNote", type: "note", label: "Please answer Yes to every statement to apply. You can contact us if you have questions about any of them." },
-      agreement("a1", "I will give IBKT accurate and complete information about every cat I submit."),
-      agreement("a2", "I understand that IBKT decides which cats are listed and when, and that a listing is not a guarantee of adoption."),
-      agreement("a3", "I will direct all adoption enquiries for cats I submit to IBKT and will not rehome them privately."),
-      agreement("a4", "I will respond to IBKT messages within 48 hours."),
-      agreement("a5", "I will tell IBKT promptly if a cat's health, location or circumstances change."),
-      agreement("a6", "I will tell IBKT if I can no longer care for a cat so a plan can be made together."),
-      agreement("vetPermission", "I give IBKT permission to arrange veterinary care for the cats I submit if needed."),
-      agreement("mediaUsage", "I give IBKT permission to use photos and videos of the cats I submit on its website and social media."),
-      agreement(
-        "medicalDisclosure",
-        "I will share everything I know about each cat's health, and I accept responsibility for the accuracy of that information.",
-      ),
-      agreement(
-        "financialResponsibility",
-        "I understand that costs for a cat are agreed with IBKT before they are incurred, and that IBKT will not reimburse costs unless it has agreed to them in advance.",
-      ),
-    ],
-  },
-  {
-    title: "Declaration",
-    questions: [
-      agreement("declaration", "I confirm that all the information I have given is accurate and truthful."),
-      // autoComplete off: a browser filling the name in made the label sit on top of the text.
-      { key: "typedName", type: "text", label: "Type your full name", subLabel: "This acts as your signature", required: true, autoComplete: "off" },
+      {
+        key: "privacyNote",
+        type: "note",
+        label:
+          "We use the details you give here only to run our partnership with you. We keep them private, share them only with the IBKT team, and you can ask us to see or delete them at any time by writing to info@ittybittykittytails.com.",
+      },
+      {
+        key: "declaration",
+        type: "confirm",
+        label: "Everything I've told you is accurate",
+        mustBeYes: true,
+        mustBeYesMessage: "Tick this to send your form.",
+      },
     ],
   },
 ];
 
 export const RESCUER_QUESTIONS = RESCUER_PAGES.flatMap((page) => page.questions);
-
-// The statements that map to a Rescuers board consent column, and the ones
-// that together make "Rescuer Agreement Signed".
-export const AGREEMENT_KEYS = ["a1", "a2", "a3", "a4", "a5", "a6"];
-export const CONSENT_KEYS = ["vetPermission", "mediaUsage", "medicalDisclosure", "financialResponsibility"];
 
 const MAX_LENGTH = 2000;
 
@@ -113,7 +91,7 @@ export function rescuerAnswersErrors(answers) {
     }
 
     if (!error && question.mustBeYes && value !== "Yes") {
-      error = "You need to answer Yes to apply.";
+      error = question.mustBeYesMessage ?? "You need to answer Yes to apply.";
     }
 
     if (!error && typeof value === "string" && value.length > MAX_LENGTH) {

@@ -16,7 +16,7 @@ If the sign-in fails, a red message appears above the button. If your session en
 
 Repeated wrong passwords lock the account for a while. An Admin can set a new password for you on the Users page (see the Users guide).
 
-Rescue partners and fosters do not use this page. A rescue partner signs in on "Rescuer Sign In" and a foster signs in on "Foster Sign In". If someone uses the wrong sign-in page, Oriel tells them which page to use.
+Rescue partners and fosters do not use this page. A rescue partner signs in on "Rescue Partner Sign In" and a foster signs in on "Foster Sign In". If someone uses the wrong sign-in page, Oriel tells them which page to use.
 
 ## Creating an account
 
@@ -130,6 +130,7 @@ Notifications are sent for these things:
 - A post-adoption check-in is due for a record you own.
 - A cat has been Adoption Ready for a long time or its update is overdue, so the rescuer or foster should be asked for news (Admins and Volunteers).
 - A new rescuer application or foster application needs review (Admins).
+- A new Rescue Partner request arrives from the website, or a partner signs the agreement (Super Admins).
 - A foster has sent a Kitty Profile for a cat (staff).
 - A form submission could not be matched to an application, or an escalation needs attention (Admins).
 

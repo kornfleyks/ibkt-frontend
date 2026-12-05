@@ -39,7 +39,7 @@ const STAGE = {
 // The button of each agreement status. Only Mia (a Super Admin) sends the
 // agreement; any Admin can send a new link to the form.
 const BUTTON = {
-    none: 'Approve and send agreement',
+    none: 'Send agreement',
     sent: 'Resend agreement',
     expired: 'Resend agreement',
     signed: 'Resend form link',
@@ -106,7 +106,7 @@ function nextStep(request, formatDate) {
 }
 
 // The Wix requests tab of the Rescuers page, shown as the Rescue Partners list
-// of the Oriel mock-ups: the people who filled in the rescuer form on the Wix
+// of the Oriel mock-ups: the people who filled in the Rescue Partner form on the Wix
 // site, and existing partners invited from here. After the call, Mia (a Super
 // Admin) approves or declines a request here: an approved person gets the link
 // to sign the Rescue Partner Agreement, then fills in the form, and Mia approves
@@ -191,7 +191,7 @@ function WixRescuerRequests({ requests, loading, error, setNotice, onChanged }) 
                             setInviting(true);
                         }}
                     >
-                        Invite existing rescuer
+                        Invite existing Rescue Partner
                     </Button>
                 )}
             </Stack>
@@ -365,7 +365,7 @@ function WixRescuerRequests({ requests, loading, error, setNotice, onChanged }) 
 
             {inviting && (
                 <Dialog open onClose={saving ? undefined : () => setInviting(false)} maxWidth="sm" fullWidth>
-                    <DialogTitle sx={{ fontSize: '1.1rem' }}>Invite an existing rescuer</DialogTitle>
+                    <DialogTitle sx={{ fontSize: '1.1rem' }}>Invite an existing Rescue Partner</DialogTitle>
 
                     <DialogContent dividers sx={{ '& > * + *': { mt: 2 } }}>
                         <Typography>This emails the person a link to sign the Rescue Partner Agreement. After that they fill in the form and you approve them.</Typography>

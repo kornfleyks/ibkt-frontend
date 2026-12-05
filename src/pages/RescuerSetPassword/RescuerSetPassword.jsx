@@ -41,11 +41,12 @@ function RescuerSetPassword() {
         setError(null);
 
         try {
-            await confirmPasswordReset(code, password);
+            const { email } = await confirmPasswordReset(code, password);
 
             navigate('/rescuer/login', {
                 replace: true,
-                state: { notice: 'Your password is set. Sign in to get started.' },
+                // The sign-in page fills in the email, so only the password is left to type.
+                state: { notice: 'Your password is set. Sign in to get started.', email },
             });
         } catch (err) {
             setError(err.message || 'Failed to set your password.');

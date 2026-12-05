@@ -38,6 +38,18 @@ function PreAdoptionQuestion({ question, value, onChange = () => {}, error, disa
         case 'note':
             return <Alert severity="info">{label}</Alert>;
 
+        // One tick box: the answer is "Yes" when ticked and "" when not.
+        case 'confirm':
+            return (
+                <FormControl error={Boolean(error)} disabled={locked}>
+                    <FormControlLabel
+                        control={<Checkbox checked={value === 'Yes'} onChange={(event) => onChange(event.target.checked ? 'Yes' : '')} />}
+                        label={label}
+                    />
+                    {error && <FormHelperText>{error}</FormHelperText>}
+                </FormControl>
+            );
+
         case 'agreement':
             return (
                 <Box>
@@ -228,7 +240,7 @@ function PreAdoptionQuestion({ question, value, onChange = () => {}, error, disa
 
         case 'phone':
             return (
-                <FormControl error={Boolean(error)} disabled={locked} fullWidth>
+                <FormControl required={required} error={Boolean(error)} disabled={locked} fullWidth>
                     <FormLabel sx={{ mb: 1.5 }}>{label}</FormLabel>
                     <PhoneField value={value ?? { country: '', number: '' }} onChange={onChange} disabled={locked} />
                     {error && <FormHelperText>{error}</FormHelperText>}
@@ -297,7 +309,12 @@ function PreAdoptionQuestion({ question, value, onChange = () => {}, error, disa
                     error={Boolean(error)}
                     helperText={helper}
                     onChange={(event) => onChange(event.target.value)}
-                    slotProps={question.autoComplete ? { ...textSlot, htmlInput: { autoComplete: question.autoComplete } } : textSlot}
+                    slotProps={{
+                        ...textSlot,
+                        // Keep the label above the box when text is there: a browser filling the box in (autofill) did not move it, so it sat on top of the text.
+                        inputLabel: { shrink: Boolean(value) || undefined },
+                        ...(question.autoComplete ? { htmlInput: { autoComplete: question.autoComplete } } : {}),
+                    }}
                 />
             );
     }
