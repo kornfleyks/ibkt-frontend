@@ -9,7 +9,7 @@ Status: built 2026-12-05 from the forms document (21 Nov 2026) and the brief of 
 3. The six questions are in `src/constants/catCheckIn.js`. Photos, videos and vet reports can be added, up to 15 for one check-in (the cap is checked in the database update, and an upload that loses a race is taken back out). They wait in the cat's pending files column and do not touch its own columns. Dismissing a check-in removes its files from that column, and the schedule removes the files of a check-in nobody answered once its link has expired.
 4. The answers are saved as "answered" (table `cat_form_checkins`). Mia gets a bell at once, marked "Urgent" when the cat is no longer with the partner or there is health news.
 5. A reminder carries a new code and the older code stops working, so a check-in has one working link. A check-in nobody answers is reminded after 3 and 6 days. After 9 days the Super Admins get a bell. A check-in the partner asked for with "Send an update" is not reminded.
-6. "Updates to review" (`/updates`, Admins can read, only a Super Admin decides) lists the answers. Accept writes the news onto the cat (one dated line in Special Notes), moves the new files to the cat's Photos, Videos and Medical Documents, restarts the 3-month update clock and asks for a new advert draft when there is news about health, behaviour or how the cat is. If the advert is approved and locked the draft is refused and nothing is lost. Dismiss leaves the cat as it is. A cat that is no longer with the partner is not changed: Mia sets its status herself.
+6. "Updates to review" (`/updates`, Admins can read, only a Super Admin decides) lists the answers. Accept writes the news onto the cat (one dated line in Special Notes), moves the new files to the cat's Photos, Videos and Medical Documents, restarts the 3-month update clock and asks Queenie for a new version of the live advert when there is news about health, behaviour or how the cat is (`redraftForUpdate`, docs/cat-adverts.md). The live advert stays live and shows "Needs review" until Mia approves the new version. Dismiss leaves the cat as it is. A cat that is no longer with the partner is not changed: Mia sets its status herself.
 
 ## Send an update
 
@@ -21,4 +21,4 @@ On every cat that is no longer Intake, the partner has "Send an update". It make
 
 ## Not built
 
-For a bonded pair both cats update together (brief 2.7), and the advert is not marked "needs review" (it is redrafted instead, which needs the lock of brief 2.3 removed to work on an approved advert). The wording of the emails is a draft for Mia.
+For a bonded pair both cats update together (brief 2.7), and "needs review" is worked out from the cat's details, not set by the update. The wording of the emails is a draft for Mia.

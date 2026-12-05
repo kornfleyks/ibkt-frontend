@@ -572,7 +572,7 @@ registerSettingsRoutes(app, { requireAuth, requireAdmin });
 registerActivityRoutes(app, { requireAuth });
 registerTaskRoutes(app, { requireAuth });
 registerCatRoutes(app, { requireAuth });
-registerAdvertRoutes(app, { requireAuth, requireAdmin });
+registerAdvertRoutes(app, { requireAuth, requireAdmin, requireAnyAuth });
 registerAssistantRoutes(app, { requireAuth });
 registerApplicationRoutes(app, { requireAuth });
 registerPreAdoptionRoutes(app, { requireAuth });

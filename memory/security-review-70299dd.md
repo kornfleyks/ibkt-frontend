@@ -23,3 +23,5 @@ Reviewed 2026-11-30 by two background reviewers (server slice and browser slice)
 
 **Why:** the security review is mandatory after substantial commits, and the user asked for the findings to be kept in memory.
 **How to apply:** when the user picks fixes, change the code and the Postman, docs and Queenie guide together. Standing rule [[security-tasks-go-to-client-review]]: security findings also belong on /client-review as items of category security. They were not added there yet. Related: [[rescue-partner-flow-2026-11-30]]
+
+**Update 2026-12-05:** the advert findings in this note (the approval lock race, Approve not tied to the draft id, free-text cat fields and `<cat_details>` tags going to Claude) were reworked by the advert rebuild (`docs/cat-adverts.md`): there is no lock, Approve is tied to the exact draft id and is Mia only, and names of people are removed from free text before it is sent. The free text itself still goes to Claude, with the instruction to treat it as data. The Add Rescuer bypass (medium) and the low findings are still open.

@@ -15,7 +15,7 @@ import { uploadProblem } from "../fileSignature.js";
 import { logActivity } from "../activityLog.js";
 import { changeCat, getCat, listCats, setUpdateFlag } from "../cats.js";
 import { recordReceived } from "../catUpdates/clockStore.js";
-import { generateAdvertDraft, AdvertError } from "../adverts/generate.js";
+import { redraftForUpdate } from "../adverts/generate.js";
 import { notifySuperAdmins } from "../notifySuperAdmins.js";
 import { handle, PortalError, onlyInDatabase, ownCat, upload } from "../rescuerPortal/routes.js";
 import { createCheckIn, findByCode, getCheckIn, markOpened, submitAnswers, addPendingFile, listForReview, decide, countRecentOnDemand } from "./store.js";
@@ -195,16 +195,13 @@ export async function applyCheckIn(checkIn, actor) {
     await setUpdateFlag(actor, cat.id, UPDATE_FLAG.RECEIVED);
   }
 
-  // News about health or behaviour may change what the advert says: a new draft is written.
+  // News about health or behaviour may change what the advert says: Queenie writes a new version from the
+  // live advert, which Mia checks and approves. The live advert stays live meanwhile.
   if (note && (checkIn.answers?.health || checkIn.answers?.behaviour || checkIn.answers?.howDoing)) {
-    try {
-      generateAdvertDraft(await getCat(cat.id), { reason: "update", by: actor.name }).catch((err) => {
-        if (!(err instanceof AdvertError)) console.error("Check-in: the advert draft failed.", err);
-      });
-      notes.push("A new advert draft is being written. Check it on the cat's Advert tab.");
-    } catch (err) {
-      notes.push(`The advert was not redrafted: ${err.message}`);
-    }
+    redraftForUpdate(await getCat(cat.id), note, actor.name).then((done) => {
+      if (!done) console.log(`Check-in: no new advert version was written for cat ${cat.id} (no live advert, or adverts are off).`);
+    });
+    notes.push("If the cat has a live advert, a new version is being written. Check it on the cat's Advert tab, where the live advert is marked \"needs review\".");
   }
 
   if (checkIn.answers?.stillWith && checkIn.answers.stillWith !== STILL_WITH.YES) {

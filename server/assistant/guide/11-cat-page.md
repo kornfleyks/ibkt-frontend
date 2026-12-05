@@ -68,16 +68,24 @@ Click a file name to open it in a new browser tab. The files that a rescue partn
 
 ## Advert tab
 
-The Advert tab shows the "Draft advert" for the cat. The AI writes the first draft when the cat is added. A draft is never published.
+The Advert tab holds the advert for the cat, written in IBKT's profile format. An advert has a tagline, front window copy of 60 to 80 words, the full profile, and internal notes that are never published. Under the headline, the tab shows a line made from the cat's record: "Available for adoption anywhere in the UK", then age, sex, vaccination, neutering, microchip, FIV and FeLV. What is not recorded reads "to confirm", never "no".
 
-- The draft text appears with a line that says who wrote it and when. A draft written by the AI says "Written by the AI". A draft that staff changed says "Edited by" followed by the name.
-- "Edit" opens the text so that you can change it. Click "Save" to keep your changes or "Cancel" to leave. Your edit is saved as a new version, and the AI's text stays in the history.
-- "Write it yourself" appears instead of "Edit" when there is no draft yet.
-- "Write a draft" or "Write a new draft" asks the AI to write another draft. This button is disabled when draft adverts are switched off. In that case the tab says that draft adverts are not switched on. Editing still works.
-- If the last attempt failed, the tab shows a warning with the reason.
-- "Approve" appears only for Admins and the Super Admin, next to the other buttons, when the advert is a draft. Oriel asks "Approve this advert?" and says that the advert will be locked. Click "Approve and lock" to confirm. After that the tab is called "Advert" and shows "Approved by" followed by the name and the time. An approved advert cannot be edited or replaced, and nobody can unlock it in Oriel, so check the text before approving. The "Edit", "Write a draft" and "Write a new draft" buttons are no longer shown.
+Queenie writes the advert once the cat passes the listing check, so that it is written from complete details. Until then the tab says what is still needed. Nothing is published from Oriel.
 
-The AI uses only the cat's description and medical details. It does not use contact details, the location, the microchip number or photos. Rejecting a draft is not available yet.
+- "Live advert" is the approved advert. A yellow tag "Needs review" means the cat's details changed since it was approved.
+- "Newer version, not live yet" (or "Draft advert" before the first approval) is the working copy. It says who wrote it and when, and what Mia asked for.
+- "Checks before approving" appear under the draft. Oriel checks the rules it can test: no em dashes or en dashes, no emojis, no phrases such as "fur baby", no money, no contact details or microchip number, no name of the rescuer or foster, and 60 to 80 words in the front window. These stop Approve. A review by Queenie lists statements the cat's record does not back, and anything outside IBKT's voice. "Check again" runs the checks again.
+- "Ask Queenie to change…" is a box under the draft. Type what to change, for example "make it shorter", and press "Ask Queenie". Queenie rewrites the advert. Every version is kept.
+- "Edit by hand" opens the four texts. "Save" keeps your changes as a new version, and the checks run on it.
+- "Preview" shows how the advert may look on the website, with the cat's photos and video. The real layout is the website's.
+- "Approve" is for Mia (the Super Admin) only. It is disabled until the cat passes the listing check and the checks are clean, and the tab lists the reasons. If the checks found something, Mia must tick that she has read it. Approving makes that version the live advert. Nothing is locked: Mia can write or approve a newer version later, the live advert stays live until she approves it, and then the new one replaces it.
+- Before the first approval any staff member can edit the draft. After it, only Mia can change the advert.
+- "Every version" lists all versions with who made each one and when. "Use this one" brings an earlier version back as the working copy.
+- If an attempt failed, the tab shows a warning with the reason, and "Write the advert" tries again. These buttons are disabled when adverts are switched off.
+
+The AI uses the cat's recorded details (personality, routine, food, litter, behaviour, medical details, the rescue story and so on). It never uses contact details, the location, the microchip number, photos, or the names of people: a name typed into a free text field is removed before anything is sent.
+
+A rescue partner can read the live advert of their own cat on the cat's form page, without the internal notes.
 
 ## Communications tab
 

@@ -703,6 +703,31 @@ await transaction(async (run) => {
   await run("alter table cat_advert_drafts drop constraint if exists cat_advert_drafts_status_check");
   await run("alter table cat_advert_drafts add constraint cat_advert_drafts_status_check check (status in ('draft', 'failed', 'approved'))");
   await run("create index if not exists cat_advert_drafts_cat on cat_advert_drafts (cat_id, created_at desc)");
+  // Mia's profile format (docs/cat-adverts.md, 2 Dec 2026): a tagline, the front window copy, the
+  // full profile and the internal notes that are never published; the checks that ran on the
+  // text; what Mia asked Queenie to change; and a hash of the cat's details the text was written
+  // from, so "needs review" is when the details no longer match. An approved row is the live
+  // version; there is no lock any more, so a newer draft can follow it.
+  await run("alter table cat_advert_drafts add column if not exists tagline text");
+  await run("alter table cat_advert_drafts add column if not exists front_window text");
+  await run("alter table cat_advert_drafts add column if not exists internal_notes text");
+  await run("alter table cat_advert_drafts add column if not exists checks jsonb");
+  await run("alter table cat_advert_drafts add column if not exists instruction text");
+  await run("alter table cat_advert_drafts add column if not exists details_hash text");
+
+  // The approved advert as the website needs it, kept ready for the day Oriel posts it (the
+  // groundwork of brief item 2.3; nothing is posted to Wix yet). One row for each cat, replaced
+  // each time Mia approves a new version.
+  await run(`create table if not exists cat_website_listings (
+    cat_id bigint primary key,
+    advert_id bigint not null,
+    status text not null default 'ready',
+    payload jsonb not null,
+    error text,
+    approved_at timestamptz not null default now(),
+    published_at timestamptz,
+    updated_at timestamptz not null default now()
+  )`);
 
   // Each referee's "Reference Check - IBKT" answers about an application
   // (jotform/referenceCheck/handler.js, referenceChecks/). App-only: never
@@ -843,7 +868,7 @@ await transaction(async (run) => {
   // Reachable only by this server's connection; Supabase's public API
   // (anon / authenticated keys) gets nothing without policies. Every app table
   // is listed here, so add a new table to this list when creating it.
-  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "cat_form_checkins", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
+  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "cat_form_checkins", "cat_website_listings", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
     await run(`alter table if exists ${ident(table)} enable row level security`);
   }
 });

@@ -24,7 +24,7 @@ import { maskCat, maskCats, refuseSensitiveCatChanges } from "./sensitiveFields.
 import { READY_REQUIRED_FOR, readinessProblems, problemsText } from "../src/constants/catReadiness.js";
 import { evaluateAdoptionReady } from "./adoptionReadyGate.js";
 import { logActivity } from "./activityLog.js";
-import { startAdvertDraft } from "./adverts/generate.js";
+import { maybeStartAdvert } from "./adverts/generate.js";
 import { nextCatCode } from "./catCodes.js";
 
 // Cats kept in the database ("cats" in DATABASE_BOARDS; database-first plan
@@ -150,8 +150,7 @@ export async function createCatFromInput(actor, body, { fields = CREATE_FIELDS, 
   const record = await createRecord(TABLE, CAT_FIELDS, { name: name.slice(0, 255), values });
 
   logCreated({ actor, table: TABLE, boardName: "Cats", record, raw: values });
-  // The AI writes a draft advert in the background (adverts/); every way of adding a cat comes through here.
-  startAdvertDraft(record);
+  // The advert is written once the cat passes the listing check, not at intake: changeCat looks after that.
 
   return record;
 }
@@ -227,6 +226,9 @@ export async function changeCat(actor, id, changes) {
   await trackStatusChange({ catId: id, from: result.before.status, to: result.after.status, setFlag: (flag) => setUpdateFlag(actor, id, flag) }).catch((err) =>
     console.error(`Cat update check: couldn't update the clock of cat ${id}.`, err.message),
   );
+
+  // The first advert is written, in the background, when this change made the cat complete (adverts/).
+  maybeStartAdvert(result.after);
 
   return result.after;
 }

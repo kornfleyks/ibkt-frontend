@@ -66,3 +66,9 @@ export function removePortalFile(catId, kind, assetId) {
 export function getPortalFileLinks(catId) {
   return serverGet(`/api/rescuer-portal/cats/${catId}/file-links`);
 }
+
+// The live advert of one of the partner's own cats, read only: { live: null | { tagline, frontWindow, body,
+// factsLine, availability, approvedAt } }. The internal notes are not sent.
+export function getPortalAdvert(catId) {
+  return serverGet(`/api/rescuer-portal/cats/${catId}/advert`);
+}

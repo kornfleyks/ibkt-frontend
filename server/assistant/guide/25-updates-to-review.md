@@ -10,7 +10,7 @@ Each card shows the cat's name and Cat ID (the name opens the cat), who sent it 
 
 ## Accept and Dismiss
 
-- "Accept" adds the news to the cat's Special Notes as one dated line, moves the new photos, videos and documents to the cat's own Photos, Videos and Medical Documents, restarts the cat's 3-month update clock, and asks for a new draft advert when the update has news about health, behaviour or how the cat is. A green message says what was done. If the advert is already approved and locked, no new draft is written.
+- "Accept" adds the news to the cat's Special Notes as one dated line, moves the new photos, videos and documents to the cat's own Photos, Videos and Medical Documents, restarts the cat's 3-month update clock, and, when the cat has a live advert and the update has news about health, behaviour or how the cat is, asks Queenie for a new version of the advert that works the news in. The live advert stays live. It shows "Needs review", and Mia checks the new version on the cat's Advert tab and approves it. A green message says what was done.
 - "Dismiss" leaves the cat as it is.
 
 A cat that is no longer with the partner is not changed by Accept. Mia sets its status on the cat page.

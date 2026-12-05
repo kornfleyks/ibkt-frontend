@@ -11,8 +11,8 @@ import CatProfileFields from '../../components/CatForm/CatProfileFields';
 import AskFosterButton from '../../components/CatForm/AskFosterButton';
 import FosterInvitationNote from '../../components/CatForm/FosterInvitationNote';
 import { PROFILE_FIELDS, profileValueError, splitMulti } from '../../constants/catProfile';
-import { PORTAL_FILE_RULES, fileProblem } from '../../constants/rescuerPortal';
-import { getPortalCat, getPortalFileLinks, getPortalOptions, removePortalFile, savePortalCat, submitPortalCat, uploadPortalFile } from '../../services/RescuerPortalService';
+import { PORTAL_CONTACT_EMAIL, PORTAL_FILE_RULES, fileProblem } from '../../constants/rescuerPortal';
+import { getPortalAdvert, getPortalCat, getPortalFileLinks, getPortalOptions, removePortalFile, savePortalCat, submitPortalCat, uploadPortalFile } from '../../services/RescuerPortalService';
 
 // The form's answers as the page keeps them: a multi answer is a list.
 function toFormValues(values) {
@@ -59,6 +59,8 @@ function RescuerCatForm() {
     const [fileError, setFileError] = useState({});
     const [confirmed, setConfirmed] = useState(false);
     const [confirmedBy, setConfirmedBy] = useState('');
+    // The advert IBKT approved for this cat, to read: { live: null | { tagline, frontWindow, body, factsLine, availability } }.
+    const [advert, setAdvert] = useState(null);
 
     const load = useCallback(async () => {
         const data = await getPortalCat(id);
@@ -85,6 +87,18 @@ function RescuerCatForm() {
 
                 if (!cancelled) setLoadError(err.message || 'Failed to load the form.');
             });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [id]);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        getPortalAdvert(id)
+            .then((data) => !cancelled && setAdvert(data))
+            .catch((err) => console.error('Failed to load the advert:', err));
 
         return () => {
             cancelled = true;
@@ -325,6 +339,24 @@ function RescuerCatForm() {
                         {uploading && <Alert severity="info">{uploading}</Alert>}
                     </Stack>
                 </SectionCard>
+
+                {advert?.live && (
+                    <SectionCard title={`${cat.name}'s advert`}>
+                        <Stack spacing={1.5}>
+                            <Typography variant="body2" color="text.secondary">
+                                This is the advert IBKT approved. You cannot change it here. If anything about {cat.name} is wrong, tell IBKT at {PORTAL_CONTACT_EMAIL}.
+                            </Typography>
+                            <Typography variant="h6" component="h3">
+                                {advert.live.tagline}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                {advert.live.availability}. {advert.live.factsLine}
+                            </Typography>
+                            <Typography sx={{ whiteSpace: 'pre-wrap' }}>{advert.live.frontWindow}</Typography>
+                            <Typography sx={{ whiteSpace: 'pre-wrap' }}>{advert.live.body}</Typography>
+                        </Stack>
+                    </SectionCard>
+                )}
 
                 <SectionCard title="What you have added">
                     {/* Loaded again when a file is added or removed. */}

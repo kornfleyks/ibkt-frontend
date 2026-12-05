@@ -1,35 +1,68 @@
-# Draft adverts for cats
+# Cat Adverts
 
-When a cat is added, Claude writes a draft adoption advert for it. The draft is shown on the Advert tab of the cat page, where staff can ask for a new one. A draft is never published. An Admin can approve the advert, which locks it for good. Rejecting a draft, and publishing an approved advert, are separate steps that are not built yet.
+Status: rebuilt 2026-12-05 from Mia's "IBKT Adoption Profile Writing Instructions" and "Template" and the brief of 2 Dec 2026 (item 2.3). The server parts were tested with real Claude calls on a made-up cat and over HTTP against the live database. The screens have not been tried in a browser. Nothing is posted to the website: that part is groundwork only (see "The website").
 
-## How it works
+## What an advert is
 
-- Every way of adding a cat (staff Add Cat, the rescuer portal, a cat share link) goes through `createCatFromInput` in `server/cats.js`. At the end it calls `startAdvertDraft`, which writes the draft in the background. A failure never stops the cat from being added.
-- `server/adverts/generate.js` builds the request from the cat's details and calls the Claude API with the instructions from `server/adverts/instructions.md`.
-- Each generation is one row in the table `cat_advert_drafts`, either a draft or a failure with its error. The newest row is the one shown.
-- Staff ask for a new draft with `POST /api/cats/:id/advert-draft`. `GET` on the same path returns the newest draft. Both are limited to staff roles.
-- Staff can edit the draft by hand with the Edit button, or write one from scratch. `POST /api/cats/:id/advert-draft/edit` saves the text as a new row with the reason `edit`, so the AI's text stays in the history. Edits work when drafts are switched off and do not count towards the daily cap.
-- An Admin approves the advert with the Approve button, after a confirmation. `POST /api/cats/:id/advert-draft/approve` saves an `approved` row with the same text. An approved advert is locked for good: the edit and new-draft routes refuse it, and the insert of a new row is refused by the database query itself, so a draft that finishes after the approval cannot replace it. There is no unlock in the app, by decision. A change would need a developer to edit the database. Approving does not count towards the daily cap.
-- Every call is counted on the Claude card of the App Settings page (`server/aiUsage/`).
+Each cat has up to four texts, in Mia's format (`server/adverts/template.md`):
+
+- a tagline (a short, personality-led headline);
+- the front window copy, 60 to 80 words (the instructions say 60 to 90 and the website card takes 80, so 80 is the limit);
+- the full profile (about 200 to 350 words): introduction, the narrative, Medical information, the cat's ideal home with Children, Other cats, Dogs, Indoor/outdoor, Food and Additional requirements, the Rescue story and the closing invitation to complete IBKT's pre-adoption form;
+- internal notes that are never published (what is missing, unverified or conflicting).
+
+The line under the headline ("Available for adoption anywhere in the UK", then age, sex, vaccination, neutering, microchip, FIV and FeLV) is not written by Claude. `factsLine` in `server/adverts/rules.js` makes it from the record, so nothing in it is assumed: what is not recorded reads "to confirm", never "no".
+
+## When it is written
+
+- Only after the cat passes the listing check (`readinessProblems`). `changeCat` in `server/cats.js` calls `maybeStartAdvert` after every change of a cat, so the first advert is written, in the background, by the change that completes the cat (a partner's save, a foster's save, a staff edit). Before that there is no draft and Approve is disabled.
+- Again when Mia asks Queenie for a change ("Ask Queenie to change…"), and when she accepts an update that changes the story (`redraftForUpdate`, from `server/checkIns/routes.js`).
+- Claude is given only what was answered. A field nobody answered is left out, never sent as "No" (the record shows "No" for some unanswered yes or no fields, so `catDetails` reads medication from its text). The microchip is sent only as "Microchipped: Yes". Names of the people around the cat (rescuer, foster, whoever filled in the form) that were typed into free text are replaced by "[a person]" before anything is sent (`redactNames`). The rescuer, the foster, contacts, the location and the microchip number are never sent.
+
+## Versions, live and approval
+
+- Every version is a row of `cat_advert_drafts`: a draft written by Claude (reasons `ready`, `retry`, `change`, `update`), an edit by hand (`edit`), a version brought back (`restore`), a failure with its error, and an approval (`approve`). Each row keeps who did it and what Mia asked.
+- The newest approved row is the live advert. Approving locks nothing. Mia can write a newer version, the live one stays live until she approves it, and then the new one replaces it.
+- Only a Super Admin (Mia) approves. While a live advert exists, only she can change, edit or restore. Before the first approval any staff member can edit the draft.
+- Approve works on the exact draft she looked at (`draftId`): if the text changed meanwhile it answers 409. It also needs the listing check to pass, the checks to have run, and no rule of the voice broken. If the checks found something she must confirm that she read it.
+- "Needs review": each row keeps a hash of the details it was written from (`detailsHashOf`). When the cat's details no longer match the live advert's hash, the live advert shows "Needs review". An advert approved before this existed has no hash and is not flagged.
+- "Ask Queenie to change…" sends the current text and Mia's words to Claude, which rewrites the advert. A request to break a rule, or to say something not in the record, is refused in the internal notes.
+
+## The checks
+
+Each new version is checked automatically (and "Check again" runs them again):
+
+- **Rules tested in code** (`mechanicalChecks`): an em dash or en dash, an emoji, a banned phrase (fur baby, hooman, purrfect, furever), a money figure, an email, phone number or web address, a long number like a microchip number, a [placeholder], the front window outside 60 to 80 words, the name of the rescuer or foster, and no other private name. These stop Approve. Warnings that do not stop it: a profile far from 200 to 350 words, where the cat is now, and a possible Oxford comma.
+- **A Claude review** (one call, `reviewAdvert`): statements the record does not back, and anything outside IBKT's voice (puns, clichés, Oxford commas, sentimental language, a call to action that suggests meeting the cat). It sees only the public text, never the internal notes. Items it lists only to say they are fine are dropped.
+- When the first draft breaks a rule that can be tested, Claude is asked once to fix exactly those problems.
+
+## Screens
+
+- **Advert tab** (`src/components/Cats/Workspace/AdvertTab.jsx`): the live advert (with "Needs review"), the newer version with its checks, Edit by hand, "Ask Queenie to change…", Preview, Approve (Mia only, with the reasons it is not possible yet), and the list of every version with "Use this one".
+- **Preview** (`AdvertPreview.jsx`): the front window card and the full profile with the cat's photos, the first video and the compatibility answers. It is an approximation: the real layout is the website's.
+- **The partner** sees the live advert of their own cat, read only and without the internal notes, on the cat's form page (`GET /api/rescuer-portal/cats/:id/advert`).
+
+## The website
+
+Mia: when she approves an advert, it is posted to the website through the Wix API. That part is not researched yet, so nothing is posted. The groundwork:
+
+- Approving keeps the advert ready in `cat_website_listings` (one row for each cat, replaced by each approval, status `ready`). The payload (`buildWebsitePayload` in `server/adverts/website.js`) has the headline, the teaser (the front window copy), the full profile, the availability line, the facts line, the compatibility answers, the date of birth, the bonded cats and the names and asset ids of the photos and videos. It never has the internal notes.
+- `GET /api/website-listings` (Admins) lists what is ready.
+- `server/website/publish.js` has `publishListing`, which throws "not set up yet". Nothing calls it. When the Wix side is known, it posts one listing and the caller sets the status to `published` or `failed`.
+- Not in the payload because Oriel does not hold them yet: the page address (slug), the age band, "can go to" and "special needs". They come with the move of the real cats (brief item 2.5).
 
 ## Mia's instructions
 
-The file `server/adverts/instructions.md` holds the instructions. Mia's instructions have not been provided, so the file contains a neutral default. Replace the text below the line in that file with Mia's instructions. The file is read on every call, so no code change is needed.
-
-## Data sent to Claude
-
-Only these details of the cat are sent: name, age, gender, breed, colour, energy level, lap cat, good with children, cats and dogs, indoor only, personality, special notes, medical summary, vaccinated, neutered or spayed, FeLV and FIV status, and whether medication is needed. Values that say nothing, such as Unknown and N/A, are left out.
-
-The rescuer, the foster, their contact details, the location, the microchip number and photos are never sent. The personality and special notes are free text typed by people, so the prompt tells Claude to treat them as data and to leave out contact details.
+`server/adverts/instructions.md` and `server/adverts/template.md` are Mia's two documents, word for word. They are read each time an advert is written, so a change applies to the next one without a code change. The technical rules (the answer format, no names, no money, apply instead of meeting) are in `generate.js`.
 
 ## Settings
 
 | Setting | Meaning |
 | --- | --- |
-| ADVERT_DRAFTS_ENABLED | Set to true to make drafts. Off by default, so nothing is sent to Claude until it is set. |
+| ADVERT_DRAFTS_ENABLED | Set to true to write adverts. Off by default, so nothing is sent to Claude until it is set. |
 | ADVERT_MODEL | The Claude model. Default claude-sonnet-5-5. |
-| ADVERT_DRAFTS_MAX_PER_DAY | The most drafts made in one day (UTC), counting failures. Default 50. |
+| ADVERT_DRAFTS_MAX_PER_DAY | The most generations in one day (UTC), counting failures and changes but not edits, restores or approvals. Default 50. |
 | ANTHROPIC_API_KEY | The API key of the Claude account. |
 | ANTHROPIC_WORKSPACE_ID | The workspace of the key, sent as a header. |
 
-On Render, set these as environment variables. Never put the key in the repository.
+On Render, set these as environment variables. Never put the key in the repository. A version costs two Claude calls: the writing and the review (a third if the first text broke a rule).
