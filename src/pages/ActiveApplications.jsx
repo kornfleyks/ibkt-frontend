@@ -83,7 +83,7 @@ function ActiveApplications() {
   return (
     <>
       <PageHeader
-        title="Active Applications"
+        title="Applications"
         subtitle="Manage active applications"
         actions={
           <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>

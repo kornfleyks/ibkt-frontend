@@ -31,7 +31,7 @@ An Admin clicks "Edit" to change "Priority", "Adoption Stage", "Case Health", "T
 
 From Approved Application the stage can be changed to Completed Application, Rejected Application or Archived Application. It cannot be set back to New Application or Active Application.
 
-The full set of tabs, such as "Contracts", "Payments", "Travel" and "Post Adoption", is on the application page. The adoption page does not have these tabs. Approved applications are not listed on the "Active Applications" page, so open the application page from a link, such as the linked application on a task.
+The full set of tabs, such as "Contracts", "Payments", "Travel" and "Post Adoption", is on the application page. The adoption page does not have these tabs. Approved applications are not listed on the "Applications" page, so open the application page from a link, such as the linked application on a task.
 
 ## Post-adoption follow-up
 

@@ -1,8 +1,8 @@
-# Active Applications and Add Application
+# Applications and Add Application
 
-## What the Active Applications page is for
+## What the Applications page is for
 
-The "Active Applications" page lists the people who have applied to adopt a cat. Open it from "Active Applications" in the sidebar. Admins and Volunteers can see the page.
+The "Applications" page lists the people who have applied to adopt a cat. Open it from "Applications" in the sidebar (it was called "Active Applications"). Admins and Volunteers can see the page.
 
 An Admin sees every application. A Volunteer sees only the applications where that Volunteer is the Case Owner. An Admin can turn on the "My cases" switch at the top of the page to see only their own applications.
 

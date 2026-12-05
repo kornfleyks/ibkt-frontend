@@ -1,7 +1,10 @@
 import { Box, Chip, Stack, Typography } from '@mui/material';
 
 import SectionCard from '../../../Common/SectionCard';
+import SubmittedFiles from '../../../Common/SubmittedFiles';
+import { getCatFileLinks } from '../../../../services/CatsService';
 import { PROFILE_SECTIONS } from '../../../../constants/catProfile';
+import useDateFormat from '../../../../hooks/useDateFormat';
 
 // What a field's answer says, or '' for an answer nobody gave. The board answers
 // "N/A", "Unknown" or "No" for some statuses that were never filled in, so those
@@ -16,18 +19,16 @@ function answerText(field, cat) {
     return String(value);
 }
 
-// 2026-12-02 as 02/12/2026, the way IBKT writes dates.
-const ukDate = (day) => String(day).split('-').reverse().join('/');
-
 // The answers of Form B, the cat form (constants/catProfile.js), as the Rescue
 // Partner or foster gave them, read-only. Staff change a value in the page's own
 // sections; this lists everything the form asked, so nothing the partner wrote is out of sight.
 function FormAnswersCard({ cat }) {
+    const { formatDateString } = useDateFormat();
     return (
         <SectionCard title="Cat form answers">
             <Stack direction="row" spacing={1} sx={{ mb: 2, alignItems: 'center', flexWrap: 'wrap' }}>
                 {cat.formSubmittedAt ? (
-                    <Chip size="small" color="success" label={`Submitted ${ukDate(cat.formSubmittedAt)}${cat.formConfirmedBy ? ` by ${cat.formConfirmedBy}` : ''}`} />
+                    <Chip size="small" color="success" label={`Submitted ${formatDateString(cat.formSubmittedAt)}${cat.formConfirmedBy ? ` by ${cat.formConfirmedBy}` : ''}`} />
                 ) : (
                     <Chip size="small" label="Not submitted yet" />
                 )}
@@ -50,13 +51,20 @@ function FormAnswersCard({ cat }) {
                                     <Box component="span" sx={{ fontWeight: 600, color: 'text.secondary' }}>
                                         {field.label}:{' '}
                                     </Box>
-                                    {field.input === 'date' ? ukDate(text.slice(0, 10)) : text}
+                                    {field.input === 'date' ? formatDateString(text.slice(0, 10)) : text}
                                 </Typography>
                             ))}
                         </Box>
                     );
                 })}
             </Stack>
+
+            <Typography variant="subtitle2" sx={{ mt: 3, mb: 1.5 }}>
+                Files that were submitted
+            </Typography>
+
+            {/* Loaded again when a file is added or removed. */}
+            <SubmittedFiles load={() => getCatFileLinks(cat.id)} reloadKey={[cat.photos, cat.videos, cat.medicalDocuments, cat.passportFile].reduce((total, files) => total + (files?.length ?? 0), 0)} />
         </SectionCard>
     );
 }

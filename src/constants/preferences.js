@@ -10,9 +10,11 @@ export const DATE_FORMATS = {
 
 // Applied by the frontend for any key the user never saved. darkMode has no
 // default here on purpose: until someone saves it, the browser's own
-// remembered choice (ThemeContext) stays in charge.
+// remembered choice (ThemeContext) stays in charge. Dates are UK style
+// (DD/MM/YYYY) unless someone picks another format (client, 2 Dec 2026: 2 Dec
+// showed as 12/02/2026, which a UK reader takes as 12 February).
 export const DEFAULT_PREFERENCES = {
-  dateFormat: DATE_FORMATS.MDY,
+  dateFormat: DATE_FORMATS.DMY,
 };
 
 const VALIDATORS = {

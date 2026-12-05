@@ -10,6 +10,7 @@ The client brief asks for control over who sees sensitive data, such as a cat's 
 |---|---|
 | Who sees and edits the microchip number | Admin and Super Admin only. The list is `SENSITIVE_FIELD_ROLES` in `src/constants/roles.js`. Adding `ROLES.VOLUNTEER` there lets Volunteers see it too. |
 | What other roles get | The server answers "Hidden" instead of the number, and refuses a change with 403. |
+| Passport pages (2026-12-05) | The pages of a cat's passport carry the microchip number and the owner's details, so they follow the same rule (client, 2 Dec 2026). For a role that may not see sensitive fields, `maskCat` keeps each passport file's asset id but answers the name "Passport page (hidden)" and no address, so the count and the Passport status still work, and the file-links route (`server/catFiles.js`) returns an empty list. The Case Owner is not a separate rule yet. |
 | Adding a cat | Any staff user, and a rescuer in the rescuer portal, may type a microchip number when adding a cat. They never see it again afterwards unless they are an Admin. |
 
 ## How It Works

@@ -20,7 +20,7 @@ The Cat Passport (the cat's identity and vaccination details) was a separate Jot
 | FIV/FeLV status | Existing FeLV and FIV status fields on the Medical tab. |
 | Any medical conditions | Existing Medical Summary field. |
 | Microchip number | Existing field, Admin only. The re-entry check of the form is not needed because the field is edited in place. |
-| Upload medical report and passport PDF | Existing file fields (Medical Documents, Passport File) on the Documents tab. |
+| Upload medical report and passport PDF | Existing file fields (Medical Documents, Passport File) on the Documents tab. A Rescue Partner uploads the vet reports and the passport pages in the cat form (docs/cat-form.md). The passport pages are shown, and can be opened, only by Admins and the Super Admin (docs/sensitive-fields.md). |
 | Date of birth | New field in the Passport section (the column already existed on the board). |
 | Microchip implant date, First Tricat, Booster Tricat, Rabies vaccination, Last dewormed | New date fields in the Passport section. |
 | Name of parent or guardian | Not kept. |

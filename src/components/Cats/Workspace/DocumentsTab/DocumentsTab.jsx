@@ -47,6 +47,7 @@ function FileList({ files, onDelete }) {
         >
           <Button
             size="small"
+            disabled={!file.url}
             onClick={() => window.open(file.url, "_blank")}
             sx={{ justifyContent: "flex-start", textTransform: "none", flex: 1 }}
           >

@@ -55,7 +55,7 @@ You cannot change your own role or account status. An Admin does that on the Use
 ### Settings tab
 
 - "Appearance" has a "Dark mode" switch.
-- "Date format" lets you choose how dates are shown in Oriel. Each choice shows today's date as an example.
+- "Date format" lets you choose how dates are shown in Oriel. Each choice shows today's date as an example. Until you choose one, dates are shown as DD/MM/YYYY, so 2 December 2026 is 02/12/2026.
 - "Session" shows when you signed in, when your session expires, and your latest sign-in on any device. When the session expires, Oriel asks you to sign in again.
 
 To sign out, open the avatar menu and choose "Logout".
@@ -67,14 +67,15 @@ Oriel shows each person only the pages their role allows. The sidebar on the lef
 | Sidebar item | Volunteer | Admin | Super Admin |
 |---|---|---|---|
 | Dashboard | Yes | Yes | Yes |
+| Rescue Partners | No | Yes | Yes |
 | Cats | Yes | Yes | Yes |
-| Active Applications | Yes | Yes | Yes |
+| Fosters | No | Yes | Yes |
+| Applications | Yes | Yes | Yes |
 | Matching | Yes | Yes | Yes |
 | Adoptions | Yes | Yes | Yes |
 | Tasks | Yes | Yes | Yes |
 | Forms | Yes | Yes | Yes |
-| Rescue Partners | No | Yes | Yes |
-| Fosters | No | Yes | Yes |
+| Updates to review | No | Yes | Yes |
 | Users | No | Yes | Yes |
 | Activity Log | No | Yes | Yes |
 | App Settings | No | No | Yes |
@@ -94,7 +95,7 @@ If you open a page your role does not allow, Oriel does not show it. Ask an Admi
 
 ## The sidebar
 
-The sidebar lists the pages you can use, with an icon for each. Press the menu button at the top left to collapse the sidebar to icons only, and press it again to open it. On a narrow screen, the sidebar closes by itself after you choose a page. At the bottom of the sidebar, Oriel shows your initials and your role.
+The sidebar lists the pages you can use, with an icon for each, in the order of a cat's journey. The Dashboard comes first. Under a small label "The journey" are Rescue Partners (step 1), Cats (step 2), Fosters, Applications (step 3), Matching (step 4) and Adoptions (travel, arrival and follow-up, steps 5 to 7). Under "Daily work" are Tasks, Forms and Updates to review. Under "Admin" are Users, Activity Log, App Settings and Client Review. Each person sees only the items and labels their role allows. The three labels fold: press a label to open or close its items. They are closed when you sign in, except the one that holds the page you are on, which stays open so that you can see where you are. When the sidebar is collapsed to icons, every item is shown. The phone menu is the same list. Press the menu button at the top left to collapse the sidebar to icons only, and press it again to open it. On a narrow screen, the sidebar closes by itself after you choose a page. At the bottom of the sidebar, Oriel shows your initials and your role.
 
 For the Super Admin, the sidebar also shows two small counters, "API Requests" and "Database Requests". They are explained in the App Settings guide.
 
@@ -128,9 +129,11 @@ Notifications are sent for these things:
 - A task or an application case is assigned to you or taken away from you.
 - Someone mentions you.
 - A post-adoption check-in is due for a record you own.
-- A cat has been Adoption Ready for a long time or its update is overdue, so the rescuer or foster should be asked for news (Admins and Volunteers).
+- A cat's update is overdue (Admins and Volunteers). The reminder every 3 months that used to ask staff for news is no longer sent: the check-ins to the rescue partner replace it (see the "Updates to review" guide).
 - A new rescuer application or foster application needs review (Admins).
 - A new Rescue Partner request arrives from the website, or a partner signs the agreement (Super Admins).
+- A rescue partner adds a cat or submits its cat form, or a cat is still missing things 9 days after it was added and two reminders (Super Admins).
+- A check-in or an update about a listed cat was answered, with "Urgent" in the text when the cat is no longer with the partner or there is health news, or nobody answered a check-in after 9 days (Super Admins). The notification opens the "Updates to review" page.
 - A foster has sent a Kitty Profile for a cat (staff).
 - A form submission could not be matched to an application, or an escalation needs attention (Admins).
 

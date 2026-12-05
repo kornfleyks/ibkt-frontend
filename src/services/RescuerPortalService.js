@@ -61,3 +61,8 @@ export function submitPortalCat(id, confirmedBy) {
 export function removePortalFile(catId, kind, assetId) {
   return serverDelete(`/api/rescuer-portal/cats/${catId}/files/${kind}/${assetId}`);
 }
+
+// Short-lived links to look at the files of one of the partner's own cats (server/catFiles.js).
+export function getPortalFileLinks(catId) {
+  return serverGet(`/api/rescuer-portal/cats/${catId}/file-links`);
+}

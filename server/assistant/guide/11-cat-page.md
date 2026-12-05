@@ -45,7 +45,7 @@ The Overview tab has these parts.
 - "Basic Information" shows "Name", "Gender", "Age", "Bonded With", "Breed" and "Colour". Move the pointer over a row and click the pencil icon to edit it. "Bonded With" lists the cats that are bonded to this cat. Click the link icon to bond another cat. A bonded group can have only a limited number of cats, which is set in App Settings.
 - "Rescue Information" shows "Rescuer", "Foster", "Status", "Foster contact" and "Date into foster". The rescuer, the foster, the status and the date into foster can be edited with the pencil icon. The date of birth is set in the Cat Passport section of the Medical tab.
 - "Adoption readiness" lists what is missing before the cat can be set to Adoption Ready, or says that the cat is ready.
-- "Cat form answers" lists everything a rescue partner or foster answered in the cat form (about the cat, medical and passport, personality and behaviour), read-only, with a tag that says when the form was submitted and by whom. Only answers that were given are shown. To change a value, use the page's own sections.
+- "Cat form answers" ends with "Files that were submitted": photos as small pictures that open full size, videos you can play, and vet reports and other documents that open in a viewer (a PDF or a picture) or in a new tab. Passport pages are listed only for Admins and the Super Admin. Other roles see that the pages exist, with the name "Passport page (hidden)", and cannot open them. The microchip number is shown only to Admins and the Super Admin too. The card lists everything a rescue partner or foster answered in the cat form (about the cat, medical and passport, personality and behaviour), read-only, with a tag that says when the form was submitted and by whom. Only answers that were given are shown. To change a value, use the page's own sections.
 - "Update check" shows the 3-month update check, described below.
 
 ## Medical tab
@@ -64,7 +64,7 @@ The "Cat Passport" card is at the bottom of the Medical tab. Any staff member ca
 
 The Documents tab has four sections: "Passport", "Medical Documents", "Photos" and "Videos". Each section has an "Upload" button. You can pick several files at once. A file can be at most 20 MB. Passport and Medical Documents show Yes or No for whether a file exists.
 
-Click a file name to open it in a new browser tab. Move the pointer over a file and click the bin icon to delete it. Oriel asks "Delete file?" and the deletion cannot be undone.
+Click a file name to open it in a new browser tab. The files that a rescue partner or foster submitted are also shown as pictures, videos and documents on the Overview tab, in "Cat form answers". The pages of the passport are for Admins and the Super Admin only: other roles see "Passport page (hidden)" in the "Passport" section and cannot open it, but the count and the Passport status still work. Move the pointer over a file and click the bin icon to delete it. Oriel asks "Delete file?" and the deletion cannot be undone.
 
 ## Advert tab
 

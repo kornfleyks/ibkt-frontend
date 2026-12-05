@@ -2,6 +2,8 @@
 
 Status: step 1 done (2026-11-25): the colours, the fonts, the logos and the icons. The screens are not redesigned yet.
 
+Pages a new Rescue Partner or foster sees before they are approved, or without an account, show the IBKT logo (`src/assets/brand/ibkt-logo.png`, full colour, from the IBKT Brand Guidelines 2026, `IbktMark`) instead of the Oriel seal, and the footer leaves out "Powered by Oriel": the agreement page, the Become a Rescue Partner form, the foster's cat form and the check-in page (client, 2 Dec 2026). Oriel is introduced only in the approval email. On the dark theme the logo sits on a Cream plate.
+
 Source: the Oriel brand kit v1, approved by Mia Esat on 22 November 2026, which is built on the IBKT Brand Guidelines 2026. The kit says that Oriel's marks are for the system, and that the IBKT logo stays on the website and on social.
 
 ## Colours and fonts

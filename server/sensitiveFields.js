@@ -24,6 +24,13 @@ export function maskCat(cat, role) {
     if (key in copy) copy[key] = HIDDEN;
   }
 
+  // Passport pages carry the microchip number and the owner's details, so the pages are for
+  // the same people (client, 2 Dec 2026). Others still see how many there are, which the
+  // Passport status needs, but not their names or addresses.
+  if (Array.isArray(copy.passportFile)) {
+    copy.passportFile = copy.passportFile.map((file) => ({ assetId: file.assetId, name: "Passport page (hidden)", url: null }));
+  }
+
   return copy;
 }
 

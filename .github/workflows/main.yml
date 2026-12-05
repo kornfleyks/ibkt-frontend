@@ -35,7 +35,10 @@ jobs:
         env:
           VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
           APP_ENV: ${{ vars.APP_ENV }}
-        run: npm run build -- --base=/ibkt-frontend/
+          # The address path of the app: /ibkt-frontend/ on github.io. Set the repository
+          # variable PAGES_BASE to / when the app moves to its own IBKT address (docs/domain-and-sender.md).
+          PAGES_BASE: ${{ vars.PAGES_BASE }}
+        run: npm run build -- --base=${PAGES_BASE:-/ibkt-frontend/}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

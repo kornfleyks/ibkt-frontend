@@ -3,17 +3,16 @@ import { Link as RouterLink, useLocation, useParams } from 'react-router-dom';
 import { Alert, Box, Button, Checkbox, CircularProgress, FormControlLabel, IconButton, Stack, TextField, Typography } from '@mui/material';
 
 import PageHeader from '../../components/PageHeader';
+import useDateFormat from '../../hooks/useDateFormat';
 import { CloseIcon } from '../../components/icons';
 import SectionCard from '../../components/Common/SectionCard';
+import SubmittedFiles from '../../components/Common/SubmittedFiles';
 import CatProfileFields from '../../components/CatForm/CatProfileFields';
 import AskFosterButton from '../../components/CatForm/AskFosterButton';
 import FosterInvitationNote from '../../components/CatForm/FosterInvitationNote';
 import { PROFILE_FIELDS, profileValueError, splitMulti } from '../../constants/catProfile';
 import { PORTAL_FILE_RULES, fileProblem } from '../../constants/rescuerPortal';
-import { getPortalCat, getPortalOptions, removePortalFile, savePortalCat, submitPortalCat, uploadPortalFile } from '../../services/RescuerPortalService';
-
-// 2026-12-02 as 02/12/2026, the way IBKT writes dates.
-const ukDate = (day) => String(day).split('-').reverse().join('/');
+import { getPortalCat, getPortalFileLinks, getPortalOptions, removePortalFile, savePortalCat, submitPortalCat, uploadPortalFile } from '../../services/RescuerPortalService';
 
 // The form's answers as the page keeps them: a multi answer is a list.
 function toFormValues(values) {
@@ -44,6 +43,7 @@ function answerErrors(values) {
 // the cat (status Intake).
 function RescuerCatForm() {
     const { id } = useParams();
+    const { formatDateString } = useDateFormat();
     // e.g. "Misty was started" after the Add Cat page.
     const startNotice = useLocation().state?.notice;
 
@@ -243,7 +243,7 @@ function RescuerCatForm() {
 
                 {locked && <Alert severity="info">IBKT has started working on {cat.name}, so this form is closed. To change anything, contact IBKT.</Alert>}
 
-                {cat.submittedAt && !locked && <Alert severity="success">You submitted this form on {ukDate(cat.submittedAt)}. You can still change things until IBKT starts working on the cat.</Alert>}
+                {cat.submittedAt && !locked && <Alert severity="success">You submitted this form on {formatDateString(cat.submittedAt)}. You can still change things until IBKT starts working on the cat.</Alert>}
 
                 {!locked && (
                     <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
@@ -324,6 +324,11 @@ function RescuerCatForm() {
 
                         {uploading && <Alert severity="info">{uploading}</Alert>}
                     </Stack>
+                </SectionCard>
+
+                <SectionCard title="What you have added">
+                    {/* Loaded again when a file is added or removed. */}
+                    <SubmittedFiles load={() => getPortalFileLinks(id)} reloadKey={Object.values(cat.files).reduce((total, files) => total + files.length, 0)} />
                 </SectionCard>
 
                 {!locked && (

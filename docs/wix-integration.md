@@ -33,6 +33,10 @@ The column `pack_email_status` of `wix_rescuer_submissions` shows the result: `p
 
 Nothing is sent unless `WIX_PACK_EMAIL_ENABLED` is `true` and `WIX_PACK_URL` is set. `WIX_PACK_SENDER_EMAIL` (an address verified in Wix), `WIX_PACK_SENDER_NAME` and `WIX_PACK_REPLY_TO` are optional. The wording of the email is in `emailOf` in `packEmail.js` and is a draft.
 
+## Bell for Mia
+
+Every Active Super Admin gets a bell notification, type "Rescue Partner Request", for each new request that is stored, from the webhook or from the read (`server/wixRescuerForm/notify.js`). A request that was stored before is not announced again.
+
 ## Why the secret is in the address
 
 Wix's help article for the "Send HTTP request" action does not mention request headers or signing, so the app cannot rely on a header. The Jotform and Monday webhooks of the app also use a secret in the address.

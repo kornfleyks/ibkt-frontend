@@ -575,3 +575,10 @@ export async function createCat(input, files = {}) {
 
   return { id: itemId, failedUploads };
 }
+
+// Short-lived links to open a cat's files in the browser (server/catFiles.js):
+// { photos, videos, medicalDocuments, passportFile }, each [{ assetId, name, url, extension }].
+// Passport pages come back empty for a role that may not see them.
+export function getCatFileLinks(catId) {
+  return serverGet(`/api/cats/${catId}/file-links`);
+}

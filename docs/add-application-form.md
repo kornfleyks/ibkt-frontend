@@ -2,7 +2,7 @@
 
 Status: in progress (started 2026-09-30).
 
-The Active Applications page's **Add Application** button opens a copy of the client's Jotform **Pre-Adoption Form** (`203096212272447`): same questions, options, required fields, pages and conditional logic. It creates an application in the app only (nothing is sent to Jotform, no Jotform emails).
+The Applications page's (called Active Applications until 2 December 2026) **Add Application** button opens a copy of the client's Jotform **Pre-Adoption Form** (`203096212272447`): same questions, options, required fields, pages and conditional logic. It creates an application in the app only (nothing is sent to Jotform, no Jotform emails).
 
 ## Decisions
 
