@@ -40,3 +40,7 @@ Update 2026-11-25: the Adopter role was removed from the app. Self-registration 
 ## Testing
 
 The real `requireAuth` was tested in an isolated app with tokens for real accounts: Super Admin passes, the Active Adopter is refused with `NOT_STAFF` even with a token that claims Admin, the Adopter still passes `requireAnyAuth`, a Blocked account is refused as inactive, and missing or bad tokens give 401. The sign-in refusal and the frontend sign-out message were not exercised in a browser.
+
+## Volunteers and cats
+
+Since 2026-12-06 a Volunteer sees only the cats of the applications they work on: the cats linked to an application of which they are the Case Owner or the Assigned Volunteer (`server/catAccess.js`). Admins and Super Admins see every cat. The cat list leaves out the other cats, and every route under `/api/cats/:id` (the cat, its advert, travel, files, check-ins and foster profiles) answers 404 for a cat the Volunteer may not see. A cat that a Volunteer adds has no application yet, so the Volunteer cannot open it until it is linked to one of their applications. The rule is on the server only. The generic Monday proxy and the other lists (tasks, search) are not filtered by it.

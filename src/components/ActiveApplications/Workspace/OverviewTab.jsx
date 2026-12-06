@@ -6,6 +6,7 @@ import EditableInfoRow from "../../Common/EditableInfoRow";
 import SectionCard from "../../Common/SectionCard";
 import LinkedCatChips from "../../Common/LinkedCatChips";
 import UserPicker from "../../Common/UserPicker";
+import PersonLink from "../../Common/PersonLink";
 import AiReviewCard from "./AiReview/AiReviewCard";
 import IdDocumentsCard from "./IdDocumentsCard";
 import Form2AnswersCard from "./Form2AnswersCard";
@@ -27,7 +28,7 @@ const LABEL_WIDTH = 210;
 // rule (and who may be picked), this only hides the pencil for others.
 function CaseOwnerRow({ application, onApplicationChange }) {
   const canAssign = useCanAssignCaseOwner();
-  const displayValue = application.caseOwner || "Unassigned";
+  const displayValue = application.caseOwnerId && application.caseOwner ? <PersonLink userId={application.caseOwnerId}>{application.caseOwner}</PersonLink> : application.caseOwner || "Unassigned";
 
   if (!canAssign) {
     return <InfoRow labelWidth={LABEL_WIDTH} label="Case Owner" value={displayValue} />;
@@ -72,7 +73,7 @@ function AssignedVolunteerRow({ application, onApplicationChange }) {
     <EditableInfoRow
       label="Assigned Volunteer"
       labelWidth={LABEL_WIDTH}
-      displayValue={application.assignedVolunteer || "Unassigned"}
+      displayValue={application.assignedVolunteerId && application.assignedVolunteer ? <PersonLink userId={application.assignedVolunteerId}>{application.assignedVolunteer}</PersonLink> : application.assignedVolunteer || "Unassigned"}
       getEditValue={() =>
         application.assignedVolunteerId ? { id: application.assignedVolunteerId, name: application.assignedVolunteer } : null
       }

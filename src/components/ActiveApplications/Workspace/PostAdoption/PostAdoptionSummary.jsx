@@ -12,6 +12,7 @@ import { getPostAdoptionOwnerOptions } from "../../../../services/PostAdoptionSe
 import { POST_ADOPTION_STATUS_OPTIONS } from "../../../../constants/statuses/postAdoptionStatuses";
 import useDateFormat from "../../../../hooks/useDateFormat";
 import { todayLocal } from "../../../../utils/localDate";
+import PersonLink from "../../../Common/PersonLink";
 
 const STATUS_OPTIONS = Object.values(POST_ADOPTION_STATUS_OPTIONS.POST_ADOPTION_STATUS);
 const LABEL_WIDTH = 190;
@@ -64,7 +65,7 @@ function PostAdoptionSummary({ applicationId, linkedCats, record, save }) {
 
             <EditableInfoRow
               label="Owner"
-              renderDisplay={() => <InfoRow label="Owner" labelWidth={LABEL_WIDTH} value={record.ownerName || "Unassigned"} />}
+              renderDisplay={() => <InfoRow label="Owner" labelWidth={LABEL_WIDTH} value={record.ownerId && record.ownerName ? <PersonLink userId={record.ownerId}>{record.ownerName}</PersonLink> : record.ownerName || "Unassigned"} />}
               getEditValue={() => (record.ownerId ? { id: record.ownerId, name: record.ownerName } : null)}
               renderEditor={(value, setValue, saving) => (
                 <UserPicker label="Owner" value={value} onChange={setValue} loadUsers={loadOwners} disabled={saving} />

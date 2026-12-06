@@ -37,6 +37,7 @@ import ActivityTab from '../../components/ActivityLog/ActivityTab';
 import { CATS_STATUS_OPTIONS } from '../../constants/statuses/catsStatuses';
 import { CATS } from '../../constants/boards/cats';
 import useDateFormat from '../../hooks/useDateFormat';
+import PersonLink from '../../components/Common/PersonLink';
 
 const STATUS_OPTIONS = Object.values(CATS_STATUS_OPTIONS.STATUS);
 
@@ -205,7 +206,7 @@ function CatWorkspace() {
                             <Divider sx={{ mb: 2 }} />
 
                             <Stack>
-                                <InfoRow label="Rescuer" value={cat.rescuer} />
+                                <InfoRow label="Rescuer" value={cat.rescuerId && cat.rescuer ? <PersonLink rescuerId={cat.rescuerId}>{cat.rescuer}</PersonLink> : cat.rescuer} />
                                 <InfoRow label="Age" value={`${cat.age} years`} />
                                 <InfoRow label="Created" value={cat.createdAt ? formatDate(cat.createdAt) : 'N/A'} />
                             </Stack>

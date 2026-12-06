@@ -49,6 +49,7 @@ import {
 } from '../../../../services/CatsService';
 import { getMaxBondedCats } from '../../../../services/AppSettingsService';
 import { CATS_STATUS_OPTIONS } from '../../../../constants/statuses/catsStatuses';
+import PersonLink from '../../../Common/PersonLink';
 
 const STATUS_OPTIONS = Object.values(CATS_STATUS_OPTIONS.STATUS);
 const GENDER_OPTIONS = Object.values(CATS_STATUS_OPTIONS.GENDER);
@@ -110,7 +111,7 @@ function RescuerRow({ cat, onCatUpdate }) {
                     },
                 }}
             >
-                <InfoRow label="Rescuer" value={cat.rescuer} />
+                <InfoRow label="Rescuer" value={cat.rescuerId && cat.rescuer ? <PersonLink rescuerId={cat.rescuerId}>{cat.rescuer}</PersonLink> : cat.rescuer} />
 
                 <IconButton
                     size="small"
@@ -219,7 +220,7 @@ function FosterRow({ cat, onCatUpdate }) {
                     },
                 }}
             >
-                <InfoRow label="Foster" value={cat.linkedFoster || 'None'} />
+                <InfoRow label="Foster" value={cat.linkedFosterId && cat.linkedFoster ? <PersonLink fosterId={cat.linkedFosterId}>{cat.linkedFoster}</PersonLink> : cat.linkedFoster || 'None'} />
 
                 <IconButton
                     size="small"

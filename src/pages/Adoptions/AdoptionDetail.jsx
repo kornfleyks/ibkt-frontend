@@ -17,6 +17,7 @@ import useAuth from "../../hooks/useAuth";
 import useDateFormat from "../../hooks/useDateFormat";
 import { canSeeApplication } from "../../utils/ownership";
 import NotAssignedNotice from "../../components/Common/NotAssignedNotice";
+import PersonLink from "../../components/Common/PersonLink";
 import { ACTIVE_APPLICATIONS_STATUS_OPTIONS } from "../../constants/statuses/activeApplicationsStatuses";
 
 const { ADOPTION_STAGE } = ACTIVE_APPLICATIONS_STATUS_OPTIONS;
@@ -148,8 +149,8 @@ function AdoptionDetail() {
           <SectionCard title="Case Information">
             {/* Read-only here: Case Owner and Assigned Volunteer are set in
                 the application workspace, where their rules are enforced. */}
-            <InfoRow label="Case Owner" value={adoption.caseOwner || "Unassigned"} labelWidth={160} />
-            <InfoRow label="Assigned Volunteer" value={adoption.assignedVolunteer || "Unassigned"} labelWidth={160} />
+            <InfoRow label="Case Owner" value={adoption.caseOwnerId && adoption.caseOwner ? <PersonLink userId={adoption.caseOwnerId}>{adoption.caseOwner}</PersonLink> : adoption.caseOwner || "Unassigned"} labelWidth={160} />
+            <InfoRow label="Assigned Volunteer" value={adoption.assignedVolunteerId && adoption.assignedVolunteer ? <PersonLink userId={adoption.assignedVolunteerId}>{adoption.assignedVolunteer}</PersonLink> : adoption.assignedVolunteer || "Unassigned"} labelWidth={160} />
             <EditableInfoRow
               label="Priority"
               value={editing ? draft.priority : adoption.priority}

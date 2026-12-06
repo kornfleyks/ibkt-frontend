@@ -26,6 +26,7 @@ import { evaluateAdoptionReady } from "./adoptionReadyGate.js";
 import { logActivity } from "./activityLog.js";
 import { maybeStartAdvert } from "./adverts/generate.js";
 import { nextCatCode } from "./catCodes.js";
+import { onlyVisibleCats } from "./catAccess.js";
 
 // Cats kept in the database ("cats" in DATABASE_BOARDS; database-first plan
 // 4.2). Same records as src/services/mappers/CatMapper.js makes from
@@ -261,7 +262,7 @@ export function registerCatRoutes(app, { requireAuth }) {
   const onlyInDatabase = (req, res, next) =>
     isDatabaseBoard(TABLE) ? next() : res.status(409).json({ error: "Cats are still kept on Monday on this server." });
 
-  app.get("/api/cats", requireAuth, onlyInDatabase, (req, res) => send(res, listCats().then((cats) => maskCats(cats, req.user.role)), "cats request"));
+  app.get("/api/cats", requireAuth, onlyInDatabase, (req, res) => send(res, listCats().then((cats) => onlyVisibleCats(cats, req.user)).then((cats) => maskCats(cats, req.user.role)), "cats request"));
 
   app.get("/api/cats/options", requireAuth, onlyInDatabase, (req, res) =>
     send(

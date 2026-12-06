@@ -772,3 +772,5 @@ service). Deploy this folder as its own service - e.g. on Render:
 Once deployed, set the frontend's `VITE_SERVER_URL` (a GitHub Actions
 repository *variable*, not a secret - it's just a public URL) to this
 service's URL so the production build points at it.
+
+People links (`people.js`): `GET /api/people/board-links` (Admins) answers which login belongs to each Rescuers and Fosters record, so that a rescuer or foster named on a cat opens their card on the Rescuers or Fosters page (`?user=<login id>`). The front end uses the component `PersonLink` (`src/components/Common/PersonLink`), which shows plain text for anyone who may not open that page.

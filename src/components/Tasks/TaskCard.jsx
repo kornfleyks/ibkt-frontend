@@ -29,6 +29,7 @@ import {
 import { TASKS_STATUS_OPTIONS } from '../../constants/statuses/tasksStatuses';
 import { isTaskOverdue } from '../../utils/taskStatus';
 import useDateFormat from '../../hooks/useDateFormat';
+import PersonLink from '../Common/PersonLink';
 
 const STATUS_OPTIONS = Object.values(TASKS_STATUS_OPTIONS.STATUS);
 const PRIORITY_OPTIONS = Object.values(TASKS_STATUS_OPTIONS.PRIORITY);
@@ -432,7 +433,7 @@ function TaskCard({ task, titleOptions, users, onUpdate, showLinks = false, high
                         )}
 
                         <Typography variant="body2" color="text.secondary">
-                            Owner: {task.ownerName}
+                            Owner: {task.ownerId && task.ownerName ? <PersonLink userId={task.ownerId}>{task.ownerName}</PersonLink> : task.ownerName}
                         </Typography>
 
                         <Typography
