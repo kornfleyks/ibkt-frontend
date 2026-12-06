@@ -4029,6 +4029,646 @@
           }
         }
       ]
+    },
+    {
+      "name": "Flights",
+      "item": [
+        {
+          "name": "List flights",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. { flights, waiting }: every flight with its counts, and the cats waiting for a later flight."
+          }
+        },
+        {
+          "name": "Cats that can go on a flight",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/eligible-cats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                "eligible-cats"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. Cats whose adoption is approved and who are on no flight."
+          }
+        },
+        {
+          "name": "Make a flight",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. kind is consolidated or ad_hoc. name is required. flightDate (YYYY-MM-DD), arrivalDate, agent, flightNumber, departureAirport, arrivalAirport, trackerUrl (https) and notes are optional. Answers { flight }.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"consolidated\",\n  \"name\": \"January cargo\",\n  \"flightDate\": \"2027-01-12\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get a flight",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                ":id"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. { flight, cats }: each cat with the answers to the date, the collection choice, the countdown and what is missing for the agent."
+          }
+        },
+        {
+          "name": "Change a flight",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                ":id"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. Any of the flight fields. The date, flight number and airports are copied to the Travel record of each cat's application. A changed date clears the answers about the old date. Answers { view, dateChanged, asked }.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flightNumber\": \"BA123\",\n  \"trackerUrl\": \"https://www.flightaware.com/live/flight/BA123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add cats to a flight",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/:id/cats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                ":id",
+                "cats"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. catIds of cats whose adoption is approved. The other cats of the same application come too. 409 when a cat is already on another flight.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catIds\": [\n    \"123\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove a cat from a flight",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/:id/cats/:catId/remove",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                ":id",
+                "cats",
+                ":catId",
+                "remove"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. The cat and the other cats of its application come off the flight and do not wait."
+          }
+        },
+        {
+          "name": "Send the proposed date",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/:id/send-date",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                ":id",
+                "send-date"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. Emails the date to the adopter, the Rescue Partner and the foster of every cat that has not been asked, with a one-tap yes or no. again: true asks everybody again. Answers { sent, failed, noEmail, view }.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"again\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set the flight status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                ":id",
+                "status"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. status is booked (sends the settling-in guide), departed (sends the on-their-way email), landed (sends the landed email) or cancelled (the cats wait for a later flight). The Travel status follows. Answers { view, emails }.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"booked\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Send a flight day email",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/:id/emails/:kind",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                ":id",
+                "emails",
+                ":kind"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. kind is guide, details, departed, landed or briefing. Sent to those who have not had it. Answers { emails: { sent, failed, noEmail }, view }."
+          }
+        },
+        {
+          "name": "Send the collection forms",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/:id/collection",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                ":id",
+                "collection"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. Emails the collection form to every application on the flight that has not chosen and was not asked. Answers { sent, failed, needRegion, view }."
+          }
+        },
+        {
+          "name": "Collection for one application",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/:id/applications/:applicationId/collection",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                ":id",
+                "applications",
+                ":applicationId",
+                "collection"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. action send emails the form (region england or scotland when the address does not say). action set types the adopter's choice: region, choice and note.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"set\",\n  \"region\": \"england\",\n  \"choice\": \"pet_taxi\",\n  \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set a countdown step",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/:id/cats/:catId/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                ":id",
+                "cats",
+                ":catId",
+                "step"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. step is vet (value done or skipped), crate, ministry, bringer (value rescuer, foster or agent) or dropoff. undo: true takes a step back.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"step\": \"crate\",\n  \"undo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Export the agent's sheet",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/:id/export.csv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                ":id",
+                "export.csv"
+              ]
+            },
+            "description": "docs/flights.md. Admins only. A CSV with one row for each cat and a Missing column."
+          }
+        },
+        {
+          "name": "An application's flight",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/:id/flight",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                ":id",
+                "flight"
+              ]
+            },
+            "description": "docs/flights.md. Admins and the application's Case Owner. { flight, cats, waiting } for the Travel tab."
+          }
+        },
+        {
+          "name": "Rescuer: flight countdown",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rescuer-portal/cats/:id/flight",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rescuer-portal",
+                "cats",
+                ":id",
+                "flight"
+              ]
+            },
+            "description": "docs/flights.md. A signed-in Rescue Partner, for their own cat. { onFlight, flight, items, ministry, bringer, ready, ... }."
+          }
+        },
+        {
+          "name": "Rescuer: countdown step",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rescuer-portal/cats/:id/flight/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rescuer-portal",
+                "cats",
+                ":id",
+                "flight",
+                "step"
+              ]
+            },
+            "description": "docs/flights.md. A signed-in Rescue Partner, for their own cat. step is vet, crate, ministry (only from a week to 48 hours before the flight), bringer or dropoff.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"step\": \"crate\",\n  \"undo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Public: flight date link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/flight-date/:code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "flight-date",
+                ":code"
+              ]
+            },
+            "description": "docs/flights.md. No sign-in. The code in the emailed link is the credential. Answers the same 404 for every link that does not work.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Public: answer the flight date",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/flight-date/:code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "flight-date",
+                ":code"
+              ]
+            },
+            "description": "docs/flights.md. No sign-in. answer is yes or no. A no takes the cat off the flight and tells the Case Owner and Mia.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answer\": \"yes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Public: collection link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/collection/:code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "collection",
+                ":code"
+              ]
+            },
+            "description": "docs/flights.md. No sign-in. The cats, the region and its options.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Public: choose how to collect",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/collection/:code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "collection",
+                ":code"
+              ]
+            },
+            "description": "docs/flights.md. No sign-in. choice must be one of the options of the adopter's region.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"choice\": \"pet_taxi\",\n  \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Public: hand-over link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/drop-off/:code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "drop-off",
+                ":code"
+              ]
+            },
+            "description": "docs/flights.md. No sign-in. The foster's page on flight day.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Public: confirm the hand-over",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/drop-off/:code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "drop-off",
+                ":code"
+              ]
+            },
+            "description": "docs/flights.md. No sign-in. The foster confirms the cat was handed over.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
     }
   ]
 }

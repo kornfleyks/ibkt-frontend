@@ -21,3 +21,4 @@
 - [Application flow](application-flow-2026-12-05.md) - section 3 first slice built 2026-12-05: withdraw, Super Admin approve, Ready for Mia, pipeline, Admin-only ID files; next slices inside
 - [Open questions](open-questions-2026-12-06.md) - decisions waiting on the user and on Mia (PDF library, per-cat fee, inbound replies, booking link, wording approval), and what is not tested yet
 - [Section 4 going home](section4-going-home-2026-12-06.md) - checklist, crate training, going-home list and milestone emails built 2026-12-06; contracts (4.1) built too, see docs/contracts.md
+- [Section 5 travel and flight day](section5-travel-flight-2026-12-06.md) - flights, date confirmation, collection form, countdown, flight day emails built 2026-12-06 (uncommitted); see docs/flights.md

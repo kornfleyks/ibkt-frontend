@@ -66,4 +66,4 @@ Templates in `server/mail/applicantEmails.js`: approved, paid, flight, departed,
 
 ## Not built
 
-- Form E, the adopter's collection choice, which the forms document sends with the flight details.
+- Form E, the adopter's collection choice, was built later with the flights (docs/flights.md).

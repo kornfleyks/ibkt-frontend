@@ -31,6 +31,14 @@ Open questions, kept so they are asked once and not forgotten. Remove a line whe
 - A real Volunteer test account (the role tests used a fake sign-in).
 - The screens were never opened in a browser.
 
+**Flights (section 5), waiting on the user and Mia**
+- Approve the wording of every flight email and the settling-in guide.
+- Approve the chase timing (date every 2 days, 3 times; countdown at 7, 4 and 2 days) and the ministry window (7 days to 48 hours).
+- Confirm that the Travel status "Completed" should mean landed.
+- The transport agents' own templates for the export.
+- Collection options for Wales, Northern Ireland and other countries.
+- Whether Case Owners need a flight overview page.
+
 **Why:** the user asked on 2026-12-06 to keep outstanding questions in memory. See [[application-flow-2026-12-05]] and [[cat-form-b-2026-12-05]] for what was built.
 
 **How to apply:** at the start of a session about this project, read this list and ask only what is still open. Do not repeat a question the user has answered, and do not nag about the booking tool: the user asked me to stop repeating it.

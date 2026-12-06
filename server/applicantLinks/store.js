@@ -8,11 +8,14 @@ import { query, transaction } from "../database/db.js";
 //   referee  a reference request, one for each referee slot (1 to 3) of an application
 //   goinghome  the going-home list for a foster, one for each cat of an application
 //   contract  the final contract of an application, read and signed by the adopter
+//   flightdate  the proposed flight date for one person (referee_slot 1 adopter, 2 rescuer, 3 foster) of a cat, answered yes or no
+//   collection  how the adopter will collect the cat, one for each application
+//   dropoff   the foster's tap that the cat was handed over, one for each cat
 //
 // The code in the address is the only credential, so only a SHA-256 hash of it is stored. A new link of the
 // same purpose (and referee slot) for an application revokes the old one, so there is one working link at a time.
 
-export const LINK_DAYS = { form2: 14, video: 14, referee: 21, goinghome: 14, contract: 30 };
+export const LINK_DAYS = { form2: 14, video: 14, referee: 21, goinghome: 14, contract: 30, flightdate: 14, collection: 30, dropoff: 14 };
 
 const hashCode = (code) => crypto.createHash("sha256").update(String(code)).digest("hex");
 const newCode = () => crypto.randomBytes(32).toString("base64url");

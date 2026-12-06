@@ -59,6 +59,8 @@ import { startCatFormChase } from "./catForm/chase.js";
 import { startApplicantChase } from "./applicantFlow/chase.js";
 import { startGoingHomeReminders } from "./goingHome/reminders.js";
 import { registerGoingHomeRoutes } from "./goingHome/routes.js";
+import { registerFlightRoutes } from "./flights/routes.js";
+import { startFlightReminders } from "./flights/reminders.js";
 import { registerAdoptionContractRoutes } from "./contracts/routes.js";
 import { startPaymentReminders } from "./contracts/paymentReminders.js";
 import { registerApplicantStaffRoutes } from "./applicantFlow/staffRoutes.js";
@@ -631,6 +633,7 @@ registerFosterReviewRoutes(app, { requireAuth });
 registerPublicFormRoutes(app);
 registerApplicantPublicRoutes(app);
 registerGoingHomeRoutes(app, { requireAuth, requireAnyAuth });
+registerFlightRoutes(app, { requireAuth, requireAdmin, requireAnyAuth });
 registerAdoptionContractRoutes(app, { requireAuth });
 registerCatUpdateRoutes(app, { requireAuth });
 registerMondayApiVersionRoutes(app, { requireAuth, requireAdmin });
@@ -1030,6 +1033,8 @@ const server = app.listen(PORT, () => {
       startPaymentReminders();
       // Every 6 hours: the checklist of an adopted cat, due 2 weeks before the flight (goingHome/reminders.js).
       startGoingHomeReminders();
+      // Every 6 hours: unanswered flight dates and the countdown of a cat on a flight (flights/reminders.js).
+      startFlightReminders();
       // Daily: remind the staff of post-adoption check-ins (postAdoption/reminders.js).
       startPostAdoptionReminders();
     }

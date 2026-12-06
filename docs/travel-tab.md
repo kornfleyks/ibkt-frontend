@@ -58,11 +58,15 @@ The cat is matched to its application through the cat's linked application. A bo
 
 The existing `GET /api/travel` list (used for the Dashboard count) is unchanged.
 
+## Flights
+
+Since 2026-12-06 a flight (docs/flights.md) copies its date, flight number and airports onto this record and moves its status. The tab shows the flight and where each person stands on the date in a read-only Flight card. The record can still be edited by hand.
+
 ## Not Changed
 
 - Nothing in the app lists all travel cases. The Dashboard still shows the count only.
 - The other columns of the Travel board are not in the tab.
-- Nobody is notified about travel changes.
+- Nobody is notified about travel changes made on this tab.
 
 ## Testing
 

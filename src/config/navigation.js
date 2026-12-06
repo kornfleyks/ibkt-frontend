@@ -1,4 +1,4 @@
-import { DashboardIcon, PetsIcon, AssignmentIcon, VolunteerActivismIcon, FavoriteIcon, CheckCircleIcon, GroupIcon, HistoryIcon, SettingsIcon, ChatBubbleOutlineIcon, LinkIcon, PersonIcon, SecurityIcon } from "../components/icons";
+import { DashboardIcon, PetsIcon, AssignmentIcon, VolunteerActivismIcon, FlightTakeoffIcon, FavoriteIcon, CheckCircleIcon, GroupIcon, HistoryIcon, SettingsIcon, ChatBubbleOutlineIcon, LinkIcon, PersonIcon, SecurityIcon } from "../components/icons";
 
 // The left menu, in the order of the journey of a cat (client, 2 Dec 2026), in three
 // groups with a small label above each. An item without a group (the Dashboard) comes
@@ -69,6 +69,14 @@ export const navigationItems = [
         icon: VolunteerActivismIcon,
         group: "journey",
         roles: ["Admin", "Volunteer"]
+    },
+    {
+        // Flights (client brief, 30 Nov 2026, section 5): Mia plans a flight for several cats.
+        title: "Flights",
+        path: "/flights",
+        icon: FlightTakeoffIcon,
+        group: "journey",
+        roles: ["Admin"]
     },
     {
         title: "Tasks",

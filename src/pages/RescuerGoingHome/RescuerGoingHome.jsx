@@ -3,6 +3,7 @@ import { Link as RouterLink, useParams } from "react-router-dom";
 import { Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Stack, TextField, Typography } from "@mui/material";
 
 import ListEditor from "../../components/GoingHome/ListEditor";
+import FlightCountdown from "../../components/GoingHome/FlightCountdown";
 import useDateFormat from "../../hooks/useDateFormat";
 import { CRATE_TRAINING_GUIDANCE, LIST_STATUS } from "../../constants/goingHome";
 import { confirmGoingHomeList, getGoingHome, saveGoingHomeList, sendListToFoster, startCrateTraining } from "../../services/GoingHomeService";
@@ -142,6 +143,8 @@ function RescuerGoingHome() {
           ))}
         </Stack>
       </Section>
+
+      <FlightCountdown catId={id} catName={view.catName} />
 
       <Section title="Crate training">
         <Stack spacing={1.5}>

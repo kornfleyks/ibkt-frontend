@@ -704,7 +704,7 @@ await transaction(async (run) => {
   // The going-home list link for a foster (server/goingHome/): one for each cat of the application.
   await run("alter table applicant_links add column if not exists cat_id bigint");
   await run("alter table applicant_links drop constraint if exists applicant_links_purpose_check");
-  await run("alter table applicant_links add constraint applicant_links_purpose_check check (purpose in ('form2', 'video', 'referee', 'goinghome', 'contract'))");
+  await run("alter table applicant_links add constraint applicant_links_purpose_check check (purpose in ('form2', 'video', 'referee', 'goinghome', 'contract', 'flightdate', 'collection', 'dropoff'))");
 
   // The adoption contract of an application (server/contracts/, docs/contracts.md): one row for each draft or final
   // contract, with the agreed text, the law and the fee, and for a final contract the adopter's signature. App-only.
@@ -759,6 +759,86 @@ await transaction(async (run) => {
     updated_at timestamptz not null default now()
   )`);
   await run("create index if not exists going_home_application on going_home (application_id)");
+
+  // Flights (server/flights/, docs/flights.md): a flight groups the cats that travel together, and the rest is what each
+  // cat needs for it. App-only. A cat is on one flight at a time, or waits (flight_id null) after somebody said no to the date.
+  await run(`create table if not exists flights (
+    id bigserial primary key,
+    kind text not null check (kind in ('consolidated', 'ad_hoc')),
+    name text not null,
+    flight_date date,
+    arrival_date date,
+    agent text,
+    flight_number text,
+    departure_airport text,
+    arrival_airport text,
+    tracker_url text,
+    notes text,
+    status text not null default 'planning' check (status in ('planning', 'dates_sent', 'booked', 'departed', 'landed', 'cancelled')),
+    created_by_id text,
+    created_by_name text,
+    dates_sent_at timestamptz,
+    booked_at timestamptz,
+    departed_at timestamptz,
+    landed_at timestamptz,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+  )`);
+  await run(`create table if not exists flight_cats (
+    cat_id bigint primary key,
+    application_id bigint not null,
+    flight_id bigint references flights (id) on delete set null,
+    state text not null default 'on_flight' check (state in ('on_flight', 'waiting')),
+    waiting_reason text,
+    waiting_since timestamptz,
+    guide_sent_at timestamptz,
+    briefing_sent_at timestamptz,
+    dropoff_at timestamptz,
+    dropoff_by text,
+    details_sent_at timestamptz,
+    departed_sent_at timestamptz,
+    landed_sent_at timestamptz,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+  )`);
+  await run("create index if not exists flight_cats_flight on flight_cats (flight_id)");
+  await run("create index if not exists flight_cats_application on flight_cats (application_id)");
+  // One row for each cat and person asked about the proposed date. answer is null until they tap yes or no.
+  await run(`create table if not exists flight_confirmations (
+    cat_id bigint not null,
+    party text not null check (party in ('adopter', 'rescuer', 'foster')),
+    flight_id bigint not null,
+    email text,
+    name text,
+    sent_at timestamptz,
+    answer text check (answer in ('yes', 'no')),
+    answered_at timestamptz,
+    primary key (cat_id, party)
+  )`);
+  // How the adopter will collect the cat (Form E): one for each application.
+  await run(`create table if not exists travel_collection (
+    application_id bigint primary key,
+    region text not null check (region in ('england', 'scotland')),
+    choice text,
+    note text,
+    sent_at timestamptz,
+    answered_at timestamptz,
+    updated_at timestamptz not null default now()
+  )`);
+  // The rescuer's countdown to the flight: one row for each cat.
+  await run(`create table if not exists travel_prep (
+    cat_id bigint primary key,
+    application_id bigint not null,
+    vet_check text check (vet_check in ('done', 'skipped')),
+    vet_check_at timestamptz,
+    crate_delivered_at timestamptz,
+    ministry_checked_at timestamptz,
+    bringer text check (bringer in ('rescuer', 'foster', 'agent')),
+    reminders_sent integer not null default 0,
+    last_reminder_at timestamptz,
+    flagged_at timestamptz,
+    updated_at timestamptz not null default now()
+  )`);
 
   // What Oriel's calls to the Claude API used, for each day, provider and
   // model (aiUsage/store.js), shown on the App Settings page. App-only.
@@ -962,7 +1042,7 @@ await transaction(async (run) => {
   // Reachable only by this server's connection; Supabase's public API
   // (anon / authenticated keys) gets nothing without policies. Every app table
   // is listed here, so add a new table to this list when creating it.
-  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "cat_form_checkins", "applicant_links", "adoption_contracts", "going_home", "cat_website_listings", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "application_withdrawals", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
+  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "cat_form_checkins", "applicant_links", "adoption_contracts", "going_home", "flights", "flight_cats", "flight_confirmations", "travel_collection", "travel_prep", "cat_website_listings", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "application_withdrawals", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
     await run(`alter table if exists ${ident(table)} enable row level security`);
   }
 });

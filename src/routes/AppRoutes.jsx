@@ -8,6 +8,11 @@ import Cats from "../pages/Cats";
 import Adopters from "../pages/Adopters";
 import ActiveApplications from "../pages/ActiveApplications";
 import Adoptions from "../pages/Adoptions";
+import Flights from "../pages/Flights/Flights";
+import FlightDetail from "../pages/Flights/FlightDetail";
+import FlightDatePage from "../pages/ApplicantLinks/FlightDatePage";
+import CollectionPage from "../pages/ApplicantLinks/CollectionPage";
+import DropOffPage from "../pages/ApplicantLinks/DropOffPage";
 import AdoptionDetail from "../pages/Adoptions/AdoptionDetail";
 import Matching from "../pages/Matching";
 import Tasks from "../pages/Tasks";
@@ -75,6 +80,9 @@ function AppRoutes() {
         <Route path="/home-video/:code" element={<HomeVideoPage />} />
         <Route path="/going-home/:code" element={<GoingHomePage />} />
         <Route path="/contract/:code" element={<ContractPage />} />
+        <Route path="/flight-date/:code" element={<FlightDatePage />} />
+        <Route path="/collection/:code" element={<CollectionPage />} />
+        <Route path="/drop-off/:code" element={<DropOffPage />} />
         <Route path="/rescuer/login" element={<RescuerLogin />} />
         <Route path="/rescuer/set-password" element={<RescuerSetPassword />} />
         <Route path="/become-a-foster" element={<BecomeFoster />} />
@@ -282,6 +290,28 @@ function AppRoutes() {
             <ProtectedRoute roles={["Admin", "Volunteer"]}>
               <AppLayout>
                 <Adoptions />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/flights"
+          element={
+            <ProtectedRoute roles={["Admin"]}>
+              <AppLayout>
+                <Flights />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/flights/:id"
+          element={
+            <ProtectedRoute roles={["Admin"]}>
+              <AppLayout>
+                <FlightDetail />
               </AppLayout>
             </ProtectedRoute>
           }

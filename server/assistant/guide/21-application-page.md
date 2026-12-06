@@ -102,7 +102,7 @@ When a referee answers through the link Oriel emailed, "References submitted" is
 
 ### Travel
 
-The "Travel" tab holds the travel plan for the cat. See the section "Travel" below.
+The "Travel" tab holds the travel plan for the cat. See the section "Travel" below. It also shows a read-only "Flight" card: the flight the adoption is on, where the adopter, the Rescue Partner and the foster stand on the proposed date, the adopter's collection choice and what is still missing. Flights are planned on the "Flights" page by an Admin.
 
 ### Contracts
 

@@ -3,6 +3,7 @@ import { Alert, CircularProgress, Stack } from "@mui/material";
 import SectionCard from "../../../Common/SectionCard";
 import StartTravel from "./StartTravel";
 import GoingHomeCard from "./GoingHomeCard";
+import FlightCard from "./FlightCard";
 import TravelFields from "./TravelFields";
 import { getApplicationTravel, updateTravel } from "../../../../services/TravelService";
 
@@ -70,6 +71,7 @@ function TravelTab({ application }) {
     return (
       <Stack spacing={3}>
         {error ? <Alert severity="error">{error}</Alert> : <StartTravel applicationId={application.id} onStarted={(data) => setRecord(data.record)} />}
+        <FlightCard application={application} />
         <GoingHomeCard application={application} />
       </Stack>
     );
@@ -86,6 +88,8 @@ function TravelTab({ application }) {
           <TravelFields record={record} save={save} linkedCats={linkedCats} />
         </Stack>
       </SectionCard>
+
+      <FlightCard application={application} />
 
       <GoingHomeCard application={application} />
     </Stack>

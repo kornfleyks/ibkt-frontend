@@ -28,6 +28,9 @@ export const TRAVEL_FIELDS = {
   departureAirport: { column: C.DEPARTURE_AIRPORT, write: "text" },
   arrivalAirport: { column: C.ARRIVAL_AIRPORT, write: "text" },
   travelNotes: { column: C.TRAVEL_NOTES, write: "longText" },
+  // How the adopter collects the cat (flights/, the collection form). Set by the app, not shown on the Travel tab.
+  collectionMethod: { column: C.COLLECTION_METHOD, write: "status" },
+  otherCollectionMethod: { column: C.OTHER_COLLECTION_METHOD, write: "text" },
 };
 
 // Set only when the record is created (the application and its cat).
