@@ -178,7 +178,7 @@ function Dashboard() {
 
     return (
 
-    <>
+    <Stack spacing={3}>
 
         <PageHeader
             title="Dashboard"
@@ -281,9 +281,6 @@ function Dashboard() {
         <Grid
             container
             spacing={3}
-            sx={{
-                mt: 1
-            }}
         >
 
 
@@ -391,7 +388,7 @@ function Dashboard() {
             />
         )}
 
-    </>
+    </Stack>
 
 );
 
