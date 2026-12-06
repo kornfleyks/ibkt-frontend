@@ -9,7 +9,7 @@ Open questions, kept so they are asked once and not forgotten. Remove a line whe
 
 **For the user (decisions I am waiting for)**
 - PDF transcripts: add a PDF text library (a new dependency), or keep PDFs as "save as Word or paste the text"? Word (.docx) is already read.
-- Adoption fee: add a fee to the cat or to the match so the Call 2 pack can show it (changes the cat record)? Today the pack shows the application's Adoption Fee, which exists only after a contract is issued.
+- Adoption fee: decided 2026-12-06 that the contract has one fee for the application, also for two cats, typed when the contract is made and kept on the application's Adoption Fee. The Call 2 pack still shows it only after a contract exists. Whether to add a fee earlier (on the cat or the match) is not decided.
 - Replies to applicant emails landing on the record: build the Mailgun inbound route (needs a setting in the Mailgun account)?
 - Call 1 booking: the user asked whether the individual Calendly link works as `IBKT_BOOKING_URL`. Answered: it works but is one person's calendar and a 60 minute event. Not yet decided whether to use it for now (the "Book Call 1" email says about 30 minutes and would need changing to 60). The user must add the setting on Render and in the local `.env` (I cannot read or edit `.env`, and my edit of `.env.example` was blocked by the permission system).
 - Commit and push of the last documentation changes (roles guide, server README, three older docs) was offered and not answered.
@@ -17,6 +17,7 @@ Open questions, kept so they are asked once and not forgotten. Remove a line whe
 - Earlier, still open: the open findings of the first security review (Admin bypass `POST /api/admin/rescuers` and `/resend-link`, medium, and low items), the Cat ID reset before real cats move in (delete test cats, restart `cat_code_seq`, needs approval), deleting the test Wix requests ("bill kifo", "test 1", Mia's tests, duplicate Sara Capesciotti, needs approval), and whether the listing check should require every Form B medical and personality field and whether "Ask Queenie" on the advert is Mia only.
 
 **For Mia (through the user)**
+- Read and approve the contract wording in `server/contracts/terms.js` (copied from Jotform, with the spelling slips of the original kept). Confirm who signs for IBKT (a typed name and date today), the agency phone and address for the contract, and that England and Wales and Scotland are the only laws needed (Northern Ireland, USA and UAE are not covered).
 - Choose the booking tool for Call 1: Calendly team plan or Google Business Standard (the second also allows Google Meet transcripts to be fetched automatically).
 - Approve all draft wording: Form 1, Form 2 (UK and UAE), the referee form, the applicant and referee emails (including decline, adopted elsewhere and fostering), the privacy notice, the cat form emails and the check-in emails.
 - Give her own standard questions for Ask Queenie (`server/aiReview/standardQuestions.md` holds a placeholder list of ten).

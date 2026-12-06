@@ -95,24 +95,12 @@ async function logFileActivity(actor, applicationId, description, raw) {
   });
 }
 
-async function uploadContract(req) {
-  const applicationId = req.params.id;
-  const file = req.file;
-  const documentTypeKey = req.body?.documentType;
-  const note = typeof req.body?.note === "string" ? req.body.note.trim() : "";
-  const documentType = Object.hasOwn(CONTRACT_DOCUMENT_TYPES, documentTypeKey ?? "") ? CONTRACT_DOCUMENT_TYPES[documentTypeKey] : null;
+// Stores a contract file on the application and sets the status of its type to "Yes". `file` is { buffer | path, mimetype,
+// originalname, size }. Used by the upload route and by the contracts that Oriel makes (contracts/routes.js).
+export async function storeContractFile({ applicationId, file, documentTypeKey, note = "", actor, uploader }) {
+  const documentType = CONTRACT_DOCUMENT_TYPES[documentTypeKey];
 
-  if (!file) throw new InputError("A file is required.");
-  if (!documentType) throw new InputError("Pick a document type.");
-  if (note.length > CONTRACT_NOTE_MAX_LENGTH) throw new InputError(`Notes can be at most ${CONTRACT_NOTE_MAX_LENGTH} characters.`);
-
-  const actor = actorOf(req);
-  const contract = await uploadItemFile(CONTRACT_COLUMN, applicationId, {
-    file,
-    documentType: documentTypeKey,
-    note,
-    uploader: { id: String(req.user.sub), name: actor.name, role: req.user.role },
-  });
+  const contract = await uploadItemFile(CONTRACT_COLUMN, applicationId, { file, documentType: documentTypeKey, note, uploader });
 
   logFileActivity(actor, applicationId, `${actor.name} uploaded ${documentType.label.toLowerCase()} "${file.originalname}"`, {
     applicationId,
@@ -130,6 +118,22 @@ async function uploadContract(req) {
   }
 
   return { contract, statusChanges };
+}
+
+async function uploadContract(req) {
+  const applicationId = req.params.id;
+  const file = req.file;
+  const documentTypeKey = req.body?.documentType;
+  const note = typeof req.body?.note === "string" ? req.body.note.trim() : "";
+  const documentType = Object.hasOwn(CONTRACT_DOCUMENT_TYPES, documentTypeKey ?? "") ? CONTRACT_DOCUMENT_TYPES[documentTypeKey] : null;
+
+  if (!file) throw new InputError("A file is required.");
+  if (!documentType) throw new InputError("Pick a document type.");
+  if (note.length > CONTRACT_NOTE_MAX_LENGTH) throw new InputError(`Notes can be at most ${CONTRACT_NOTE_MAX_LENGTH} characters.`);
+
+  const actor = actorOf(req);
+
+  return storeContractFile({ applicationId, file, documentTypeKey, note, actor, uploader: { id: String(req.user.sub), name: actor.name, role: req.user.role } });
 }
 
 async function deleteContract(req) {

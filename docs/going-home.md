@@ -1,6 +1,6 @@
 # Going Home
 
-Status: built 2026-12-06 for section 4 of Mia's 30 Nov 2026 brief (rows 4.2 to 4.5). The rules, the database layer, the emails and the routes were tested with fake ids, and the routes that need a real Rescue Partner login were not run. The screens have not been tried in a browser. Row 4.1, the contracts, is not built yet.
+Status: built 2026-12-06 for section 4 of Mia's 30 Nov 2026 brief (rows 4.2 to 4.5). The rules, the database layer, the emails and the routes were tested with fake ids, and the routes that need a real Rescue Partner login were not run. The screens have not been tried in a browser. Row 4.1, the contracts, is in docs/contracts.md.
 
 ## What it does
 
@@ -64,6 +64,5 @@ Templates in `server/mail/applicantEmails.js`: approved, paid, flight, departed,
 
 ## Not built
 
-- Contracts (4.1): decided to copy the terms from the Jotform contract forms, sign in Oriel with a typed signature, and type the fee when generating. Next slice.
 - Form E, the adopter's collection choice, which the forms document sends with the flight details.
 - Chasing the foster who has not filled in the list (the Rescue Partner sends the link again).

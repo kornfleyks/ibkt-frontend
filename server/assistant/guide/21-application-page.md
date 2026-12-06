@@ -106,12 +106,13 @@ The "Travel" tab holds the travel plan for the cat. See the section "Travel" bel
 
 ### Contracts
 
-The "Contracts" tab has two cards.
+The "Contracts" tab has three cards. The first is "Adoption contract", where the contract is made and sent.
 
+- "Adoption contract" makes the Pet Adoption Agreement from the application and the matched cat or cats, once the application is approved. Choose the law (England and Wales or Scotland, suggested from the address), type the adoption fee in pounds (one fee, also for two cats) and click "Preview" to check the PDF. "Make and send the draft" emails the adopter a draft marked DRAFT to read, and it cannot be signed. After the draft was sent, "Make and send the final contract" emails the final contract signed for IBKT in your name, with a button that opens it online. The adopter types their full name and agrees, and Oriel keeps the signed PDF and emails them a copy. The card shows three steps: draft sent, final contract sent, signed by the adopter. If the card says the bank details are not set on the server, ask the administrator to add them. The fee is saved on the application.
 - "Contract status" shows three items with a Yes or No: "Draft Contract Generated", "Final Contract Sent" and "Signed Contract Received".
 - "Contract files" lists the uploaded contract files. Click "Upload files" to add files and choose a type for each: "Draft contract", "Final contract (sent)", "Signed contract" or "Other".
 
-Uploading a file of the first three types sets the matching status to Yes. Deleting a file does not change a status. When files of more than one type exist, chips such as "All" let you filter the list.
+Uploading a file of the first three types sets the matching status to Yes. The contracts that Oriel makes are stored here too. Deleting a file does not change a status. When files of more than one type exist, chips such as "All" let you filter the list.
 
 ### Payments
 

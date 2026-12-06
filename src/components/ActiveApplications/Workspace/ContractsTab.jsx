@@ -15,6 +15,7 @@ import BooleanStatus from "../../Common/BooleanStatus";
 import FileDetailsRow from "../../Common/Files/FileDetailsRow";
 import UploadFilesDialog from "../../Common/Files/UploadFilesDialog";
 import ConfirmDeleteFileDialog from "../../Common/Files/ConfirmDeleteFileDialog";
+import AdoptionContractCard from "./AdoptionContractCard";
 import { getContracts, uploadContract, deleteContract } from "../../../services/ContractsService";
 import { CONTRACT_DOCUMENT_TYPES } from "../../../constants/contractDocumentTypes";
 
@@ -36,6 +37,7 @@ function ContractsTab({ application, onApplicationChange }) {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,7 +64,7 @@ function ContractsTab({ application, onApplicationChange }) {
     return () => {
       cancelled = true;
     };
-  }, [application.id]);
+  }, [application.id, reloadKey]);
 
   function handleUploaded({ contract, statusChanges }) {
     if (contract) {
@@ -96,6 +98,14 @@ function ContractsTab({ application, onApplicationChange }) {
 
   return (
     <Stack spacing={3}>
+      <AdoptionContractCard
+        application={application}
+        onChanged={(fields) => {
+          onApplicationChange(fields);
+          setReloadKey((key) => key + 1);
+        }}
+      />
+
       <SectionCard title="Contract status">
         <Stack>
           {STATUS_TYPES.map((type) => (

@@ -32,6 +32,7 @@ import Form2Page from "../pages/ApplicantLinks/Form2Page";
 import ReferencePage from "../pages/ApplicantLinks/ReferencePage";
 import HomeVideoPage from "../pages/ApplicantLinks/HomeVideoPage";
 import GoingHomePage from "../pages/ApplicantLinks/GoingHomePage";
+import ContractPage from "../pages/ApplicantLinks/ContractPage";
 import RescuerGoingHome from "../pages/RescuerGoingHome";
 import RescuerLogin from "../pages/RescuerLogin";
 import RescuerSetPassword from "../pages/RescuerSetPassword";
@@ -73,6 +74,7 @@ function AppRoutes() {
         <Route path="/reference/:code" element={<ReferencePage />} />
         <Route path="/home-video/:code" element={<HomeVideoPage />} />
         <Route path="/going-home/:code" element={<GoingHomePage />} />
+        <Route path="/contract/:code" element={<ContractPage />} />
         <Route path="/rescuer/login" element={<RescuerLogin />} />
         <Route path="/rescuer/set-password" element={<RescuerSetPassword />} />
         <Route path="/become-a-foster" element={<BecomeFoster />} />

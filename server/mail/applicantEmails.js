@@ -219,6 +219,31 @@ const TEMPLATES = {
     button: { label: "Give your reference", url },
     after: ["If you would rather not, just reply to this email and tell us, so we can let the applicant know."],
   }),
+  // The adoption contract (docs/contracts.md): the draft to read, the final to read and sign online, and the signed copy.
+  // They carry the PDF, so they are sent by the contract routes and are not in the staff's list of templates.
+  contractDraft: ({ first, cats, message }) => ({
+    subject: "Your draft adoption contract",
+    paragraphs: [
+      `Hi ${first},`,
+      `We are delighted that your adoption of ${cats} has been approved. Attached is a draft of the adoption contract, so you can read it before anything is signed.`,
+      "Please read it carefully and reply to this email if you have any questions. This is a draft and there is nothing to sign yet. When you are happy with it, we will send the final contract for you to sign online.",
+      ...messageParagraphs(message),
+    ],
+  }),
+  contractFinal: ({ first, cats, url, message }) => ({
+    subject: "Your adoption contract to sign",
+    paragraphs: [
+      `Hi ${first},`,
+      `Your final adoption contract for ${cats} is attached, and you can read and sign it online with the button below.`,
+      ...messageParagraphs(message),
+    ],
+    button: { label: "Read and sign your contract", url },
+    after: ["Signing takes a minute: you type your full name and confirm that you agree. We will email you a signed copy straight away. The link works for 30 days. If it runs out, reply to this email and we will send a new one."],
+  }),
+  contractSigned: ({ first, cats }) => ({
+    subject: "Your signed adoption contract",
+    paragraphs: [`Hi ${first},`, `Thank you for signing the adoption contract for ${cats}. Your signed copy is attached. Please keep it safe.`],
+  }),
   applicantReminder: ({ first, kind, url }) => ({
     subject: kind === "video" ? "A reminder: your home video" : "A reminder: your adoption details",
     paragraphs: [
@@ -239,6 +264,7 @@ const PATHS = {
   references: (code) => `/apply/details/${encodeURIComponent(code)}`,
   refereeRequest: (code) => `/reference/${encodeURIComponent(code)}`,
   refereeReminder: (code) => `/reference/${encodeURIComponent(code)}`,
+  contractFinal: (code) => `/contract/${encodeURIComponent(code)}`,
   applicantReminder: (code, extra) => (extra?.kind === "video" ? `/home-video/${encodeURIComponent(code)}` : `/apply/details/${encodeURIComponent(code)}`),
 };
 
@@ -256,7 +282,7 @@ export function applicantEmailContent(template, fields, signedBy) {
 // Sends one email. `fields.code` is the link's code for the templates that carry a link, or `fields.url` is
 // given for a booking link. `actor` is the volunteer who sent it: their first name is the sender name and the
 // sign-off. Resolves to { status, error? }.
-export async function sendApplicantEmail({ template, applicationId, to, fields, actor = null }) {
+export async function sendApplicantEmail({ template, applicationId, to, fields, actor = null, attachments = undefined }) {
   const first = emailName(fields.first ?? fields.refereeFirst ?? "there", 40);
   let url = fields.url ?? null;
 
@@ -279,7 +305,7 @@ export async function sendApplicantEmail({ template, applicationId, to, fields, 
   return sendOrLog(
     `applicant_${template}`,
     `Applicant email (${template})`,
-    { to, subject: content.subject, text: content.text, html: content.html, fromName: actor?.firstName ?? null },
+    { to, subject: content.subject, text: content.text, html: content.html, fromName: actor?.firstName ?? null, attachments },
     { userName: first, actorId: actor?.id, actorName: actor?.name, target: target(applicationId) },
   );
 }

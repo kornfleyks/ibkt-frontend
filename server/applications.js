@@ -116,8 +116,8 @@ export const APPLICATION_FIELDS = {
   paymentRequired: { column: A.PAYMENT_REQUIRED },
   paymentStatus: { column: A.PAYMENT_STATUS, write: "status" },
   paymentDate: { column: A.PAYMENT_DATE, write: "date" },
-  // Read-only here: set by the contract import (jotform/contract/handler.js).
-  adoptionFee: { column: A.ADOPTION_FEE },
+  // Set by the contract import (jotform/contract/handler.js) and by the contract that Oriel makes (contracts/routes.js).
+  adoptionFee: { column: A.ADOPTION_FEE, write: "text" },
   internalNotes: { column: A.INTERNAL_NOTES, write: "longText" },
   // Which Jotform form / submission each part came from. Read-only here:
   // only the Jotform handlers (server/jotform/) set them.

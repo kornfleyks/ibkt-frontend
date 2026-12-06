@@ -84,7 +84,7 @@ Run `node scripts/databaseSchema.js` once on each database. It creates `applicat
 
 ## After the approval
 
-The going-home side of an adopted cat is in docs/going-home.md: the rescuer checklist with its reminders, crate training and the going-home list. The adopter milestone emails (adoption approved, fee received, flight date confirmed, on the way, landed) are templates of the "Email applicant" dialog with an optional personal note, suggested from the application and the Travel record and never sent automatically.
+The adoption contract (a draft to read, then a final contract the adopter signs online) is in docs/contracts.md. The going-home side of an adopted cat is in docs/going-home.md: the rescuer checklist with its reminders, crate training and the going-home list. The adopter milestone emails (adoption approved, fee received, flight date confirmed, on the way, landed) are templates of the "Email applicant" dialog with an optional personal note, suggested from the application and the Travel record and never sent automatically.
 
 ## Security review of 6194247
 
