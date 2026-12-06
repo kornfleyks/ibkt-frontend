@@ -37,6 +37,7 @@ export function buildWebsitePayload(cat, version) {
     },
     dateOfBirth: text(cat.dateOfBirth) || null,
     bondedWithIds: cat.bondedWithIds ?? [],
+    bondedWith: text(cat.bondedWith) || null,
     photos: (cat.photos ?? []).map(({ assetId, name }) => ({ assetId: String(assetId), name })),
     videos: (cat.videos ?? []).map(({ assetId, name }) => ({ assetId: String(assetId), name })),
     // Never part of what is posted: the internal notes of the advert.

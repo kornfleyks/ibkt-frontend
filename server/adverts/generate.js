@@ -30,6 +30,7 @@ const INSTRUCTION_LIMIT = 1000;
 // location and the microchip number are never sent, nor the names of people.
 const SENT_FIELDS = [
   ["name", "Name"],
+  ["bondedWith", "Bonded with (cats this cat is adopted together with)"],
   ["gender", "Sex"],
   ["breed", "Breed"],
   ["colour", "Colour"],
@@ -143,6 +144,7 @@ Rules for this system
 - Only the details between the tags are known. A detail that is not there is unknown. Never write that a cat is not vaccinated, not neutered or not tested because nothing was recorded: leave it out, and put it in the internal notes.
 - Never use the name of any person, a place where the cat is now, a contact detail, a microchip number or an amount of money.
 - The closing invitation invites the reader to apply for the cat through IBKT's pre-adoption form. Neither it nor the front window copy ever suggests meeting the cat first.
+- When the details say the cat is bonded with another cat, the cats are adopted together. The advert says so plainly in the front window copy and in the profile, names the partner (a cat's name is not a person's name) and never presents the cat as available alone. Do not describe the partner's own story or health, because the partner has its own advert. In the "Other cats" line, say the cat needs to stay with its bonded partner.
 - A "[a person]" in the details marks a name that was taken out. Never repeat it, never guess the name, and do not mention that a name was removed.
 - Never use em dashes, en dashes, emojis or Oxford commas.`;
 

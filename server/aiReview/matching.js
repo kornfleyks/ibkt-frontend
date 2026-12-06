@@ -4,6 +4,7 @@ import { HttpError } from "../httpAnswer.js";
 import { InputError } from "../database/boardRecords.js";
 import { isDatabaseEnabled } from "../database/db.js";
 import { listCats } from "../cats.js";
+import { buildBondedGroups } from "../../src/utils/bondedGroups.js";
 import { redactNames } from "../adverts/rules.js";
 import { logActivity, getItemName } from "../activityLog.js";
 import { recordAiUsage } from "../aiUsage/store.js";
@@ -69,6 +70,31 @@ function allowed(userId) {
   return true;
 }
 
+const isFree = (cat) => cat.status === CAT_STATUS.ADOPTION_READY && !cat.linkedAdopterId;
+
+// A candidate is a single cat, or a whole bonded group, because bonded cats are adopted together. A group is a
+// candidate only when every cat of it is ready for a home and not promised to someone, as in the match dialog.
+// `id` is the first cat of the group (the answer's catId), `catIds` all of its cats.
+export function candidatesFrom(cats) {
+  return buildBondedGroups(cats)
+    .filter((group) => group.cats.every(isFree))
+    .slice(0, MAX_CATS)
+    .map((group) => {
+      const [first] = group.cats;
+
+      if (group.cats.length === 1) return { id: String(first.id), catIds: [String(first.id)], name: first.name, details: catDetailsForMatching(first) };
+
+      const members = group.cats.map((cat) => `Cat ${cat.name}:\n${catDetailsForMatching(cat)}`).join("\n\n");
+
+      return {
+        id: String(first.id),
+        catIds: group.cats.map((cat) => String(cat.id)),
+        name: group.cats.map((cat) => cat.name).join(" & "),
+        details: `A bonded group of ${group.cats.length} cats. They must be adopted together, never one without the others.\n\n${members}`,
+      };
+    });
+}
+
 // The AI's answer, checked: only candidate ids, text of bounded length, at most three, no repeats.
 export function checkShortlist(output, candidates) {
   if (!output || !Array.isArray(output.shortlist)) throw new Error("The AI answered in the wrong shape.");
@@ -86,6 +112,7 @@ export function checkShortlist(output, candidates) {
     seen.add(catId);
     shortlist.push({
       catId,
+      catIds: byId.get(catId).catIds ?? [catId],
       catName: byId.get(catId).name,
       reason: entry.reason.trim().slice(0, 800),
       watchOut: typeof entry.watchOut === "string" ? entry.watchOut.trim().slice(0, 500) : "",
@@ -107,11 +134,7 @@ export async function matchShortlist({ applicationId, actor, userId }) {
   if (!application) throw new HttpError(404, "Application not found.");
   if (!allowed(String(userId))) throw new InputError("You have asked for a lot of shortlists in the last hour. Please try again later.");
 
-  // Ready for a home and not already promised to someone.
-  const candidates = (await listCats())
-    .filter((cat) => cat.status === CAT_STATUS.ADOPTION_READY && !cat.linkedAdopterId)
-    .slice(0, MAX_CATS)
-    .map((cat) => ({ id: String(cat.id), name: cat.name, details: catDetailsForMatching(cat) }));
+  const candidates = candidatesFrom(await listCats());
 
   if (candidates.length === 0) return { shortlist: [], note: "No cat is ready for a home and free right now.", mock: aiProviderName() === "mock" };
 
@@ -144,7 +167,7 @@ export async function matchShortlist({ applicationId, actor, userId }) {
       kind: "match_shortlist",
       provider: provider.name,
       model: result.model,
-      input: { candidates: candidates.map((cat) => cat.id) },
+      input: { candidates: candidates.flatMap((cat) => cat.catIds) },
       output: checked,
       by: { id: String(userId), name: actor.name, role: "" },
     })

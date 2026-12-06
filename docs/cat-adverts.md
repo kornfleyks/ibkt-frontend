@@ -46,7 +46,7 @@ Each new version is checked automatically (and "Check again" runs them again):
 
 Mia: when she approves an advert, it is posted to the website through the Wix API. That part is not researched yet, so nothing is posted. The groundwork:
 
-- Approving keeps the advert ready in `cat_website_listings` (one row for each cat, replaced by each approval, status `ready`). The payload (`buildWebsitePayload` in `server/adverts/website.js`) has the headline, the teaser (the front window copy), the full profile, the availability line, the facts line, the compatibility answers, the date of birth, the bonded cats and the names and asset ids of the photos and videos. It never has the internal notes.
+- Approving keeps the advert ready in `cat_website_listings` (one row for each cat, replaced by each approval, status `ready`). The payload (`buildWebsitePayload` in `server/adverts/website.js`) has the headline, the teaser (the front window copy), the full profile, the availability line, the facts line, the compatibility answers, the date of birth, the bonded cats (their ids and names) and the names and asset ids of the photos and videos. It never has the internal notes.
 - `GET /api/website-listings` (Admins) lists what is ready.
 - `server/website/publish.js` has `publishListing`, which throws "not set up yet". Nothing calls it. When the Wix side is known, it posts one listing and the caller sets the status to `published` or `failed`.
 - Not in the payload because Oriel does not hold them yet: the page address (slug), the age band, "can go to" and "special needs". They come with the move of the real cats (brief item 2.5).

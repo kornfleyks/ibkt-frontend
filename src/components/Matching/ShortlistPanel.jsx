@@ -48,6 +48,7 @@ function ShortlistPanel({ applicationId, disabled, isAvailable, onChoose }) {
               <Stack direction="row" spacing={1} sx={{ alignItems: "center", justifyContent: "space-between" }}>
                 <Typography variant="subtitle2">
                   {index + 1}. {entry.catName}
+                  {entry.catIds?.length > 1 ? " (bonded, go together)" : ""}
                 </Typography>
                 <Button size="small" onClick={() => onChoose(entry.catId)} disabled={disabled || !isAvailable(entry.catId)}>
                   {isAvailable(entry.catId) ? "Choose" : "Not available now"}

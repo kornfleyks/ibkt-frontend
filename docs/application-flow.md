@@ -70,7 +70,7 @@ Emailed links are rows of `applicant_links` (`server/applicantLinks/store.js`): 
 
 - References review: "Review references with AI" on the References tab. It summarises what each referee said, flags mismatches with the application, the calls and the other referees, and drafts the Reference notes and outcome for a person to accept.
 - Brief for Mia: the "Brief for Mia" card on the Overview tab of an active application writes a short brief (who, the cat, what went well, open concerns, whether to approve). It is kept as a run and changes nothing on the application. The newest brief shows on the cards of the Ready for Mia tab.
-- Shortlist: "Ask Queenie for a shortlist" in the match dialog suggests up to 3 free, Adoption Ready cats with a reason and the point to check. It only suggests: a person selects the cat and confirms the match. Admins and the application's Case Owner may use it (the same people who see the application on the Matching page), 20 times an hour.
+- Shortlist: "Ask Queenie for a shortlist" in the match dialog suggests up to 3 free, Adoption Ready cats with a reason and the point to check. A bonded pair or group is one entry of the shortlist, judged for all its cats together, and it is a candidate only when every cat of it is Adoption Ready and free (`candidatesFrom` in `server/aiReview/matching.js`). It only suggests: a person selects the cat and confirms the match. Admins and the application's Case Owner may use it (the same people who see the application on the Matching page), 20 times an hour.
 - Match and Call 2 pack: the button on an application with a cat matched shows the adopter, the cat (with its live advert) and the call notes side by side, and the pack for Call 2: the fee, the nearest airports and travel, and the open points from Call 1. It copies as text. The fee is the application's Adoption Fee, which is only set when the contract is issued, so the pack says when it is not set yet.
 - All of these go through the AI provider setting (`AI_PROVIDER=claude`) with names, emails and phone numbers taken out, and never receive ID documents, referee names or contact details.
 
@@ -103,5 +103,4 @@ Known limits that were reviewed and kept: an applicant can name a friend as a re
 
 - The Call 1 booking itself (Google Business Standard or a Calendly team plan is Mia's choice) and pulling transcripts from Google Meet.
 - Replies to applicant emails landing on the record.
-- A joint choice when a bonded pair is matched: the shortlist lists bonded cats separately.
 - Reading PDF transcripts. A Word transcript (.docx) is read, and its text is redacted like any other (`server/aiReview/docxText.js`, no package added). A PDF is not read: taking its text out needs a library, and a PDF is never sent to Claude as a file because a file cannot be redacted. The review says which files it did not read.

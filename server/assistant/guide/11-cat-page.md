@@ -68,7 +68,7 @@ Click a file name to open it in a new browser tab. The files that a rescue partn
 
 ## Advert tab
 
-The Advert tab holds the advert for the cat, written in IBKT's profile format. An advert has a tagline, front window copy of 60 to 80 words, the full profile, and internal notes that are never published. Under the headline, the tab shows a line made from the cat's record: "Available for adoption anywhere in the UK", then age, sex, vaccination, neutering, microchip, FIV and FeLV. What is not recorded reads "to confirm", never "no".
+The Advert tab holds the advert for the cat, written in IBKT's profile format. A cat that is bonded with another cat keeps its own advert and approval, and the text says that the cat is adopted together with its partner and names the partner. Mia approves the advert of each cat of the pair. An advert has a tagline, front window copy of 60 to 80 words, the full profile, and internal notes that are never published. Under the headline, the tab shows a line made from the cat's record: "Available for adoption anywhere in the UK", then age, sex, vaccination, neutering, microchip, FIV and FeLV. What is not recorded reads "to confirm", never "no".
 
 Queenie writes the advert once the cat passes the listing check, so that it is written from complete details. Until then the tab says what is still needed. Nothing is published from Oriel.
 

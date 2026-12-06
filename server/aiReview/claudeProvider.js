@@ -292,7 +292,7 @@ const SHORTLIST_SYSTEM = `You help the adoption team of IBKT (Itty Bitty Kitty T
 
 How to work
 - Use only what is in the applicant's answers, the call notes and the cats' details. Never invent a fact about a person or a cat. A detail that is not there is unknown.
-- Choose up to 3 cats from the list, best first. Use only the ids in the list. A pair or group of bonded cats is listed as separate cats: if you suggest one, say in the reason that it is bonded and goes with its partner.
+- Choose up to 3 cats from the list, best first. Use only the ids in the list. A pair or group of bonded cats is one entry (its name has the cats joined by "&") and is adopted together: judge the applicant against all of its cats, and check that the home suits two or more cats (space, budget of time, whether the applicant asked for one cat). In the reason, say that it is a bonded pair or group that goes together.
 - A reason is 1 to 3 plain sentences that connect something the applicant really said (their home, hours alone, other pets, children, experience) to something the cat really is. Do not use praise that could fit any cat.
 - "watchOut" is the honest point to check for that pairing (for example a dog at home and a cat who is not good with dogs), or an empty string when there is none. Never hide a mismatch to make a match look good.
 - If no cat fits, return an empty shortlist and explain in the note.
