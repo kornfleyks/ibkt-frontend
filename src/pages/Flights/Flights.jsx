@@ -1,12 +1,17 @@
-import { useEffect, useState } from "react";
-import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link as RouterLink, useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Box, Button, Card, CardActionArea, CardContent, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from "@mui/material";
 
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/Common/SectionCard";
 import StatusTag from "../../components/Common/StatusTag";
+import SearchField from "../../components/Common/SearchField";
+import OrderByDateField from "../../components/Common/OrderByDateField";
+import useCreationOrder from "../../hooks/useCreationOrder";
 import useDateFormat from "../../hooks/useDateFormat";
 import { FLIGHT_KIND_LABEL } from "../../constants/flights";
+import { sortByCreationDate } from "../../utils/creationOrder";
+import { searchText } from "../../utils/searchText";
 import { createFlight, getFlights } from "../../services/FlightsService";
 
 const TONE = { planning: "butter", dates_sent: "lavender", booked: "sage", departed: "sage", landed: "gold", cancelled: "peach" };
@@ -65,6 +70,32 @@ function Flights() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [newOpen, setNewOpen] = useState(false);
+  // Kept in the page address (?q= and ?sort=), like the other list pages.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get("q") ?? "";
+  const [sort, setSort] = useCreationOrder();
+
+  function setSearch(value) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+
+        if (value) next.set("q", value);
+        else next.delete("q");
+
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  const term = search.trim().toLowerCase();
+  const flights = useMemo(() => {
+    const matching = (data?.flights ?? []).filter((flight) => !term || searchText(flight).includes(term));
+
+    return sortByCreationDate(matching, sort);
+  }, [data, term, sort]);
+  const waiting = useMemo(() => (data?.waiting ?? []).filter((cat) => !term || searchText(cat).includes(term)), [data, term]);
 
   useEffect(() => {
     let cancelled = false;
@@ -98,10 +129,25 @@ function Flights() {
         </Stack>
       )}
 
-      {data && data.waiting.length > 0 && (
-        <SectionCard title={`Waiting for a later flight (${data.waiting.length})`}>
+      {data && data.flights.length > 0 && (
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+          <SearchField
+            id="flights-search"
+            size="small"
+            label="Search flights"
+            placeholder="Name, agent, flight number, airport, status..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            sx={{ flex: 1, maxWidth: { sm: 420 } }}
+          />
+          <OrderByDateField value={sort} onChange={setSort} />
+        </Stack>
+      )}
+
+      {data && waiting.length > 0 && (
+        <SectionCard title={`Waiting for a later flight (${waiting.length})`}>
           <Stack spacing={1.5}>
-            {data.waiting.map((cat) => (
+            {waiting.map((cat) => (
               <Box key={cat.catId}>
                 <Typography sx={{ fontWeight: 600 }}>
                   {cat.catName}{" "}
@@ -123,7 +169,9 @@ function Flights() {
 
       {data && data.flights.length === 0 && <Alert severity="info">No flights yet. Use New flight to plan the first one.</Alert>}
 
-      {data?.flights.map((flight) => (
+      {data && data.flights.length > 0 && flights.length === 0 && <Alert severity="info">{`No flights match "${search.trim()}".`}</Alert>}
+
+      {flights.map((flight) => (
         <Card key={flight.id}>
           <CardActionArea component={RouterLink} to={`/flights/${flight.id}`}>
             <CardContent>
