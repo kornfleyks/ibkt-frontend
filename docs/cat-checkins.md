@@ -21,4 +21,16 @@ On every cat that is no longer Intake, the partner has "Send an update". It make
 
 ## Not built
 
-For a bonded pair both cats update together (brief 2.7), and "needs review" is worked out from the cat's details, not set by the update. The wording of the emails is a draft for Mia.
+The wording of the emails is a draft for Mia.
+
+## Bonded pairs and groups
+
+A bonded group of 2 or 3 cats has one check-in (brief 2.7), kept under the cat with the lowest id, like its advert. The schedule asks only that cat, and the interval is the shortest of the group (14 days when any cat is under 7 months). The email, the form and Mia's card name the group ("Luca and Leo"), and the form says "are" instead of "is". When Mia accepts the update:
+- the news is added to the Special Notes of every cat of the group, with "for Luca and Leo" in the line;
+- every cat's update clock restarts;
+- new photos, videos and documents go to the lead cat;
+- the joint advert is redrafted once.
+
+## Needs review
+
+Accepting an update that changes what the advert mentions (health, behaviour or how the cat is) marks the live advert "needs review" at once, whether or not Queenie could write a new version. The mark is on the live row (`review_requested_at` and `review_reason` of `cat_advert_drafts`) and goes away when Mia approves the next version. The mark that compares the cat's details with the advert's hash still exists as well.

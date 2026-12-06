@@ -16,6 +16,7 @@ import { logActivity } from "../activityLog.js";
 import { changeCat, getCat, listCats, setUpdateFlag } from "../cats.js";
 import { recordReceived } from "../catUpdates/clockStore.js";
 import { redraftForUpdate } from "../adverts/generate.js";
+import { advertSubject } from "../adverts/group.js";
 import { notifySuperAdmins } from "../notifySuperAdmins.js";
 import { handle, PortalError, onlyInDatabase, ownCat, upload } from "../rescuerPortal/routes.js";
 import { createCheckIn, findByCode, getCheckIn, markOpened, submitAnswers, addPendingFile, listForReview, decide, countRecentOnDemand } from "./store.js";
@@ -70,11 +71,12 @@ async function openCheckIn(code) {
 
   if (!checkIn) throw new PortalError(GONE, 404);
 
-  const cat = await getCat(checkIn.catId);
+  const lead = await getCat(checkIn.catId);
 
-  if (!cat) throw new PortalError(GONE, 404);
+  if (!lead) throw new PortalError(GONE, 404);
 
-  return { checkIn, cat };
+  // A bonded group answers together: `cat` is the lead with the names of the whole group.
+  return { checkIn, cat: await advertSubject(lead) };
 }
 
 // One file for a check-in goes to the cat's pending column, not to its Photos, Videos or
@@ -121,7 +123,7 @@ async function storePendingFile({ cat, checkIn, kind, file }) {
 }
 
 // A line of the update for the cat's notes, or "" when the sender wrote nothing.
-function noteOf(checkIn) {
+function noteOf(checkIn, about = null) {
   const a = checkIn.answers ?? {};
   const parts = [
     a.howDoing && `How the cat is: ${a.howDoing}`,
@@ -134,7 +136,7 @@ function noteOf(checkIn) {
 
   const day = new Date(checkIn.answeredAt ?? Date.now()).toISOString().slice(0, 10).split("-").reverse().join("/");
 
-  return `Update of ${day}${checkIn.recipientName ? ` (from ${checkIn.recipientName})` : ""}: ${parts.join(" ")}`;
+  return `Update of ${day}${about ? ` for ${about}` : ""}${checkIn.recipientName ? ` (from ${checkIn.recipientName})` : ""}: ${parts.join(" ")}`;
 }
 
 // Moves the files of a check-in from the cat's pending column into its own columns.
@@ -169,56 +171,79 @@ async function movePendingFiles(cat, checkIn) {
   return moved;
 }
 
+// The name of a check-in's cat for Mia's list: "Luca and Leo" for a bonded group.
+function groupNameOf(catId, catOf) {
+  const cat = catOf.get(catId);
+
+  if (!cat) return "Unknown cat";
+
+  const others = (cat.bondedWithIds ?? []).map((id) => catOf.get(String(id))).filter(Boolean);
+
+  return [cat, ...others].map((member) => member.name).join(" and ");
+}
+
 // Writes an accepted check-in onto the cat. Resolves to the notes Mia is shown.
 export async function applyCheckIn(checkIn, actor) {
-  const cat = await getCat(checkIn.catId);
+  const lead = await getCat(checkIn.catId);
   const notes = [];
 
-  if (!cat) throw new PortalError("The cat of this update no longer exists.", 404);
+  if (!lead) throw new PortalError("The cat of this update no longer exists.", 404);
 
-  const note = noteOf(checkIn);
+  // A bonded group answers together (brief 2.7): the news goes onto every cat of it, the files to the lead cat, and the
+  // advert is redrafted once, as it is one advert.
+  const subject = await advertSubject(lead);
+  const members = subject.cats ?? [lead];
+  const group = Boolean(subject.cats);
+  const note = noteOf(checkIn, group ? subject.name : null);
 
   if (note) {
-    const current = cat.specialNotes && cat.specialNotes !== "N/A" ? cat.specialNotes : "";
+    for (const member of members) {
+      const current = member.specialNotes && member.specialNotes !== "N/A" ? member.specialNotes : "";
 
-    await changeCat(actor, cat.id, { specialNotes: [current, note].filter(Boolean).join("\n").slice(0, 4000) });
-    notes.push("The news was added to the cat's Special Notes.");
+      await changeCat(actor, member.id, { specialNotes: [current, note].filter(Boolean).join("\n").slice(0, 4000) });
+    }
+
+    notes.push(group ? `The news was added to the Special Notes of ${subject.name}.` : "The news was added to the cat's Special Notes.");
   }
 
-  const moved = await movePendingFiles(cat, checkIn);
+  const moved = await movePendingFiles(lead, checkIn);
 
-  if (moved) notes.push(`${moved} new file(s) were added to the cat's photos, videos and documents.`);
+  if (moved) notes.push(`${moved} new file(s) were added to ${group ? `${lead.name}'s` : "the cat's"} photos, videos and documents.`);
 
-  // The 3-monthly update clock restarts: this is the update.
-  if (cat.status === ADOPTION_READY_STATUS) {
-    await recordReceived(cat.id, { note: "Check-in accepted", by: actor.name });
-    await setUpdateFlag(actor, cat.id, UPDATE_FLAG.RECEIVED);
+  // The 3-monthly update clock restarts: this is the update. For every cat of the group.
+  for (const member of members) {
+    if (member.status !== ADOPTION_READY_STATUS) continue;
+
+    await recordReceived(member.id, { note: "Check-in accepted", by: actor.name });
+    await setUpdateFlag(actor, member.id, UPDATE_FLAG.RECEIVED);
   }
 
   // News about health or behaviour may change what the advert says: Queenie writes a new version from the
   // live advert, which Mia checks and approves. The live advert stays live meanwhile.
   if (note && (checkIn.answers?.health || checkIn.answers?.behaviour || checkIn.answers?.howDoing)) {
-    redraftForUpdate(await getCat(cat.id), note, actor.name).then((done) => {
-      if (!done) console.log(`Check-in: no new advert version was written for cat ${cat.id} (no live advert, or adverts are off).`);
+    redraftForUpdate(await getCat(lead.id), note, actor.name).then((done) => {
+      if (!done) console.log(`Check-in: no new advert version was written for cat ${lead.id} (no live advert, or adverts are off).`);
     });
-    notes.push("If the cat has a live advert, a new version is being written. Check it on the cat's Advert tab, where the live advert is marked \"needs review\".");
+    notes.push("If there is a live advert, a new version is being written. Check it on the Advert tab, where the live advert is marked \"needs review\".");
   }
 
   if (checkIn.answers?.stillWith && checkIn.answers.stillWith !== STILL_WITH.YES) {
-    notes.push("The cat is no longer with the partner. Set the cat's status yourself on its page.");
+    notes.push(group ? "The cats are no longer with the partner. Set the status of each cat yourself on its page." : "The cat is no longer with the partner. Set the cat's status yourself on its page.");
   }
 
-  logActivity({
-    actorId: actor.id,
-    actorName: actor.name,
-    boardId: CATS.BOARD_ID,
-    boardName: "Cats",
-    itemId: cat.id,
-    itemName: cat.name,
-    actionType: "Updated",
-    description: `${actor.name} accepted the check-in update for ${cat.name}`,
-    fieldChanged: "Check-in",
-  });
+  for (const member of members) {
+    logActivity({
+      actorId: actor.id,
+      actorName: actor.name,
+      boardId: CATS.BOARD_ID,
+      boardName: "Cats",
+      itemId: member.id,
+      itemName: member.name,
+      actionType: "Updated",
+      description: `${actor.name} accepted the check-in update for ${group ? subject.name : member.name}`,
+      fieldChanged: "Check-in",
+    });
+  }
 
   return notes;
 }
@@ -232,7 +257,7 @@ export function registerCheckInRoutes(app, { requireAuth, requireAdmin, requireA
 
         await markOpened(checkIn.id);
 
-        return { catName: cat.name, answered: checkIn.status !== "sent", expiresAt: checkIn.expiresAt, filesAdded: checkIn.pendingFiles.length };
+        return { catName: cat.name, group: Boolean(cat.cats), answered: checkIn.status !== "sent", expiresAt: checkIn.expiresAt, filesAdded: checkIn.pendingFiles.length };
       },
       "cat check-in",
     ),
@@ -301,7 +326,8 @@ export function registerCheckInRoutes(app, { requireAuth, requireAdmin, requireA
     handle(
       res,
       async () => {
-        const cat = await ownCat(req, req.params.id);
+        // A bonded group has one check-in, kept under its lowest cat id.
+        const cat = await advertSubject(await ownCat(req, req.params.id));
 
         if (cat.status === STATUS.INTAKE) throw new PortalError("Use the cat's form to add news while IBKT has not started on the cat.", 409);
         if ((await countRecentOnDemand(cat.id, DAY_MS)) >= MAX_ON_DEMAND_PER_DAY) throw new PortalError("You have sent a lot of updates for this cat today. Try again tomorrow.", 429);
@@ -324,7 +350,7 @@ export function registerCheckInRoutes(app, { requireAuth, requireAdmin, requireA
         return {
           items: rows.map((row) => ({
             ...row,
-            catName: catOf.get(row.catId)?.name ?? "Unknown cat",
+            catName: groupNameOf(row.catId, catOf),
             catCode: catOf.get(row.catId)?.catCode || null,
             catStatus: catOf.get(row.catId)?.status ?? null,
           })),

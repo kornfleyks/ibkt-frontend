@@ -30,6 +30,7 @@ export function mapCat(item) {
     microchipNumber: columns[CATS.COLUMNS.MICROCHIP_NUMBER]?.text || "N/A",
     dateOfBirth: columns[CATS.COLUMNS.DATE_OF_BIRTH]?.text ?? "",
     catCode: columns[CATS.COLUMNS.CAT_CODE]?.text ?? "",
+    listedBeforeOriel: getCheckboxValue(columns[CATS.COLUMNS.LISTED_BEFORE_ORIEL]),
     dateIntoFoster: columns[CATS.COLUMNS.DATE_INTO_FOSTER]?.text ?? "",
     microchipImplantDate: columns[CATS.COLUMNS.MICROCHIP_IMPLANT_DATE]?.text ?? "",
     firstTricat: columns[CATS.COLUMNS.FIRST_TRICAT]?.text ?? "",

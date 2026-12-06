@@ -65,6 +65,8 @@ function CatCard({ cat }) {
               }}
             />
 
+            {cat.listedBeforeOriel && <Chip label="Listed before Oriel" size="small" color="info" variant="outlined" sx={{ mt: 1, ml: 1 }} />}
+
             <Typography
               sx={{
                 mt: 1,

@@ -19,6 +19,7 @@ One form for each cat, in the Rescue Partner login, that combines the Kitty Prof
 - `server/rescuerPortal/catProfile.js`: `profileChanges` checks the answers with the shared rules and returns only what differs from the cat now. An empty answer clears the field. It works out the age from a new date of birth, and the older Friendly answers (`childFriendly`, `catFriendly`, `dogFriendly`) from the quick answers about children, other cats and dogs (Friendly gives Yes, Tolerates gives Sometimes, Cautious, Fearful, Submissive and Aggressive give No, "Don't know" gives Unknown). `profileValues` gives the cat's answers back for the form.
 - A breed or colour that is not on the list is kept in the Special Notes ("Breed: ...") and the dropdown is cleared, as for the old Add Cat form. Brief item 2.1 asks to keep what the partner types, which is not built yet.
 - Only the fields in `PROFILE_FIELDS` and the name can be changed. Any other key is refused with 400.
+- A document is added with a type chosen first (Passport pages, Vet report or Other document): `DocumentPicker`, on the partner's form, the foster's form and the staff Documents tab. Passport pages go to the Passport File column.
 - The vet reports go to the Medical Documents column and the passport pages to the Passport File column (the new upload kind `passportFile`, up to 5 files). Per-document types are not built yet.
 
 ## Data
@@ -58,4 +59,4 @@ The cat page, Overview tab, has a card "Cat form answers" (`src/components/Cats/
 
 ## Not built
 
-A status chosen on upload for each document, and the sex-based wording for a pair of cats (brief 2.7).
+The sex-based wording for a pair of cats (brief 2.7).

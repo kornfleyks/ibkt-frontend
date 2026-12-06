@@ -662,6 +662,25 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "People board links",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/people/board-links",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "people",
+                "board-links"
+              ]
+            },
+            "description": "Admins only. { rescuers: { rescuerRecordId: loginId }, fosters: { fosterRecordId: loginId } }: which login belongs to a Rescuers or Fosters record, so a name on a cat opens the person's card (?user=loginId)."
+          }
         }
       ]
     },

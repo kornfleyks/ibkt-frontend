@@ -247,7 +247,7 @@ function AdvertTab({ cat }) {
           <Stack spacing={2}>
             <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
               <Chip size="small" color="success" label={`Approved by ${live.createdBy?.name ?? "Mia"} ${formatDateTime(new Date(live.createdAt))}`} />
-              {state.needsReview && <Chip size="small" color="warning" label="Needs review: the cat's details changed since" />}
+              {state.needsReview && <Chip size="small" color="warning" label={state.needsReviewReason ? "Needs review: news was accepted that changes the advert" : state.group ? "Needs review: the details of the cats changed since" : "Needs review: the cat's details changed since"} />}
             </Stack>
 
             <AdvertText advert={live} facts={state.factsLine} availability={state.availability} showNotes />

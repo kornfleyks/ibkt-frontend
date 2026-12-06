@@ -16,6 +16,7 @@ import { mondayDirectRequest as monday } from "../mondayClient.js";
 const NEW_COLUMNS = [
   { key: "CAT_CODE", title: "Cat Code", type: "text", description: "The short readable Cat ID, for example C-0127. Made by Oriel, do not edit." },
   { key: "DATE_INTO_FOSTER", title: "Date into Foster", type: "date", description: "The day the cat went into foster. The listing check needs 3 months from it." },
+  { key: "LISTED_BEFORE_ORIEL", title: "Listed Before Oriel", type: "checkbox", description: "Ticked for a cat that was on the website before Oriel, while its details are still to collect. It skips the Adoption Ready check and writes no advert." },
 ];
 
 async function columns() {

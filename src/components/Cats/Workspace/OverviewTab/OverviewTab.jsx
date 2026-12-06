@@ -16,8 +16,11 @@ import {
     Stack,
     Typography,
     CircularProgress,
+    FormControlLabel,
+    Switch,
 } from '@mui/material';
 import useDateFormat from '../../../../hooks/useDateFormat';
+import useAuth from '../../../../hooks/useAuth';
 import { EditIcon, CheckIcon, CloseIcon } from '../../../icons';
 import InfoRow from '../../../Common/InfoRow';
 import EditableInfoRow from '../../../Common/EditableInfoRow';
@@ -35,6 +38,7 @@ import {
     recordCatUpdateReceived,
     updateCatRescuer,
     updateCatFoster,
+    updateCatListedBeforeOriel,
     getFosterOptions,
     updateCatName,
     updateCatGender,
@@ -53,6 +57,38 @@ import PersonLink from '../../../Common/PersonLink';
 
 const STATUS_OPTIONS = Object.values(CATS_STATUS_OPTIONS.STATUS);
 const GENDER_OPTIONS = Object.values(CATS_STATUS_OPTIONS.GENDER);
+
+// "Listed before Oriel" (Admins): the cat was on the website before Oriel and its details are still to collect. It skips the
+// Adoption Ready check and no advert is written until the tick is removed.
+function ListedBeforeOrielRow({ cat, onCatUpdate }) {
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState(null);
+
+    async function toggle(checked) {
+        setSaving(true);
+        setError(null);
+
+        try {
+            await updateCatListedBeforeOriel(cat.id, checked);
+            onCatUpdate({ listedBeforeOriel: checked });
+        } catch (err) {
+            console.error('Failed to save Listed before Oriel:', err);
+            setError(err?.message || 'Something went wrong while saving.');
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    return (
+        <Box>
+            <FormControlLabel
+                control={<Switch checked={Boolean(cat.listedBeforeOriel)} onChange={(event) => toggle(event.target.checked)} disabled={saving} />}
+                label="Listed before Oriel: details to collect"
+            />
+            {error && <Typography variant="caption" color="error" sx={{ display: 'block' }}>{error}</Typography>}
+        </Box>
+    );
+}
 
 function RescuerRow({ cat, onCatUpdate }) {
     const [editing, setEditing] = useState(false);
@@ -687,6 +723,7 @@ function UpdateCheckCard({ cat }) {
 }
 
 function OverviewTab({ cat, onCatUpdate }) {
+    const { isAdmin } = useAuth();
 
     const [breedOptions, setBreedOptions] = useState([]);
     const [colourOptions, setColourOptions] = useState([]);
@@ -843,6 +880,8 @@ function OverviewTab({ cat, onCatUpdate }) {
                         <FosterRow cat={cat} onCatUpdate={onCatUpdate} />
 
                         <StatusRow cat={cat} onCatUpdate={onCatUpdate} />
+
+                        {isAdmin && <ListedBeforeOrielRow cat={cat} onCatUpdate={onCatUpdate} />}
 
                         <InfoRow
                             label="Foster contact"

@@ -35,6 +35,7 @@ export const CATS = {
     DATE_OF_BIRTH: "date_mm474yd0", // Date of Birth | date
     CAT_CODE: "text_mm9kbkd1", // Cat Code | text (the short readable Cat ID, for example C-0127)
     DATE_INTO_FOSTER: "date_mm9ky76d", // Date into Foster | date
+    LISTED_BEFORE_ORIEL: "boolean_mm9srn31", // Listed Before Oriel | checkbox (on the website before Oriel, details still to collect)
     MICROCHIP_IMPLANT_DATE: "date_mm96eq5d", // Microchip Implant Date | date
     FIRST_TRICAT: "date_mm96715e", // First Tricat | date
     BOOSTER_TRICAT: "date_mm96vqer", // Booster Tricat | date

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { isDatabaseEnabled } from "../database/db.js";
 import { recordAiUsage } from "../aiUsage/store.js";
-import { saveVersion, setChecks, latestVersion, liveVersion, hasAnyVersion, generationsToday } from "./store.js";
+import { saveVersion, setChecks, latestVersion, liveVersion, hasAnyVersion, generationsToday, requestReview } from "./store.js";
 import { advertSubject, readinessOf } from "./group.js";
 import { mechanicalChecks, hasBlocking, redactNames, FRONT_WINDOW_MIN_WORDS, FRONT_WINDOW_MAX_WORDS } from "./rules.js";
 
@@ -337,6 +337,8 @@ export async function reviewAdvert(cat, version) {
 export async function maybeStartAdvert(cat) {
   try {
     if (!advertSettings().enabled) return;
+    // A cat that was listed before Oriel has no details to write from yet: its advert waits until the tick is removed.
+    if (cat.listedBeforeOriel === true) return;
 
     // A bonded group has one advert, kept under its lowest cat id, and it waits until every cat of the group is ready.
     const subject = await advertSubject(cat);
@@ -361,6 +363,9 @@ export async function redraftForUpdate(cat, news, by) {
     const live = await liveVersion(subject.id);
 
     if (!live) return false;
+
+    // The live advert is marked first, so it shows "needs review" whether or not Queenie can write a new version.
+    await requestReview(subject.id, news);
 
     const latest = await latestVersion(subject.id);
     const base = latest?.body ? latest : live;

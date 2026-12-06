@@ -24,7 +24,7 @@ A bonded group of 2 or 3 cats has one joint advert and one website listing (brie
 - The website listing is one row, kept under the lowest cat id, with the group's name ("Luca and Leo"), each cat's own age, facts and answers, and the photos and videos of every cat.
 - The preview shows the photos of all the cats.
 - An advert that was written for one cat before it was bonded stays under that cat's id. If that cat is not the lowest id of the group, the group's advert starts again.
-- Not built yet: both cats of a pair answering a check-in together, and the Reserved and Adopted status of the whole group at once.
+- Setting one cat of a group to Reserved or Adopted sets the others to the same (`changeCat` in `server/cats.js`). A cat that is Archived is left as it is. Both cats of a pair answer a check-in together (docs/cat-checkins.md).
 
 ## When it is written
 

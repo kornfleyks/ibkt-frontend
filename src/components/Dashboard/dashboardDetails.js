@@ -1,4 +1,5 @@
 import { canAccessPath } from '../../utils/navigationAccess';
+import { readinessProblems } from '../../constants/catReadiness';
 
 // What each dashboard number lists when clicked (DashboardDetailsDialog):
 // its columns and the page a row opens. `formatDateString` comes from
@@ -25,6 +26,21 @@ export function dashboardDetails({ formatDateString, user }) {
                 { key: 'rescuer', label: 'Rescuer', value: (cat) => cat.rescuer },
                 { key: 'foster', label: 'Foster', value: (cat) => cat.foster },
                 { key: 'microchip', label: 'Microchip', value: (cat) => cat.microchipNumber },
+            ],
+        },
+
+        newFromPartners: {
+            title: 'New from Partners',
+            rowLink: catLink,
+            columns: [
+                { key: 'name', label: 'Cat', value: (cat) => [cat.catCode, cat.name].filter(Boolean).join(' ') },
+                { key: 'rescuer', label: 'Rescue Partner', value: (cat) => cat.rescuer },
+                { key: 'added', label: 'Added', value: (cat) => (cat.createdAt ? formatDateString(cat.createdAt) : '') },
+                { key: 'needed', label: 'Still needed before listing', value: (cat) => {
+                    const problems = readinessProblems(cat);
+
+                    return problems.length === 0 ? 'Ready to list' : `${problems.length}: ${problems.slice(0, 3).map((problem) => problem.label).join(', ')}${problems.length > 3 ? '...' : ''}`;
+                } },
             ],
         },
 

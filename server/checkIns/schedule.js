@@ -5,6 +5,7 @@ import { YOUNG_CAT_MONTHS, YOUNG_CAT_DAYS, OLDER_CAT_DAYS, REMINDER_DAYS, FLAG_M
 import { isDatabaseEnabled } from "../database/db.js";
 import { isDatabaseBoard } from "../database/switches.js";
 import { listCats, getCat } from "../cats.js";
+import { advertSubject } from "../adverts/group.js";
 import { listClocks, startClock } from "../catUpdates/clockStore.js";
 import { partnerOf } from "../catForm/partner.js";
 import { notifySuperAdmins } from "../notifySuperAdmins.js";
@@ -33,6 +34,12 @@ export function intervalDays(cat, now = Date.now()) {
   return born !== null && (now - born) / MONTH_MS < YOUNG_CAT_MONTHS ? YOUNG_CAT_DAYS : OLDER_CAT_DAYS;
 }
 
+// A bonded group of 2 or 3 cats has one check-in (client brief, 2 Dec 2026, item 2.7), kept under the cat with the lowest id (the
+// lead), like its advert. The ids of the group of a cat, among the cats that exist: the cat and the cats it is bonded with.
+export function groupOf(cat, catOf) {
+  return [...new Set([String(cat.id), ...(cat.bondedWithIds ?? []).map(String)])].filter((id) => catOf.has(id)).sort((a, b) => Number(a) - Number(b));
+}
+
 // What the schedule should do (no side effects, so the timing is easy to test):
 // [{ type: "start" | "send" | "reminder" | "flag", cat, checkIn? }].
 // `latest` is { [catId]: newest check-in }, `clocks` the update clocks and `waiting` the
@@ -43,6 +50,11 @@ export function planCheckIns({ cats, latest, clocks, waiting, now = Date.now() }
   const catOf = new Map(cats.map((cat) => [String(cat.id), cat]));
 
   for (const cat of cats.filter((entry) => entry.status === ADOPTION_READY_STATUS)) {
+    // Only the lead of a bonded group is asked: one check-in answers for the whole group.
+    const group = groupOf(cat, catOf);
+
+    if (group[0] !== String(cat.id)) continue;
+
     const last = latest[String(cat.id)];
     const stillWaiting = last && last.status === "sent" && new Date(last.expiresAt) > now;
 
@@ -52,7 +64,7 @@ export function planCheckIns({ cats, latest, clocks, waiting, now = Date.now() }
 
     if (!base) {
       actions.push({ type: "start", cat });
-    } else if (now >= new Date(base).getTime() + intervalDays(cat, now) * DAY_MS) {
+    } else if (now >= new Date(base).getTime() + Math.min(...group.map((id) => intervalDays(catOf.get(id), now))) * DAY_MS) {
       actions.push({ type: "send", cat });
     }
   }
@@ -80,8 +92,10 @@ async function sendFor(cat) {
 
   if (!partner) return false;
 
+  // For a bonded group the email speaks about all of them ("Luca and Leo").
+  const subject = await advertSubject(cat);
   const made = await createCheckIn({ catId: cat.id, recipientEmail: partner.email, recipientName: partner.firstName, source: "scheduled" });
-  const sent = await sendCheckInEmail({ catId: cat.id, cat, email: partner.email, partnerFirstName: partner.firstName, code: made.code, expiresAt: made.expiresAt });
+  const sent = await sendCheckInEmail({ catId: cat.id, cat: subject, email: partner.email, partnerFirstName: partner.firstName, code: made.code, expiresAt: made.expiresAt });
 
   await recordCheckInEmail(made.id, sent);
 
@@ -109,7 +123,7 @@ export async function runCheckInSchedule({ now = Date.now() } = {}) {
 
         await sendCheckInReminderEmail({
           catId: action.cat.id,
-          cat: action.cat,
+          cat: await advertSubject(action.cat),
           email: action.checkIn.recipientEmail,
           partnerFirstName: firstNameOf(action.checkIn.recipientName),
           code,
@@ -119,7 +133,7 @@ export async function runCheckInSchedule({ now = Date.now() } = {}) {
       } else if (action.type === "flag") {
         if (!(await claimFlag(action.checkIn.id))) continue;
 
-        const cat = (await getCat(action.cat.id)) ?? action.cat;
+        const cat = await advertSubject((await getCat(action.cat.id)) ?? action.cat);
 
         await notifySuperAdmins({
           type: NOTIFICATIONS_STATUS_OPTIONS.TYPE.CAT_UPDATE_TO_REVIEW,

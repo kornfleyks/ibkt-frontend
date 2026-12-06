@@ -888,6 +888,10 @@ await transaction(async (run) => {
   await run("alter table cat_advert_drafts add column if not exists checks jsonb");
   await run("alter table cat_advert_drafts add column if not exists instruction text");
   await run("alter table cat_advert_drafts add column if not exists details_hash text");
+  // Set on the live (approved) row when an accepted check-in update changes what the advert mentions, so the live advert
+  // shows "needs review" even when no field of the cat's details changed. A newer approval is a new row, so it clears itself.
+  await run("alter table cat_advert_drafts add column if not exists review_requested_at timestamptz");
+  await run("alter table cat_advert_drafts add column if not exists review_reason text");
 
   // The approved advert as the website needs it, kept ready for the day Oriel posts it (the
   // groundwork of brief item 2.3; nothing is posted to Wix yet). One row for each cat, replaced

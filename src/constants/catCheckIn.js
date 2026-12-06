@@ -26,7 +26,7 @@ export const MAX_TEXT = 4000;
 export const CHECKIN_QUESTIONS = [
   { key: "stillWith", input: "choice", options: Object.values(STILL_WITH), required: true },
   { key: "otherText", input: "text", label: "Please explain", showIf: (answers) => answers.stillWith === STILL_WITH.OTHER, required: true },
-  { key: "howDoing", input: "longText", label: (cat) => `How is ${cat} doing?` },
+  { key: "howDoing", input: "longText", label: (cat, plural) => `How ${plural ? "are" : "is"} ${cat} doing?` },
   { key: "health", input: "longText", label: "Any health changes or vet visits since the last update?" },
   { key: "behaviour", input: "longText", label: "Any changes in behaviour, good or bad?" },
   { key: "anythingElse", input: "longText", label: "Anything else we should know?" },

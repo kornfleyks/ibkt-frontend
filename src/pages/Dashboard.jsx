@@ -59,6 +59,7 @@ function Dashboard() {
     // count, clicking it lists them (DashboardDetailsDialog).
     const [stats, setStats] = useState({
         awaitingPassport: null,
+        newFromPartners: null,
         pendingMatching: null,
         tasksDueToday: null,
         travelPending: null,
@@ -108,7 +109,12 @@ function Dashboard() {
                     (cat) => cat.status === CATS_STATUS_OPTIONS.STATUS.AWAITING_PASSPORT,
                 );
 
-                setStats((current) => ({ ...current, awaitingPassport }));
+                // New from Partners: cats a Rescue Partner added that are still Intake, waiting for Mia's review.
+                const newFromPartners = cats
+                    .filter((cat) => cat.status === CATS_STATUS_OPTIONS.STATUS.INTAKE && cat.rescuerId)
+                    .sort((a, b) => new Date(b.createdAt ?? 0) - new Date(a.createdAt ?? 0));
+
+                setStats((current) => ({ ...current, awaitingPassport, newFromPartners }));
             })
             .catch((err) => console.error('Failed to load cats for dashboard:', err));
 
@@ -206,6 +212,20 @@ function Dashboard() {
 
             </Grid>
 
+
+            {isAdmin && (
+                <Grid size={{xs:12, md:4}}>
+
+                    <DashboardCard
+                        title="New from Partners"
+                        value={stats.newFromPartners?.length}
+                        loading={stats.newFromPartners === null}
+                        onValueClick={() => setDetailsKey('newFromPartners')}
+                        icon={<PetsIcon />}
+                    />
+
+                </Grid>
+            )}
 
             <Grid size={{xs:12, md:4}}>
 

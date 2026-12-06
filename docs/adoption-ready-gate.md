@@ -23,7 +23,7 @@ The client brief asks the system to prevent listing a cat unless all required fi
 - **Passport:** Passport Complete ticked and a passport file uploaded.
 - **Media:** at least 6 photos and 3 videos. These are the minimums the client's Kitty Profile form asks for.
 
-A cat that was already listed before Oriel is not blocked by the new rules while it keeps its status, because a cat that is already Adoption Ready, Reserved or Adopted is exempt. The rescue partner sees what is missing on their "My Cats" page for cats still in Intake.
+A cat with the tick "Listed before Oriel: details to collect" (Admins set it on the cat page, a checkbox column of the Cats board) is never blocked by the check, and no advert is written for it until the tick is removed. A cat that was already listed before Oriel is not blocked by the new rules while it keeps its status, because a cat that is already Adoption Ready, Reserved or Adopted is exempt. The rescue partner sees what is missing on their "My Cats" page for cats still in Intake.
 
 The list and the minimums are in `src/constants/catReadiness.js`. Both the server and the screens use that file.
 

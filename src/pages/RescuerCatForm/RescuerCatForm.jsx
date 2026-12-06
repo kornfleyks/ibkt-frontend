@@ -11,7 +11,8 @@ import CatProfileFields from '../../components/CatForm/CatProfileFields';
 import AskFosterButton from '../../components/CatForm/AskFosterButton';
 import FosterInvitationNote from '../../components/CatForm/FosterInvitationNote';
 import { PROFILE_FIELDS, profileValueError, splitMulti } from '../../constants/catProfile';
-import { PORTAL_CONTACT_EMAIL, PORTAL_FILE_RULES, fileProblem } from '../../constants/rescuerPortal';
+import { PORTAL_CONTACT_EMAIL, PORTAL_FILE_RULES, DOCUMENT_KINDS, fileProblem } from '../../constants/rescuerPortal';
+import DocumentPicker from '../../components/Common/DocumentPicker';
 import { getPortalAdvert, getPortalCat, getPortalFileLinks, getPortalOptions, removePortalFile, savePortalCat, submitPortalCat, uploadPortalFile } from '../../services/RescuerPortalService';
 
 // The form's answers as the page keeps them: a multi answer is a list.
@@ -283,7 +284,7 @@ function RescuerCatForm() {
 
                 <SectionCard title="Photos, video and documents">
                     <Stack spacing={2}>
-                        {Object.entries(PORTAL_FILE_RULES).map(([kind, rule]) => (
+                        {Object.entries(PORTAL_FILE_RULES).filter(([kind]) => !DOCUMENT_KINDS.includes(kind)).map(([kind, rule]) => (
                             <Box key={kind}>
                                 <Typography variant="subtitle2">{rule.label}</Typography>
 
@@ -335,6 +336,33 @@ function RescuerCatForm() {
                                 )}
                             </Box>
                         ))}
+
+                        <Box>
+                            <Typography variant="subtitle2">Documents</Typography>
+
+                            {DOCUMENT_KINDS.map((kind) => (cat.files[kind] ?? []).map((file) => (
+                                <Stack key={file.assetId} direction="row" spacing={0.5} sx={{ alignItems: 'center', mt: 0.25 }}>
+                                    <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+                                        {PORTAL_FILE_RULES[kind].label}: {file.name}
+                                    </Typography>
+                                    {!locked && (
+                                        <IconButton size="small" aria-label={`Remove ${file.name}`} disabled={busy} onClick={() => handleRemove(kind, file)}>
+                                            <CloseIcon sx={{ fontSize: 14 }} />
+                                        </IconButton>
+                                    )}
+                                </Stack>
+                            )))}
+
+                            <Box sx={{ mt: 1 }}>
+                                <DocumentPicker disabled={locked || busy} onChoose={(kind, list) => handleFiles(kind, list)} />
+                            </Box>
+
+                            {DOCUMENT_KINDS.map((kind) => (
+                                <Typography key={kind} variant="caption" display="block" color={fileError[kind] ? 'error' : 'text.secondary'} sx={{ mt: 0.5 }}>
+                                    {fileError[kind] ?? `${PORTAL_FILE_RULES[kind].label}: ${(cat.files[kind] ?? []).length} added (up to ${PORTAL_FILE_RULES[kind].max}, ${PORTAL_FILE_RULES[kind].maxBytes / (1024 * 1024)} MB each)`}
+                                </Typography>
+                            ))}
+                        </Box>
 
                         {uploading && <Alert severity="info">{uploading}</Alert>}
                     </Stack>

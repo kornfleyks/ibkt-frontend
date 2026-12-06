@@ -19,6 +19,8 @@ function toVersion(row) {
     checks: row.checks ?? null,
     instruction: row.instruction,
     detailsHash: row.details_hash,
+    reviewRequestedAt: row.review_requested_at ? new Date(row.review_requested_at).toISOString() : null,
+    reviewReason: row.review_reason ?? null,
     error: row.error,
     model: row.model,
     reason: row.reason,
@@ -71,6 +73,18 @@ export async function latestVersion(catId) {
   const { rows } = await query("select * from cat_advert_drafts where cat_id = $1 order by created_at desc, id desc limit 1", [Number(catId)]);
 
   return rows[0] ? toVersion(rows[0]) : null;
+}
+
+// Marks the live advert as "needs review" because of news that was accepted (an update that changes what the advert
+// mentions). Resolves to true when there is a live advert to mark.
+export async function requestReview(catId, reason) {
+  const { rowCount } = await query(
+    `update cat_advert_drafts set review_requested_at = now(), review_reason = $2
+      where id = (select id from cat_advert_drafts where cat_id = $1 and status = 'approved' order by created_at desc, id desc limit 1)`,
+    [Number(catId), String(reason ?? "").slice(0, 500) || null],
+  );
+
+  return rowCount > 0;
 }
 
 // The live advert: the newest approved row, or null.

@@ -1,7 +1,8 @@
 import { Autocomplete, Button, Grid, MenuItem, Stack, TextField, Typography } from '@mui/material';
 
 import SectionCard from '../Common/SectionCard';
-import { PORTAL_FILE_RULES, fileProblem } from '../../constants/rescuerPortal';
+import { PORTAL_FILE_RULES, DOCUMENT_KINDS, fileProblem } from '../../constants/rescuerPortal';
+import DocumentPicker from '../Common/DocumentPicker';
 import { CATS_STATUS_OPTIONS } from '../../constants/statuses/catsStatuses';
 
 const S = CATS_STATUS_OPTIONS;
@@ -116,14 +117,16 @@ function Field({ field, value, onChange, options, disabled }) {
 // key, and `whereExtra` is shown inside "Where the cat is now" (the shared
 // link asks who the foster is there).
 function CatFormFields({ form, onFieldChange, files, onFilesChange, fileErrors, onFileErrorsChange, options, disabled, omitFields = [], whereExtra = null }) {
-    function chooseFiles(kind, fileList) {
+    // Photos and videos are chosen again as a whole; documents are added one type at a time, so they are kept.
+    function chooseFiles(kind, fileList, append = false) {
         const chosen = Array.from(fileList);
         const rule = PORTAL_FILE_RULES[kind];
-        const problem = chosen.map((file) => fileProblem(kind, file)).find(Boolean) ?? (chosen.length > rule.max ? `You can add up to ${rule.max} (${rule.label.toLowerCase()}).` : null);
+        const total = (append ? files[kind].length : 0) + chosen.length;
+        const problem = chosen.map((file) => fileProblem(kind, file)).find(Boolean) ?? (total > rule.max ? `You can add up to ${rule.max} (${rule.label.toLowerCase()}).` : null);
 
         onFileErrorsChange((current) => ({ ...current, [kind]: problem ?? undefined }));
 
-        if (!problem) onFilesChange((current) => ({ ...current, [kind]: chosen }));
+        if (!problem) onFilesChange((current) => ({ ...current, [kind]: append ? [...current[kind], ...chosen] : chosen }));
     }
 
     return (
@@ -143,7 +146,7 @@ function CatFormFields({ form, onFieldChange, files, onFilesChange, fileErrors, 
 
             <SectionCard title="Photos, video and documents">
                 <Stack spacing={1.5}>
-                    {Object.entries(PORTAL_FILE_RULES).map(([kind, rule]) => (
+                    {Object.entries(PORTAL_FILE_RULES).filter(([kind]) => !DOCUMENT_KINDS.includes(kind)).map(([kind, rule]) => (
                         <div key={kind}>
                             <Button component="label" variant="outlined" size="small" disabled={disabled}>
                                 {files[kind].length ? `${files[kind].length} file(s) chosen` : `Add ${rule.label.toLowerCase()}`}
@@ -155,6 +158,16 @@ function CatFormFields({ form, onFieldChange, files, onFilesChange, fileErrors, 
                             </Typography>
                         </div>
                     ))}
+
+                    <div>
+                        <DocumentPicker disabled={disabled} onChoose={(kind, list) => chooseFiles(kind, list, true)} />
+
+                        {DOCUMENT_KINDS.map((kind) => (
+                            <Typography key={kind} variant="caption" display="block" color={fileErrors[kind] ? 'error' : 'text.secondary'} sx={{ mt: 0.5 }}>
+                                {fileErrors[kind] ?? `${PORTAL_FILE_RULES[kind].label}: ${files[kind].length} added (up to ${PORTAL_FILE_RULES[kind].max}, ${PORTAL_FILE_RULES[kind].maxBytes / (1024 * 1024)} MB each)`}
+                            </Typography>
+                        ))}
+                    </div>
                 </Stack>
             </SectionCard>
         </>

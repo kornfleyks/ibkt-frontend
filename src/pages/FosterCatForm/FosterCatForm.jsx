@@ -8,7 +8,8 @@ import SectionCard from '../../components/Common/SectionCard';
 import CatProfileFields from '../../components/CatForm/CatProfileFields';
 import PhoneField from '../../components/Account/PhoneField';
 import { PROFILE_FIELDS, profileValueError, splitMulti } from '../../constants/catProfile';
-import { PORTAL_FILE_RULES, fileProblem } from '../../constants/rescuerPortal';
+import { PORTAL_FILE_RULES, DOCUMENT_KINDS, fileProblem } from '../../constants/rescuerPortal';
+import DocumentPicker from '../../components/Common/DocumentPicker';
 import { getFosterForm, saveFosterForm, uploadFosterFile } from '../../services/CatFormService';
 import { phoneFromText } from '../../utils/phone';
 
@@ -234,7 +235,7 @@ function FosterCatForm() {
 
                 <SectionCard title="Photos, video and documents">
                     <Stack spacing={2}>
-                        {Object.entries(PORTAL_FILE_RULES).map(([kind, rule]) => (
+                        {Object.entries(PORTAL_FILE_RULES).filter(([kind]) => !DOCUMENT_KINDS.includes(kind)).map(([kind, rule]) => (
                             <Box key={kind}>
                                 <Typography variant="subtitle2">{rule.label}</Typography>
 
@@ -277,6 +278,26 @@ function FosterCatForm() {
                                 )}
                             </Box>
                         ))}
+
+                        <Box>
+                            <Typography variant="subtitle2">Documents</Typography>
+
+                            {DOCUMENT_KINDS.map((kind) => (data.files[kind] ?? []).length > 0 && (
+                                <Typography key={kind} component="ul" variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 1, pl: 3 }}>
+                                    {data.files[kind].map((file, index) => (
+                                        <li key={`${file.name}-${index}`}>{PORTAL_FILE_RULES[kind].label}: {file.name}</li>
+                                    ))}
+                                </Typography>
+                            ))}
+
+                            <DocumentPicker disabled={busy} onChoose={(kind, list) => handleFiles(kind, list)} />
+
+                            {DOCUMENT_KINDS.filter((kind) => fileError[kind]).map((kind) => (
+                                <Typography key={kind} variant="caption" display="block" color="error">
+                                    {fileError[kind]}
+                                </Typography>
+                            ))}
+                        </Box>
 
                         {uploading && <Alert severity="info">{uploading}</Alert>}
                     </Stack>

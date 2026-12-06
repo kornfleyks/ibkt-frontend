@@ -423,6 +423,13 @@ export async function updateCatPassportDate(catId, field, date) {
   );
 }
 
+// The "Listed before Oriel" tick (Admins): the cat was on the website before Oriel and its details are still to collect.
+export async function updateCatListedBeforeOriel(catId, listed) {
+  return changeCat(catId, { listedBeforeOriel: listed }, () =>
+    changeMondayColumnValue(CATS.BOARD_ID, catId, CATS.COLUMNS.LISTED_BEFORE_ORIEL, { checked: listed ? "true" : "false" }),
+  );
+}
+
 // The "Passport marked complete" checkbox, which the Adoption Ready check requires.
 export async function updateCatPassportComplete(catId, complete) {
   return changeCat(catId, { passportComplete: complete }, () =>

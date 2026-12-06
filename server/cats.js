@@ -26,6 +26,7 @@ import { evaluateAdoptionReady } from "./adoptionReadyGate.js";
 import { logActivity } from "./activityLog.js";
 import { maybeStartAdvert } from "./adverts/generate.js";
 import { nextCatCode } from "./catCodes.js";
+import { isAdminRole } from "../src/constants/roles.js";
 import { onlyVisibleCats } from "./catAccess.js";
 
 // Cats kept in the database ("cats" in DATABASE_BOARDS; database-first plan
@@ -42,6 +43,9 @@ import { onlyVisibleCats } from "./catAccess.js";
 //   POST /api/cats/bonded       { catIds } - links every cat to the others
 
 const C = CATS.COLUMNS;
+const STATUS = CATS_STATUS_OPTIONS.STATUS;
+// The statuses that apply to every cat of a bonded group at once.
+const GROUP_STATUSES = [STATUS.RESERVED, STATUS.ADOPTED];
 const TABLE = "cats";
 
 // A Form B column as a field spec, by the type of its Monday column.
@@ -82,6 +86,8 @@ export const CAT_FIELDS = {
   // address of the cat.
   catCode: { column: C.CAT_CODE, write: "text" },
   dateIntoFoster: { column: C.DATE_INTO_FOSTER, write: "date" },
+  // On the website before Oriel, details still to collect: skips the Adoption Ready check and the first advert (Admins set it).
+  listedBeforeOriel: { column: C.LISTED_BEFORE_ORIEL, read: "checked", write: "checkbox" },
   microchipImplantDate: { column: C.MICROCHIP_IMPLANT_DATE, write: "date" },
   firstTricat: { column: C.FIRST_TRICAT, write: "date" },
   boosterTricat: { column: C.BOOSTER_TRICAT, write: "date" },
@@ -216,7 +222,7 @@ export async function setUpdateFlag(actor, id, flag) {
 // A change of status also starts or ends the cat's update clock (catUpdates/):
 // a cat that becomes Adoption Ready starts a new one, a cat that leaves it
 // loses its clock and its flag goes back to Not Due.
-export async function changeCat(actor, id, changes) {
+export async function changeCat(actor, id, changes, { alone = false } = {}) {
   const result = await changeRecord(TABLE, CAT_FIELDS, id, changes);
 
   if (!result) return null;
@@ -227,6 +233,16 @@ export async function changeCat(actor, id, changes) {
   await trackStatusChange({ catId: id, from: result.before.status, to: result.after.status, setFlag: (flag) => setUpdateFlag(actor, id, flag) }).catch((err) =>
     console.error(`Cat update check: couldn't update the clock of cat ${id}.`, err.message),
   );
+
+  // A bonded group is reserved and adopted together (client brief, 2 Dec 2026, item 2.7): setting one cat to Reserved or
+  // Adopted sets the others of its group to the same. A cat that is Archived is left as it is.
+  if (!alone && GROUP_STATUSES.includes(changes.status) && result.after.status === changes.status) {
+    for (const otherId of result.after.bondedWithIds ?? []) {
+      const other = await getCat(otherId);
+
+      if (other && other.status !== changes.status && other.status !== STATUS.ARCHIVED) await changeCat(actor, otherId, { status: changes.status }, { alone: true });
+    }
+  }
 
   // The first advert is written, in the background, when this change made the cat complete (adverts/).
   maybeStartAdvert(result.after);
@@ -325,6 +341,9 @@ export function registerCatRoutes(app, { requireAuth }) {
 
       // The flag is managed by the update check and "Update received".
       if (Object.hasOwn(changes, "updateRequested")) throw new StoreError("The update flag is set automatically.", 403);
+
+      // Only an Admin says that a cat was listed before Oriel.
+      if (Object.hasOwn(changes, "listedBeforeOriel") && !isAdminRole(req.user.role)) throw new StoreError("Only an Admin can set Listed before Oriel.", 403);
 
       // The Cat ID is made when the cat is added and never changes.
       if (Object.hasOwn(changes, "catCode")) throw new StoreError("The Cat ID is made automatically and cannot be changed.", 403);

@@ -8,9 +8,13 @@
 
 Each card shows the cat's name and Cat ID (the name opens the cat), who sent it and when, whether the cat is still with them ("Yes", "Adopted or rehomed elsewhere" or "Other" with the explanation), how the cat is doing, health changes or vet visits, changes in behaviour, anything else, and the names of new photos, videos and documents. A red "Urgent" tag means that the cat is no longer with the partner or there is health news. Mia also gets a bell notification at once for each answer, and "Urgent" is in its text.
 
+## Pairs and groups
+
+Cats that are bonded (a pair or a group of 3) answer together. The partner gets one check-in for the group, the card on this page names the group ("Luca and Leo"), and Accept adds the news to every cat of the group, restarts every cat's update clock and asks Queenie for one new version of the joint advert. New photos, videos and documents go to the cat with the lowest Cat ID.
+
 ## Accept and Dismiss
 
-- "Accept" adds the news to the cat's Special Notes as one dated line, moves the new photos, videos and documents to the cat's own Photos, Videos and Medical Documents, restarts the cat's 3-month update clock, and, when the cat has a live advert and the update has news about health, behaviour or how the cat is, asks Queenie for a new version of the advert that works the news in. The live advert stays live. It shows "Needs review", and Mia checks the new version on the cat's Advert tab and approves it. A green message says what was done.
+- "Accept" adds the news to the cat's Special Notes as one dated line, moves the new photos, videos and documents to the cat's own Photos, Videos and Medical Documents, restarts the cat's 3-month update clock, and, when the cat has a live advert and the update has news about health, behaviour or how the cat is, asks Queenie for a new version of the advert that works the news in. The live advert stays live. It is marked "Needs review" at once, even before the new version is written,, and Mia checks the new version on the cat's Advert tab and approves it. A green message says what was done.
 - "Dismiss" leaves the cat as it is.
 
 A cat that is no longer with the partner is not changed by Accept. Mia sets its status on the cat page.

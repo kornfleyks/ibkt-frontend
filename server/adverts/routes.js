@@ -101,7 +101,9 @@ async function stateOf(cat, role) {
     availability: AVAILABILITY_LINE,
     factsLine: factsOf(cat),
     // The live advert is "needs review" when the cat's details are no longer the ones it was written from.
-    needsReview: Boolean(live?.detailsHash) && live.detailsHash !== detailsHashOf(cat),
+    needsReview: Boolean(live?.reviewRequestedAt) || (Boolean(live?.detailsHash) && live.detailsHash !== detailsHashOf(cat)),
+    // Why: an accepted update asked for it, or the details changed.
+    needsReviewReason: live?.reviewRequestedAt ? "News from an accepted update changes what the advert says." : null,
     live: live ? strip(live) : null,
     working: working ? { ...strip(working), checks } : null,
     // After the first approval only Mia changes the advert.

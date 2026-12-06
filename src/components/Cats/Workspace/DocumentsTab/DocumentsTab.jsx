@@ -15,6 +15,7 @@ import {
 import { UploadIcon, DeleteIcon } from "../../../icons";
 
 import SectionCard from "../../../Common/SectionCard";
+import DocumentPicker from "../../../Common/DocumentPicker";
 import InfoRow from "../../../Common/InfoRow";
 import BooleanStatus from "../../../Common/BooleanStatus";
 import {
@@ -69,7 +70,7 @@ function FileList({ files, onDelete }) {
   );
 }
 
-function DocumentSection({ cat, onCatUpdate, label, files, uploadFn, deleteFn, showStatus = true }) {
+function DocumentSection({ cat, onCatUpdate, label, files, uploadFn, deleteFn, showStatus = true, hideUpload = false }) {
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -144,6 +145,7 @@ function DocumentSection({ cat, onCatUpdate, label, files, uploadFn, deleteFn, s
           value={showStatus ? <BooleanStatus value={files.length > 0} /> : ''}
         />
 
+        {!hideUpload && (
         <Button
           component="label"
           size="small"
@@ -163,6 +165,7 @@ function DocumentSection({ cat, onCatUpdate, label, files, uploadFn, deleteFn, s
           {uploading ? "Uploading..." : "Upload"}
           <input type="file" hidden multiple onChange={handleUpload} />
         </Button>
+        )}
       </Stack>
 
       {files.length > 0 && <FileList files={files} onDelete={setDeleteTarget} />}
@@ -200,10 +203,58 @@ function DocumentSection({ cat, onCatUpdate, label, files, uploadFn, deleteFn, s
   );
 }
 
+// One upload for the documents, with the type chosen first: a passport page is kept in the Passport file (which the listing check
+// counts), a vet report or another document in Medical Documents.
+function DocumentUpload({ cat, onCatUpdate }) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function handleChoose(kind, fileList) {
+    const selected = Array.from(fileList ?? []);
+
+    if (selected.length === 0) return;
+
+    const oversized = selected.find((file) => file.size > MAX_FILE_SIZE_BYTES);
+
+    if (oversized) {
+      setError(`"${oversized.name}" is larger than 20MB.`);
+      return;
+    }
+
+    setUploading(true);
+    setError(null);
+
+    try {
+      const uploadFn = kind === "passportFile" ? uploadCatPassportFile : uploadCatMedicalDocument;
+      const results = await Promise.allSettled(selected.map((file) => uploadFn(cat.id, file)));
+
+      onCatUpdate(await getCat(cat.id));
+
+      const failed = results.filter((result) => result.status === "rejected").length;
+
+      if (failed > 0) setError(`${failed} of ${selected.length} file(s) failed to upload.`);
+    } catch (err) {
+      console.error("Failed to upload the document:", err);
+      setError("Something went wrong while uploading.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <Stack spacing={1}>
+      <DocumentPicker onChoose={handleChoose} disabled={uploading} label={uploading ? "Uploading..." : "Upload document"} />
+      {error && <Alert severity="error" sx={{ fontSize: "0.8125rem" }}>{error}</Alert>}
+    </Stack>
+  );
+}
+
 function DocumentsTab({ cat, onCatUpdate }) {
   return (
     <SectionCard title="Documents">
       <Stack spacing={3}>
+        <DocumentUpload cat={cat} onCatUpdate={onCatUpdate} />
+
         <DocumentSection
           cat={cat}
           onCatUpdate={onCatUpdate}
@@ -211,11 +262,13 @@ function DocumentsTab({ cat, onCatUpdate }) {
           files={cat.passportFile}
           uploadFn={uploadCatPassportFile}
           deleteFn={deleteCatPassportFile}
+          hideUpload
         />
 
         <DocumentSection
           cat={cat}
           onCatUpdate={onCatUpdate}
+          hideUpload
           label="Medical Documents"
           files={cat.medicalDocuments}
           uploadFn={uploadCatMedicalDocument}

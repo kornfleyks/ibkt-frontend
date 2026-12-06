@@ -161,7 +161,7 @@ function CatCheckIn() {
     return (
         <Frame>
             <Typography variant="h2" component="h1" sx={{ textAlign: 'center', fontSize: { xs: '2rem', sm: '2.5rem' } }}>
-                How is {info.catName} doing?
+                How {info.group ? 'are' : 'is'} {info.catName} doing?
             </Typography>
 
             <Typography sx={{ textAlign: 'center', fontSize: '1.0625rem', lineHeight: 1.6 }}>
@@ -175,7 +175,7 @@ function CatCheckIn() {
                             if (question.input === 'choice') {
                                 return (
                                     <FormControl key={question.key} error={Boolean(errors[question.key])} disabled={busy}>
-                                        <FormLabel>Is {info.catName} still with you and available for adoption?</FormLabel>
+                                        <FormLabel>{info.group ? 'Are' : 'Is'} {info.catName} still with you and available for adoption?</FormLabel>
                                         <RadioGroup value={answers.stillWith ?? ''} onChange={(event) => setAnswer('stillWith', event.target.value)}>
                                             {question.options.map((option) => (
                                                 <FormControlLabel key={option} value={option} control={<Radio />} label={option === STILL_WITH.YES ? 'Yes' : option} />
@@ -186,7 +186,7 @@ function CatCheckIn() {
                                 );
                             }
 
-                            const label = typeof question.label === 'function' ? question.label(info.catName) : question.label;
+                            const label = typeof question.label === 'function' ? question.label(info.catName, info.group) : question.label;
 
                             return (
                                 <TextField

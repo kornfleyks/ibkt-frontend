@@ -6,9 +6,10 @@ The Dashboard is the first page in the sidebar. Admins and Volunteers can open i
 
 ### Number tiles
 
-The page has six tiles. Each tile shows a count. Click the number to open a list of the items behind it. A row in the list opens the cat or the application when your role may open that page.
+The page has six tiles, and Admins see a seventh, "New from Partners". Each tile shows a count. Click the number to open a list of the items behind it. A row in the list opens the cat or the application when your role may open that page.
 
 - "Awaiting Passport" counts cats whose status is Awaiting Passport.
+- "New from Partners" (Admins only) counts the cats that a Rescue Partner added and that are still Intake. The list shows the cat, the partner, the day it was added and what is still needed before listing.
 - "Pending Matching" counts applications that are in a matching stage and are not matched to a cat yet. It is the same list as the "Needs Match" tab on the Matching page.
 - "Escalations Required" counts post-adoption cases marked as urgent.
 - "Tasks Due Today" counts tasks due today that are not Completed or Cancelled.
