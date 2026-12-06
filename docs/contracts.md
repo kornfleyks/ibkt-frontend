@@ -31,6 +31,10 @@ Jotform's data had lost the pound sign and the quotation marks, so those were re
 - The adopter needs no account. The code in the address is the only credential, and only its hash is stored (purpose `contract`, 30 days). A new final contract revokes the earlier link.
 - A contract is signed once. The signature is claimed atomically, and it is given back if the signed PDF cannot be saved, so the adopter can try again.
 
+## Chasing
+
+An adopter who has not signed the final contract is reminded by `server/applicantFlow/chase.js`: every 3 days with a new link (the old one stops working), up to 3 times, and then the Case Owner and Mia are told once. It stops when the contract is signed or a newer final contract replaces it. The wording of the reminder is a draft until Mia approves it.
+
 ## Settings
 
 The bank account that the fee is paid into is financial data, so it is not in the repository. These server settings are required, and the card says what is missing and refuses to make a contract without them.
@@ -57,4 +61,3 @@ The database table is `adoption_contracts` (`server/scripts/databaseSchema.js`, 
 - Northern Ireland, the USA and the UAE (the UAE form has its own agreement).
 - A signature picture for IBKT. The IBKT side is a typed name and a date.
 - Payment tracking from the contract. "Payment Required" and "Payment Status" are not changed.
-- Chasing an adopter who has not signed.

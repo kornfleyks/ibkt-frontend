@@ -17,6 +17,7 @@ Open questions, kept so they are asked once and not forgotten. Remove a line whe
 - Earlier, still open: the open findings of the first security review (Admin bypass `POST /api/admin/rescuers` and `/resend-link`, medium, and low items), the Cat ID reset before real cats move in (delete test cats, restart `cat_code_seq`, needs approval), deleting the test Wix requests ("bill kifo", "test 1", Mia's tests, duplicate Sara Capesciotti, needs approval), and whether the listing check should require every Form B medical and personality field and whether "Ask Queenie" on the advert is Mia only.
 
 **For Mia (through the user)**
+- Approve the wording of the two new reminders (the contract reminder and the foster reminder, with the email to the Rescue Partner when the foster does not answer).
 - Read and approve the contract wording in `server/contracts/terms.js` (copied from Jotform, with the spelling slips of the original kept). Confirm who signs for IBKT (a typed name and date today), the agency phone and address for the contract, and that England and Wales and Scotland are the only laws needed (Northern Ireland, USA and UAE are not covered).
 - Choose the booking tool for Call 1: Calendly team plan or Google Business Standard (the second also allows Google Meet transcripts to be fetched automatically).
 - Approve all draft wording: Form 1, Form 2 (UK and UAE), the referee form, the applicant and referee emails (including decline, adopted elsewhere and fostering), the privacy notice, the cat form emails and the check-in emails.

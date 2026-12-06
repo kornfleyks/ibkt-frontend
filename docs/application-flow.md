@@ -64,7 +64,7 @@ Emailed links are rows of `applicant_links` (`server/applicantLinks/store.js`): 
 
 ## Chasing
 
-`server/applicantFlow/chase.js` reminds the applicant or referee every 3 days, up to 3 times, with a fresh link each time (the old one stops working). After the third reminder the Case Owner and Mia are told once. It runs every 6 hours with the other background jobs.
+`server/applicantFlow/chase.js` reminds the applicant, a referee, an adopter who has not signed the final contract (docs/contracts.md) or a foster who has not filled in the going-home list (docs/going-home.md) every 3 days, up to 3 times, with a fresh link each time (the old one stops working). After the third reminder the Case Owner and Mia are told once. For a foster the Rescue Partner who invited them is also emailed, because they can follow up. A contract that is signed or was replaced, and a list that the foster finished or the Rescue Partner confirmed, are never chased: the link is closed when the job finds it. It runs every 6 hours with the other background jobs.
 
 ## Ask Queenie
 

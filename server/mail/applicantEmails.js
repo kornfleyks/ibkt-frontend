@@ -245,14 +245,16 @@ const TEMPLATES = {
     paragraphs: [`Hi ${first},`, `Thank you for signing the adoption contract for ${cats}. Your signed copy is attached. Please keep it safe.`],
   }),
   applicantReminder: ({ first, kind, url }) => ({
-    subject: kind === "video" ? "A reminder: your home video" : "A reminder: your adoption details",
+    subject: kind === "video" ? "A reminder: your home video" : kind === "contract" ? "A reminder: your adoption contract" : "A reminder: your adoption details",
     paragraphs: [
       `Hi ${first},`,
       kind === "video"
         ? "A friendly reminder that we are still waiting for the short video of your home. We would love to move your application forward."
-        : "A friendly reminder that we are still waiting for the form with your details and references. We would love to move your application forward.",
+        : kind === "contract"
+          ? "A friendly reminder that your adoption contract is still waiting for your signature. Once it is signed, we can move your adoption forward."
+          : "A friendly reminder that we are still waiting for the form with your details and references. We would love to move your application forward.",
     ],
-    button: { label: kind === "video" ? "Upload your video" : "Complete your details", url },
+    button: { label: kind === "video" ? "Upload your video" : kind === "contract" ? "Read and sign your contract" : "Complete your details", url },
     after: ["If something is in the way, or you have changed your mind, just reply to this email and tell us."],
   }),
 };
@@ -265,7 +267,7 @@ const PATHS = {
   refereeRequest: (code) => `/reference/${encodeURIComponent(code)}`,
   refereeReminder: (code) => `/reference/${encodeURIComponent(code)}`,
   contractFinal: (code) => `/contract/${encodeURIComponent(code)}`,
-  applicantReminder: (code, extra) => (extra?.kind === "video" ? `/home-video/${encodeURIComponent(code)}` : `/apply/details/${encodeURIComponent(code)}`),
+  applicantReminder: (code, extra) => (extra?.kind === "video" ? `/home-video/${encodeURIComponent(code)}` : extra?.kind === "contract" ? `/contract/${encodeURIComponent(code)}` : `/apply/details/${encodeURIComponent(code)}`),
 };
 
 // The subject, HTML and text of a template. `fields`: first, message, url, applicantName, refereeFirst, kind.

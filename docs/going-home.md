@@ -47,6 +47,8 @@ Each step is claimed in the database first (`going_home`), so a restart or two s
 
 Status: `not_started`, `with_foster`, `foster_done`, `rescuer_confirmed`, `sent`.
 
+A foster who has not answered is chased by `server/applicantFlow/chase.js`, like an applicant: a reminder with a new link every 3 days (the old link stops working), up to 3 times. Then the Rescue Partner is emailed that the foster did not answer, so they can contact the foster or fill the list in themselves, and the Case Owner and Mia are told once. Nothing is chased once the foster has finished, the Rescue Partner has confirmed the list, or the flight is over.
+
 ## The milestone emails
 
 Templates in `server/mail/applicantEmails.js`: approved, paid, flight, departed, arrived. They are in the "Email applicant" dialog under "Updates at each milestone". A chip says "Suggested now" when the application or Travel record has reached that point (`suggestedMilestones`), and "Sent" with a date when it was. They are never sent automatically. The flight update takes the date, airports and flight number from the Travel tab. All the wording is a draft until Mia approves it.
@@ -65,4 +67,3 @@ Templates in `server/mail/applicantEmails.js`: approved, paid, flight, departed,
 ## Not built
 
 - Form E, the adopter's collection choice, which the forms document sends with the flight details.
-- Chasing the foster who has not filled in the list (the Rescue Partner sends the link again).

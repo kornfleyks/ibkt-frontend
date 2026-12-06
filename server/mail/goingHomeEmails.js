@@ -100,3 +100,37 @@ export async function sendListDoneEmail({ cat, partner, fosterName }) {
 
   return sendOrLog("going_home_list_done", "Going home list done email", { to: partner.email, subject: `${name}'s going-home list is ready for you to check`, text, html }, { userName: emailName(partner.firstName), target: target(cat.id) });
 }
+
+// The reminder to the foster who has not filled in the list. `url` carries a new link, and the old one stops working.
+export async function sendFosterReminderEmail({ cat, fosterName, email, url }) {
+  const { name } = catWords(cat);
+  const { html, text } = ibktEmail({
+    paragraphs: [
+      `Hi ${emailName(fosterName)},`,
+      `A friendly reminder that we are still waiting for the going-home list for ${name}. The new family will use your answers as a shopping list for the first day, so even a few lines help.`,
+    ],
+    button: { label: `Tell us about ${name}`, url },
+    afterButton: ["The link works for 2 weeks. If something is in the way, just reply to this email and tell us."],
+  });
+
+  return sendOrLog("going_home_foster_reminder", "Going home list reminder to the foster", { to: email, subject: `A reminder: ${name}'s going-home list`, text, html }, { userName: emailName(fosterName), target: target(cat.id) });
+}
+
+// The email to the Rescue Partner when the foster did not answer the reminders, so the partner can follow up.
+export async function sendFosterStalledEmail({ cat, partner, fosterName }) {
+  const { name } = catWords(cat);
+  const { url, failure } = linkOrFailure(`/rescuer/cats/${encodeURIComponent(cat.id)}/going-home`);
+
+  if (failure) return failure;
+
+  const { html, text } = ibktEmail({
+    paragraphs: [
+      `Hi ${emailName(partner.firstName)},`,
+      `We have emailed ${emailName(fosterName) || "the foster"} three times and the going-home list for ${name} has not been filled in.`,
+      "Please contact them, or fill the list in yourself on the page below. You can also send the link to someone else.",
+    ],
+    button: { label: "Open the going-home page", url },
+  });
+
+  return sendOrLog("going_home_foster_stalled", "Going home list not filled in email", { to: partner.email, subject: `${name}: the going-home list has not been filled in`, text, html }, { userName: emailName(partner.firstName), target: target(cat.id) });
+}
