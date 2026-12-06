@@ -22,14 +22,18 @@ function compatibility(cat) {
   ];
 }
 
-function AdvertPreview({ cat, advert, onClose }) {
+function AdvertPreview({ cat, group, advert, onClose }) {
   const [files, setFiles] = useState(null);
+  // A bonded group has one advert: its name is every cat's name and the photos are those of every cat.
+  const ids = (group ?? [{ id: cat.id }]).map((member) => member.id);
+  const idsKey = ids.join(",");
+  const title = group ? group.map((member) => member.name).join(" and ") : cat.name;
 
   useEffect(() => {
     let cancelled = false;
 
-    getCatFileLinks(cat.id)
-      .then((data) => !cancelled && setFiles(data))
+    Promise.all(idsKey.split(",").map((id) => getCatFileLinks(id)))
+      .then((all) => !cancelled && setFiles({ photos: all.flatMap((data) => data.photos ?? []), videos: all.flatMap((data) => data.videos ?? []) }))
       .catch((err) => {
         console.error("Failed to load the files for the preview:", err);
 
@@ -39,7 +43,7 @@ function AdvertPreview({ cat, advert, onClose }) {
     return () => {
       cancelled = true;
     };
-  }, [cat.id]);
+  }, [idsKey]);
 
   const extension = (file) => String(file.extension ?? "").toLowerCase();
   const photos = (files?.photos ?? []).filter((file) => file.url && IMAGE.includes(extension(file)));
@@ -55,11 +59,11 @@ function AdvertPreview({ cat, advert, onClose }) {
         </Typography>
 
         <Box sx={{ maxWidth: 360, bgcolor: "background.paper", borderRadius: 2, overflow: "hidden", border: 1, borderColor: "divider", mb: 3 }}>
-          {photos[0] ? <Box component="img" src={photos[0].url} alt={cat.name} sx={{ width: "100%", height: 220, objectFit: "cover", display: "block" }} /> : <Box sx={{ height: 120, display: "grid", placeItems: "center", color: "text.secondary" }}>No photo yet</Box>}
+          {photos[0] ? <Box component="img" src={photos[0].url} alt={title} sx={{ width: "100%", height: 220, objectFit: "cover", display: "block" }} /> : <Box sx={{ height: 120, display: "grid", placeItems: "center", color: "text.secondary" }}>No photo yet</Box>}
 
           <Box sx={{ p: 2 }}>
             <Typography variant="h6">
-              {cat.name} | {advert.tagline}
+              {title} | {advert.tagline}
             </Typography>
             <Typography variant="body2" sx={{ mt: 1 }}>
               {advert.frontWindow}
@@ -85,20 +89,22 @@ function AdvertPreview({ cat, advert, onClose }) {
           {video && <Box component="video" src={video.url} controls preload="metadata" playsInline sx={{ width: "100%", maxHeight: 360, borderRadius: 1, bgcolor: "common.black", mb: 2 }} />}
 
           <Typography variant="h5" component="h2">
-            {cat.name} | {advert.tagline}
+            {title} | {advert.tagline}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
             {advert.availability}
           </Typography>
-          <Typography variant="body2" sx={{ mt: 1, fontWeight: 600 }}>
+          <Typography variant="body2" sx={{ mt: 1, fontWeight: 600, whiteSpace: "pre-line" }}>
             {advert.factsLine}
           </Typography>
 
-          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", my: 2 }}>
-            {compatibility(cat).map(([label, value]) => (
-              <Chip key={label} size="small" variant="outlined" label={`${label}: ${value}`} />
-            ))}
-          </Stack>
+          {!group && (
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", my: 2 }}>
+              {compatibility(cat).map(([label, value]) => (
+                <Chip key={label} size="small" variant="outlined" label={`${label}: ${value}`} />
+              ))}
+            </Stack>
+          )}
 
           <Divider sx={{ mb: 2 }} />
 

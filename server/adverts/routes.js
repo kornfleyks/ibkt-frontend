@@ -1,5 +1,4 @@
 import { CATS } from "../../src/constants/boards/cats.js";
-import { readinessProblems } from "../../src/constants/catReadiness.js";
 import { ROLES, isSuperAdminRole } from "../../src/constants/roles.js";
 import { answer, HttpError } from "../httpAnswer.js";
 import { actorOf } from "../database/boardRecords.js";
@@ -9,7 +8,8 @@ import { getCat } from "../cats.js";
 import { handle, ownCat, onlyInDatabase } from "../rescuerPortal/routes.js";
 import { writeAdvert, reviewAdvert, advertSettings, detailsHashOf, AdvertError } from "./generate.js";
 import { saveVersion, latestVersion, liveVersion, getVersion, listVersions, approveVersion } from "./store.js";
-import { mechanicalChecks, factsLine, AVAILABILITY_LINE } from "./rules.js";
+import { mechanicalChecks, AVAILABILITY_LINE } from "./rules.js";
+import { advertSubject, readinessOf, factsOf } from "./group.js";
 import { queueWebsiteListing, listWebsiteListings } from "./website.js";
 
 // The advert of a cat (the Advert tab of the cat page), in Mia's format: a tagline, the front window
@@ -41,7 +41,8 @@ async function catOf(req) {
 
   if (!cat) throw new HttpError(404, "Cat not found.");
 
-  return cat;
+  // A bonded group has one advert, kept under its lowest cat id: every cat of the group reads and writes the same one.
+  return advertSubject(cat);
 }
 
 const byOf = (req) => ({ id: String(req.user.sub), name: actorOf(req).name });
@@ -69,7 +70,7 @@ function blockersOf(cat, working, checks) {
   const reasons = [];
 
   if (!working || working.status !== "draft") return ["There is no draft to approve."];
-  if (readinessProblems(cat).length > 0) reasons.push("The cat does not pass the listing check yet.");
+  if (readinessOf(cat).length > 0) reasons.push(cat.cats ? "A cat of the group does not pass the listing check yet." : "The cat does not pass the listing check yet.");
   if (!working.tagline || !working.frontWindow || !working.body) reasons.push("The draft has no tagline, front window copy or profile. Write it again or edit it.");
   if (checks?.error) reasons.push(`${checks.error} Press "Check again".`);
 
@@ -94,9 +95,11 @@ async function stateOf(cat, role) {
 
   return {
     enabled: advertSettings().enabled,
-    missing: readinessProblems(cat).map((problem) => problem.label),
+    missing: readinessOf(cat).map((problem) => problem.label),
+    // The cats this advert is for when it is a joint advert for a bonded group.
+    group: cat.cats ? cat.cats.map((member) => ({ id: member.id, name: member.name })) : null,
     availability: AVAILABILITY_LINE,
-    factsLine: factsLine(cat),
+    factsLine: factsOf(cat),
     // The live advert is "needs review" when the cat's details are no longer the ones it was written from.
     needsReview: Boolean(live?.detailsHash) && live.detailsHash !== detailsHashOf(cat),
     live: live ? strip(live) : null,
@@ -335,13 +338,15 @@ export function registerAdvertRoutes(app, { requireAuth, requireAdmin, requireAn
       handle(
         res,
         async () => {
-          const cat = await ownCat(req, req.params.id);
+          const own = await ownCat(req, req.params.id);
+          // The advert of a bonded group is kept under its lowest cat id.
+          const cat = await advertSubject(own);
           const live = await liveVersion(cat.id);
 
           if (!live) return { live: null };
 
           return {
-            live: { tagline: live.tagline, frontWindow: live.frontWindow, body: live.body, factsLine: factsLine(cat), availability: AVAILABILITY_LINE, approvedAt: live.createdAt },
+            live: { tagline: live.tagline, frontWindow: live.frontWindow, body: live.body, factsLine: factsOf(cat), availability: AVAILABILITY_LINE, approvedAt: live.createdAt },
           };
         },
         "rescuer advert",

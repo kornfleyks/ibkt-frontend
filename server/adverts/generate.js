@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { isDatabaseEnabled } from "../database/db.js";
 import { recordAiUsage } from "../aiUsage/store.js";
-import { readinessProblems } from "../../src/constants/catReadiness.js";
 import { saveVersion, setChecks, latestVersion, liveVersion, hasAnyVersion, generationsToday } from "./store.js";
+import { advertSubject, readinessOf } from "./group.js";
 import { mechanicalChecks, hasBlocking, redactNames, FRONT_WINDOW_MIN_WORDS, FRONT_WINDOW_MAX_WORDS } from "./rules.js";
 
 // The advert of a cat, written by Claude in Mia's format (docs/cat-adverts.md). The text is
@@ -103,7 +103,13 @@ export function advertSettings() {
 }
 
 // The cat's details as text lines, from the allowed fields only, and only what was answered.
-export function catDetails(cat) {
+export function catDetails(subject) {
+  // A bonded group: the details of each cat under its own heading, so Claude can tell who is who.
+  if (subject.cats) {
+    return `This is ONE advert for ${subject.cats.length} cats who are adopted together.\n\n${subject.cats.map((cat, index) => `=== Cat ${index + 1}: ${cat.name} ===\n${catDetails(cat)}`).join("\n\n")}`;
+  }
+
+  const cat = subject;
   const lines = SENT_FIELDS.map(([key, label]) => {
     const value = cat[key];
     const raw = value === null || value === undefined ? "" : String(value).trim();
@@ -144,6 +150,7 @@ Rules for this system
 - Only the details between the tags are known. A detail that is not there is unknown. Never write that a cat is not vaccinated, not neutered or not tested because nothing was recorded: leave it out, and put it in the internal notes.
 - Never use the name of any person, a place where the cat is now, a contact detail, a microchip number or an amount of money.
 - The closing invitation invites the reader to apply for the cat through IBKT's pre-adoption form. Neither it nor the front window copy ever suggests meeting the cat first.
+- When the details are for several cats, write ONE joint advert for the whole group, in the same format: say who each cat is, how they are together and why they go together, and give each cat's own details (age, sex, medical and ideal home) where they differ. The tagline and the front window copy speak about the group, with every name in it. Do not write a separate advert for each cat.
 - When the details say the cat is bonded with another cat, the cats are adopted together. The advert says so plainly in the front window copy and in the profile, names the partner (a cat's name is not a person's name) and never presents the cat as available alone. Do not describe the partner's own story or health, because the partner has its own advert. In the "Other cats" line, say the cat needs to stay with its bonded partner.
 - A "[a person]" in the details marks a name that was taken out. Never repeat it, never guess the name, and do not mention that a name was removed.
 - Never use em dashes, en dashes, emojis or Oxford commas.`;
@@ -220,9 +227,9 @@ export async function writeAdvert(cat, { reason, by = null, instruction = null, 
   if (!isDatabaseEnabled()) throw new AdvertError(503, "The database is not set up on this server.");
   if (!settings.enabled) throw new AdvertError(503, "Adverts are not switched on on this server.");
 
-  const missing = readinessProblems(cat);
+  const missing = readinessOf(cat);
 
-  if (missing.length > 0) throw new AdvertError(409, "The advert is written once the cat passes the listing check. Something is still missing.");
+  if (missing.length > 0) throw new AdvertError(409, `The advert is written once ${cat.cats ? "every cat of the group passes" : "the cat passes"} the listing check. Something is still missing.`);
   if (inFlight.has(String(cat.id))) throw new AdvertError(409, "An advert is already being written for this cat.");
   if ((await generationsToday()) >= settings.maxPerDay) throw new AdvertError(429, `The limit of ${settings.maxPerDay} adverts a day was reached. Try again tomorrow.`);
 
@@ -235,7 +242,7 @@ export async function writeAdvert(cat, { reason, by = null, instruction = null, 
     const system = systemPrompt();
     const first = base
       ? `<cat_details>\n${details}\n</cat_details>\n\n<current_advert>\n${formatAdvert(base)}\n</current_advert>\n\n<change_asked_for>\n${String(instruction ?? "").slice(0, INSTRUCTION_LIMIT)}\n</change_asked_for>\n\nRewrite the advert with this change and keep the rest as it is, unless the change needs more to move. If the change asks for something the rules above do not allow, or for something that is not in the details, do not do it, and say so in the internal notes. Answer in the format above.`
-      : `<cat_details>\n${details}\n</cat_details>\n\nWrite the front window copy and the full adoption profile for this cat.`;
+      : `<cat_details>\n${details}\n</cat_details>\n\nWrite the front window copy and the full adoption profile for ${cat.cats ? "this group of cats, as one joint advert" : "this cat"}.`;
     const messages = [{ role: "user", content: first }];
     let result;
     let advert;
@@ -329,11 +336,16 @@ export async function reviewAdvert(cat, version) {
 // fail: the change that completed the cat is already saved. Called after every change of a cat.
 export async function maybeStartAdvert(cat) {
   try {
-    if (!advertSettings().enabled || inFlight.has(String(cat.id))) return;
-    if (readinessProblems(cat).length > 0) return;
-    if (await hasAnyVersion(cat.id)) return;
+    if (!advertSettings().enabled) return;
 
-    writeAdvert(cat, { reason: "ready" }).catch((err) => {
+    // A bonded group has one advert, kept under its lowest cat id, and it waits until every cat of the group is ready.
+    const subject = await advertSubject(cat);
+
+    if (inFlight.has(String(subject.id))) return;
+    if (readinessOf(subject).length > 0) return;
+    if (await hasAnyVersion(subject.id)) return;
+
+    writeAdvert(subject, { reason: "ready" }).catch((err) => {
       if (!(err instanceof AdvertError)) console.error(`Advert: failed for cat ${cat.id}.`, err);
     });
   } catch (err) {
@@ -345,14 +357,15 @@ export async function maybeStartAdvert(cat) {
 // news to be worked in. Never throws: the update itself is already accepted.
 export async function redraftForUpdate(cat, news, by) {
   try {
-    const live = await liveVersion(cat.id);
+    const subject = await advertSubject(cat);
+    const live = await liveVersion(subject.id);
 
     if (!live) return false;
 
-    const latest = await latestVersion(cat.id);
+    const latest = await latestVersion(subject.id);
     const base = latest?.body ? latest : live;
 
-    await writeAdvert(cat, { reason: "update", by, base, instruction: `News about the cat was accepted: ${String(news).slice(0, 700)} Work only what is confirmed into the advert and show what changed in the internal notes.` });
+    await writeAdvert(subject, { reason: "update", by, base, instruction: `News about the cat was accepted: ${String(news).slice(0, 700)} Work only what is confirmed into the advert and show what changed in the internal notes.` });
 
     return true;
   } catch (err) {

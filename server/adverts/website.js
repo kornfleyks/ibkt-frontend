@@ -1,5 +1,6 @@
 import { query } from "../database/db.js";
 import { factsLine, AVAILABILITY_LINE } from "./rules.js";
+import { factsOf } from "./group.js";
 
 // The groundwork for posting an approved advert to the website (brief item 2.3, Mia 2 Dec 2026:
 // "when Mia approves an advert, we post it via the Wix API", to be researched). Nothing is posted
@@ -19,7 +20,54 @@ const text = (value) => String(value ?? "").trim();
 // What goes to the website for an approved version of a cat's advert. `files` is
 // { photos, videos } as the cat record lists them ({ assetId, name }), so the photos and videos
 // that were live when the advert was approved are known; their links are made when they are posted.
+const filesOf = (cat) => ({
+  photos: (cat.photos ?? []).map(({ assetId, name }) => ({ assetId: String(assetId), name })),
+  videos: (cat.videos ?? []).map(({ assetId, name }) => ({ assetId: String(assetId), name })),
+});
+
+const compatibilityOf = (cat) => ({
+  children: text(cat.reactionChildren) || text(cat.childFriendly),
+  otherCats: text(cat.reactionOtherCats) || text(cat.catFriendly),
+  dogs: text(cat.reactionDogs) || text(cat.dogFriendly),
+  indoorOnly: cat.indoorOnly,
+});
+
+// A bonded group has ONE listing (brief 2.7), kept under its lowest cat id like its advert: the group's name ("Luca and Leo"),
+// the photos and videos of every cat, and each cat's own age, facts and answers in `cats`.
+function groupPayload(subject, version) {
+  const members = subject.cats.map((cat) => ({
+    catId: String(cat.id),
+    catCode: cat.catCode || null,
+    name: cat.name,
+    gender: text(cat.gender) || null,
+    facts: factsLine(cat),
+    dateOfBirth: text(cat.dateOfBirth) || null,
+    compatibility: compatibilityOf(cat),
+    ...filesOf(cat),
+  }));
+
+  return {
+    catId: String(subject.id),
+    catCode: subject.catCode || null,
+    name: subject.name,
+    headline: version.tagline,
+    teaser: version.frontWindow,
+    availability: AVAILABILITY_LINE,
+    facts: factsOf(subject),
+    fullProfile: version.body,
+    cats: members,
+    bondedWithIds: members.slice(1).map((member) => member.catId),
+    photos: members.flatMap((member) => member.photos.map((file) => ({ ...file, catId: member.catId }))),
+    videos: members.flatMap((member) => member.videos.map((file) => ({ ...file, catId: member.catId }))),
+    advertVersionId: version.id,
+    approvedBy: version.createdBy?.name ?? null,
+    approvedAt: version.createdAt,
+  };
+}
+
 export function buildWebsitePayload(cat, version) {
+  if (cat.cats) return groupPayload(cat, version);
+
   return {
     catId: String(cat.id),
     catCode: cat.catCode || null,

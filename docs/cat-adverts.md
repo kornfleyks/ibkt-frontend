@@ -13,6 +13,19 @@ Each cat has up to four texts, in Mia's format (`server/adverts/template.md`):
 
 The line under the headline ("Available for adoption anywhere in the UK", then age, sex, vaccination, neutering, microchip, FIV and FeLV) is not written by Claude. `factsLine` in `server/adverts/rules.js` makes it from the record, so nothing in it is assumed: what is not recorded reads "to confirm", never "no".
 
+## Bonded pairs and groups
+
+A bonded group of 2 or 3 cats has one joint advert and one website listing (brief item 2.7). The advert is kept under the cat with the lowest id, so every cat of the group reads and writes the same versions (`server/adverts/group.js`). Both cats' Advert tabs show it, with a note saying so, and a change made on one tab is a change for the other. Mia approves it once.
+
+- Queenie writes it from the details of every cat, each under its own heading, and is asked to say who each cat is, how they are together and why they go together. The front window copy stays at 60 to 80 words.
+- It is written only when every cat of the group passes the listing check. The Advert tab lists what is missing, with the cat's name in front of each item.
+- The names of the rescuer, the foster and the other private people of every cat of the group are kept out, as for one cat.
+- The "needs review" mark compares the details of the whole group, so adding a cat to the group or changing any cat marks it.
+- The website listing is one row, kept under the lowest cat id, with the group's name ("Luca and Leo"), each cat's own age, facts and answers, and the photos and videos of every cat.
+- The preview shows the photos of all the cats.
+- An advert that was written for one cat before it was bonded stays under that cat's id. If that cat is not the lowest id of the group, the group's advert starts again.
+- Not built yet: both cats of a pair answering a check-in together, and the Reserved and Adopted status of the whole group at once.
+
 ## When it is written
 
 - Only after the cat passes the listing check (`readinessProblems`). `changeCat` in `server/cats.js` calls `maybeStartAdvert` after every change of a cat, so the first advert is written, in the background, by the change that completes the cat (a partner's save, a foster's save, a staff edit). Before that there is no draft and Approve is disabled.

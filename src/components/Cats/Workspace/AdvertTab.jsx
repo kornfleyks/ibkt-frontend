@@ -230,9 +230,15 @@ function AdvertTab({ cat }) {
       {!state.enabled && <Alert severity="info">Adverts are not switched on on this server, so Queenie writes nothing new. The checks of the rules run, but the review of the facts does not.</Alert>}
       {error && <Alert severity="error">{error}</Alert>}
 
+      {state.group && (
+        <Alert severity="info">
+          This is one joint advert for {state.group.map((member) => member.name).join(" and ")}, who are adopted together. The same advert shows on each cat's tab, and a change made here is a change for all of them. It is written once every cat of the group passes the listing check.
+        </Alert>
+      )}
+
       {waitingForCheck && (
         <Alert severity="info">
-          The advert is written once {cat.name} passes the listing check, so it is written from complete details. Still needed: {state.missing.join(", ")}.
+          The advert is written once {state.group ? "every cat of the group passes" : `${cat.name} passes`} the listing check, so it is written from complete details. Still needed: {state.missing.join(", ")}.
         </Alert>
       )}
 
@@ -420,7 +426,7 @@ function AdvertTab({ cat }) {
         </DialogActions>
       </Dialog>
 
-      {preview && <AdvertPreview cat={cat} advert={{ tagline: preview.tagline, frontWindow: preview.frontWindow, body: preview.body, factsLine: state.factsLine, availability: state.availability }} onClose={() => setPreview(null)} />}
+      {preview && <AdvertPreview cat={cat} group={state.group} advert={{ tagline: preview.tagline, frontWindow: preview.frontWindow, body: preview.body, factsLine: state.factsLine, availability: state.availability }} onClose={() => setPreview(null)} />}
     </Stack>
   );
 }

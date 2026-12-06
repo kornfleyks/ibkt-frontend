@@ -53,8 +53,9 @@ const STOP = new Set(["the", "and", "for", "with", "cat", "cats", "home", "rescu
 // Words (3 letters or more) from the names of the people and places around a cat that never
 // belong in a public advert: the rescuer, the foster, whoever filled the form in, and where the cat is.
 export function privateTokens(cat) {
-  const names = [cat.rescuer, cat.linkedFoster, cat.foster, cat.fosterContact, cat.filledInBy].filter((value) => text(value) && text(value) !== "N/A");
-  const places = [cat.fosterLocation].filter((value) => text(value) && text(value) !== "N/A");
+  const members = cat.cats ?? [cat];
+  const names = members.flatMap((member) => [member.rescuer, member.linkedFoster, member.foster, member.fosterContact, member.filledInBy]).filter((value) => text(value) && text(value) !== "N/A");
+  const places = members.map((member) => member.fosterLocation).filter((value) => text(value) && text(value) !== "N/A");
   const split = (values) => [...new Set(values.flatMap((value) => String(value).split(/[^\p{L}]+/u)).map((word) => word.toLowerCase()).filter((word) => word.length >= 3 && !STOP.has(word)))];
 
   return { names: split(names), places: split(places) };
@@ -62,7 +63,7 @@ export function privateTokens(cat) {
 
 // The text with the names of the people around the cat taken out ("Amira" becomes "[a person]"), so
 // a name typed into a free text field by the rescuer or the foster is never sent to Claude.
-const catNameWords = (cat) => String(cat.name ?? "").toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
+const catNameWords = (cat) => (cat.cats ?? [cat]).flatMap((member) => String(member.name ?? "").toLowerCase().split(/[^\p{L}]+/u)).filter(Boolean);
 
 // A word as part of a regular expression: its special characters escaped.
 const escapeWord = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
