@@ -113,7 +113,7 @@ export const APPLICATION_FIELDS = {
   draftContractGenerated: { column: A.DRAFT_CONTRACT_GENERATED, write: "status" },
   finalContractSent: { column: A.FINAL_CONTRACT_SENT, write: "status" },
   signedContractReceived: { column: A.SIGNED_CONTRACT_RECEIVED, write: "status" },
-  paymentRequired: { column: A.PAYMENT_REQUIRED },
+  paymentRequired: { column: A.PAYMENT_REQUIRED, write: "dropdown" },
   paymentStatus: { column: A.PAYMENT_STATUS, write: "status" },
   paymentDate: { column: A.PAYMENT_DATE, write: "date" },
   // Set by the contract import (jotform/contract/handler.js) and by the contract that Oriel makes (contracts/routes.js).

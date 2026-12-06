@@ -26,6 +26,9 @@ function toRow(row) {
     signedName: row.signed_name,
     signedAt: iso(row.signed_at),
     signedAssetId: row.signed_asset_id,
+    paymentDueFrom: iso(row.payment_due_from),
+    paymentNotices: row.payment_notices,
+    lastPaymentNoticeAt: iso(row.last_payment_notice_at),
   };
 }
 
@@ -76,4 +79,25 @@ export async function releaseSigned(id) {
 
 export async function setSignedAsset(id, assetId) {
   await query("update adoption_contracts set signed_asset_id = $2 where id = $1", [Number(id), assetId]);
+}
+
+// The signed final contracts whose fee may still need following up: signed, current, and not yet notified 3 times.
+export async function signedContractsToFollow() {
+  const { rows } = await query("select * from adoption_contracts where kind = 'final' and signed_at is not null and superseded_at is null and payment_notices < 3 order by signed_at");
+
+  return rows.map(toRow);
+}
+
+// Starts the clock of the fee follow-up the first time the fee is due. Resolves to the row.
+export async function startPaymentClock(id) {
+  const { rows } = await query("update adoption_contracts set payment_due_from = coalesce(payment_due_from, now()) where id = $1 returning *", [Number(id)]);
+
+  return toRow(rows[0]);
+}
+
+// Counts one staff notification. An atomic claim: true for the one call that did it, so a notification is sent once.
+export async function claimPaymentNotice(id, expectedNotices) {
+  const { rowCount } = await query("update adoption_contracts set payment_notices = payment_notices + 1, last_payment_notice_at = now() where id = $1 and payment_notices = $2", [Number(id), expectedNotices]);
+
+  return rowCount === 1;
 }

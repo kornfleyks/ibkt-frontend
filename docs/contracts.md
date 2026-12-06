@@ -1,6 +1,6 @@
 # Adoption Contracts
 
-Status: built 2026-12-06 for row 4.1 of Mia's 30 Nov 2026 brief. The text, the PDF writer, the layout and the rules were tested without the database. The database layer, the routes, the emails and the screens have not been run against a real application.
+Status: built 2026-12-06 (with the chasing and the fee follow-up) for row 4.1 of Mia's 30 Nov 2026 brief. The text, the PDF writer, the layout and the rules were tested without the database. The database layer, the routes, the emails and the screens have not been run against a real application.
 
 ## What it does
 
@@ -31,6 +31,12 @@ Jotform's data had lost the pound sign and the quotation marks, so those were re
 - The adopter needs no account. The code in the address is the only credential, and only its hash is stored (purpose `contract`, 30 days). A new final contract revokes the earlier link.
 - A contract is signed once. The signature is claimed atomically, and it is given back if the signed PDF cannot be saved, so the adopter can try again.
 
+## The fee
+
+- **When the final contract is sent**, Payment Required is set to GBP and Payment Status to Pending, only where they are empty, as the Jotform import did. A status that is already Paid or Refunded, or a currency such as AED, is never changed.
+- **When the fee arrives**, staff set the status to Paid on the Payments tab, and Oriel fills in today's date. The contract card shows this as a fourth step, "Fee paid".
+- **When the fee stays pending**, the Case Owner and the Super Admins get a notification (`server/contracts/paymentReminders.js`, every 6 hours with the other background jobs). Nothing is emailed to the adopter. The contract says the fee for an international adoption is only payable once the cat has cleared customs and arrived, so the clock starts when the contract is signed for an application without a Travel record, and when the flight is marked Completed for one with a Travel record. The first notification comes 3 days after the clock starts, then one every 7 days, at most 3. The timing is not in the brief and is a draft for Mia. Each notification is claimed in the database first (`payment_notices` on `adoption_contracts`), so a restart never repeats one.
+
 ## Chasing
 
 An adopter who has not signed the final contract is reminded by `server/applicantFlow/chase.js`: every 3 days with a new link (the old one stops working), up to 3 times, and then the Case Owner and Mia are told once. It stops when the contract is signed or a newer final contract replaces it. The wording of the reminder is a draft until Mia approves it.
@@ -49,7 +55,7 @@ The bank account that the fee is paid into is financial data, so it is not in th
 | `CONTRACT_AGENCY_PHONE` | Optional, shown in the "Adoption Agency Details" |
 | `CONTRACT_AGENCY_ADDRESS` | Optional, shown in the "Adoption Agency Details" |
 
-The database table is `adoption_contracts` (`server/scripts/databaseSchema.js`, run once on each database). It keeps the agreed text, so the signed copy is the text the adopter saw, even if the template changes later. The bank details are part of that saved text.
+The database table is `adoption_contracts` (`server/scripts/databaseSchema.js`, run on each database, also for the three columns of the fee follow-up). It keeps the agreed text, so the signed copy is the text the adopter saw, even if the template changes later. The bank details are part of that saved text.
 
 ## Files
 
@@ -60,4 +66,4 @@ The database table is `adoption_contracts` (`server/scripts/databaseSchema.js`, 
 
 - Northern Ireland, the USA and the UAE (the UAE form has its own agreement).
 - A signature picture for IBKT. The IBKT side is a typed name and a date.
-- Payment tracking from the contract. "Payment Required" and "Payment Status" are not changed.
+- A reminder to the adopter about the fee. Only staff are told.

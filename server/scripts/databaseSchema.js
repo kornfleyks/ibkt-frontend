@@ -729,6 +729,10 @@ await transaction(async (run) => {
     signed_asset_id text
   )`);
   await run("create index if not exists adoption_contracts_application on adoption_contracts (application_id, kind)");
+  // The follow-up of a fee that is still pending after the contract is signed (contracts/paymentReminders.js).
+  await run("alter table adoption_contracts add column if not exists payment_due_from timestamptz");
+  await run("alter table adoption_contracts add column if not exists payment_notices integer not null default 0");
+  await run("alter table adoption_contracts add column if not exists last_payment_notice_at timestamptz");
 
   // The going-home side of an adoption (server/goingHome/, docs/going-home.md): one row for each cat of an approved
   // adoption, with the going-home list (Form D), the crate training and the checklist reminders. App-only.

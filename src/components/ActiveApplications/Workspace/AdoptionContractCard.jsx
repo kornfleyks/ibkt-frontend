@@ -6,6 +6,14 @@ import { getAdoptionContract, openPdf, previewAdoptionContract, sendDraftContrac
 
 const dateText = (value) => (value ? new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
 
+// Where the fee stands, from the Payments tab. Staff are told when it is still pending after the contract is signed.
+function paymentDetail({ status, date, staffNotices }, sentFinal) {
+  if (status === "Paid") return date ? `Paid on ${dateText(date)}` : "Paid";
+  if (!status) return sentFinal ? "Set on the Payments tab when it arrives" : "";
+
+  return `${status}, mark it Paid on the Payments tab when it arrives${staffNotices ? `. Staff were reminded ${staffNotices} time${staffNotices === 1 ? "" : "s"}` : ""}`;
+}
+
 function Step({ title, done, detail }) {
   return (
     <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap" }}>
@@ -97,7 +105,12 @@ function AdoptionContractCard({ application, onChanged }) {
       setState(next);
       setMessage("");
       setNotice(next.warning || (which === "draft" ? "The draft contract was emailed to the adopter." : "The final contract was emailed to the adopter with a link to sign it."));
-      onChanged({ adoptionFee: fee, ...(which === "draft" ? { draftContractGenerated: "Yes" } : { finalContractSent: "Yes" }) });
+      onChanged({
+        adoptionFee: fee,
+        ...(which === "draft"
+          ? { draftContractGenerated: "Yes" }
+          : { finalContractSent: "Yes", paymentRequired: application.paymentRequired || "GBP", paymentStatus: application.paymentStatus || "Pending" }),
+      });
     } catch (err) {
       setError(err.message || "The contract could not be sent.");
     } finally {
@@ -116,6 +129,7 @@ function AdoptionContractCard({ application, onChanged }) {
           <Step title="Draft sent" done={Boolean(state.draft)} detail={state.draft ? `${dateText(state.draft.sentAt)} to ${state.draft.sentTo} (${state.draft.lawLabel}, fee ${state.draft.fee})` : ""} />
           <Step title="Final contract sent" done={sentFinal} detail={sentFinal ? `${dateText(state.final.sentAt)}, signed by ${state.final.createdByName} for IBKT` : ""} />
           <Step title="Signed by the adopter" done={signed} detail={signed ? `${state.signed.signedName}, ${dateText(state.signed.signedAt)}` : sentFinal ? "Waiting for the adopter" : ""} />
+          <Step title="Fee paid" done={state.payment.status === "Paid"} detail={paymentDetail(state.payment, sentFinal)} />
         </Stack>
 
         {cannot && (

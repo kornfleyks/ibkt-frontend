@@ -82,6 +82,8 @@ async function stateOf(applicationId) {
     draft: stepOf(draft),
     final: stepOf(final?.sentAt ? final : null),
     signed: final?.signedAt ? { signedAt: final.signedAt, signedName: final.signedName } : null,
+    // Where the fee stands, from the application's Payments tab, and how many times staff were told it is still pending.
+    payment: { status: application.paymentStatus || "", date: application.paymentDate || null, staffNotices: final?.signedAt ? final.paymentNotices : 0 },
   };
 }
 
@@ -126,6 +128,22 @@ async function keepFile({ application, buffer, kind, typeKey, row, req }) {
     console.error("Contract: couldn't keep the PDF on the application.", err.message);
 
     return "The email was sent, but the PDF could not be saved on the Contracts tab. Upload it there by hand.";
+  }
+}
+
+// The payment fields follow the final contract, as the Jotform import did: GBP and Pending, only where they are empty, so a
+// payment that was already marked Paid or Refunded is never changed. Never throws: the email is already sent.
+async function markPaymentPending(req, application) {
+  const changes = {};
+
+  if (!application.paymentRequired) changes.paymentRequired = "GBP";
+  if (!application.paymentStatus) changes.paymentStatus = "Pending";
+  if (Object.keys(changes).length === 0) return;
+
+  try {
+    await changeApplication(actorOf(req), application.id, changes);
+  } catch (err) {
+    console.error("Contract: couldn't set the payment fields.", err.message);
   }
 }
 
@@ -198,6 +216,7 @@ async function makeFinal(req) {
 
   await store.markSent(row.id, application.email);
   await saveFee(req, application, fee);
+  await markPaymentPending(req, application);
 
   const warning = await keepFile({ application, buffer: pdf, kind: "final", typeKey: "FINAL", row, req });
 
