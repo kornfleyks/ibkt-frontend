@@ -135,6 +135,17 @@ export function buildTheme(darkMode) {
 
             },
 
+            // Spacing as a flex gap, so buttons that wrap onto a second row
+            // keep a gap between the rows. The default margin spacing only
+            // separates items along the row.
+            MuiStack: {
+
+                defaultProps: {
+                    useFlexGap: true
+                }
+
+            },
+
             MuiButton: {
 
                 defaultProps: {
@@ -153,7 +164,7 @@ export function buildTheme(darkMode) {
 
                     sizeSmall: {
                         minHeight: 32,
-                        paddingInline: 8
+                        paddingInline: 12
                     },
 
                     sizeLarge: {

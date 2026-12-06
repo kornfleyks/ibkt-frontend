@@ -74,7 +74,7 @@ function FailureDetails({ failure }) {
       </Box>
 
       <Box>
-        <Button size="small" onClick={() => setShowRaw((open) => !open)} sx={{ px: 0 }}>
+        <Button size="small" onClick={() => setShowRaw((open) => !open)}>
           {showRaw ? "Hide what was sent" : "Show what was sent to Monday"}
         </Button>
         {showRaw && (

@@ -42,7 +42,7 @@ function DecisionActions({ applicationId, applicationName, actions, onDecision, 
 
   return (
     <>
-      <Stack direction="row" spacing={1}>
+      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap" }}>
         {/* Disabled buttons don't fire mouse events, so each sits in a span
             for the tooltip to attach to. No tooltip when enabled. */}
         {actions.map((action) => {

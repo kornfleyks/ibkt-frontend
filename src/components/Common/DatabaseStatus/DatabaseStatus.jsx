@@ -140,7 +140,7 @@ function DatabaseStatus() {
                 </Typography>
               )}
 
-              <Button size="small" onClick={toggleTables} sx={{ mt: 0.5, px: 0, minHeight: 0 }}>
+              <Button size="small" onClick={toggleTables} sx={{ mt: 0.5 }}>
                 {showTables ? "Hide tables" : `Show tables (${health.tables.length})`}
               </Button>
 

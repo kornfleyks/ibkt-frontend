@@ -173,7 +173,7 @@ function SyncStatus() {
             )}
 
             {status.failed > 0 && (
-              <Button size="small" onClick={() => setFailuresOpen(true)} sx={{ mt: 0.5, px: 0, minHeight: 0 }}>
+              <Button size="small" onClick={() => setFailuresOpen(true)} sx={{ mt: 0.5 }}>
                 {`Show failures (${status.failed})`}
               </Button>
             )}
