@@ -126,7 +126,7 @@ function RescuerAgreement() {
             </Typography>
 
             <Typography sx={{ textAlign: 'center', fontSize: '1.0625rem', lineHeight: 1.6 }}>
-                Welcome to the team{agreement.firstName ? `, ${agreement.firstName}` : ''}. This agreement puts our partnership in writing. Read it and sign it below. Next, you will fill in a short form about you and your rescue work, and Mia will review everything and be in touch.
+                Thank you for joining us{agreement.firstName ? `, ${agreement.firstName}` : ''}. This agreement puts our partnership in writing. Read it and sign it below. Next, you will fill in a short form about you and your rescue work, and Mia will review everything and be in touch.
             </Typography>
 
             <FormControl

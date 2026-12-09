@@ -10,9 +10,13 @@ import useDateFormat from '../../../../hooks/useDateFormat';
 // "N/A", "Unknown" or "No" for some statuses that were never filled in, so those
 // show only when the form could have set them.
 function answerText(field, cat) {
-    const value = cat[field.key];
+    const raw = cat[field.key];
 
-    if (field.input === 'confirm') return value === true ? 'Yes' : '';
+    if (field.input === 'confirm') return raw === true ? 'Yes' : '';
+
+    // A Yes or No kept as true or false shows as the board's own word (the "...Text" value), else Yes or No.
+    const value = typeof raw === 'boolean' ? (cat[`${field.key}Text`] ?? (raw ? 'Yes' : 'No')) : raw;
+
     if (value === undefined || value === null || value === '' || value === 'N/A') return '';
     if (field.optionLabels?.[value]) return field.optionLabels[value];
 

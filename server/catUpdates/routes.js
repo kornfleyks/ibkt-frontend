@@ -6,6 +6,9 @@ import { actorOf, send, InputError } from "../database/boardRecords.js";
 import { logActivity } from "../activityLog.js";
 import { getCat, setUpdateFlag } from "../cats.js";
 import { getClock, recordReceived } from "./clockStore.js";
+import { latestByCat } from "../checkIns/store.js";
+import { intervalDays } from "../checkIns/schedule.js";
+import { YOUNG_CAT_MONTHS } from "../../src/constants/catCheckIn.js";
 
 // The update check on a cat (docs/cat-update-check.md). Staff only (every
 // signed-in staff user: Admins and Volunteers).
@@ -13,11 +16,30 @@ import { getClock, recordReceived } from "./clockStore.js";
 //   GET  /api/cats/:id/update-clock     { applies, flag, readySince, dueAt, requestedAt, overdueAt, lastReceived, ... }
 //   POST /api/cats/:id/update-received  { note? } - news arrived: the clock restarts, the flag becomes Received
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// The check-in schedule of a cat (docs/cat-checkins.md): how often the Rescue Partner is emailed, the newest check-in and when the
+// next one is due (counted from the newest check-in, or from the day the cat became Adoption Ready).
+function scheduleOf(cat, clock, latest) {
+  const days = intervalDays(cat);
+  const base = latest?.createdAt ?? clock?.readySince ?? null;
+
+  return {
+    everyDays: days,
+    youngCatMonths: YOUNG_CAT_MONTHS,
+    young: days < 30,
+    lastSentAt: latest?.createdAt ?? null,
+    lastStatus: latest?.status ?? null,
+    nextDueAt: base ? new Date(new Date(base).getTime() + days * DAY_MS).toISOString() : null,
+  };
+}
+
 // What the cat page shows. `applies` is false for a cat that is not waiting for a home.
-function clockState(cat, clock) {
+function clockState(cat, clock, latest = null) {
   const applies = cat.status === ADOPTION_READY_STATUS;
 
   return {
+    schedule: applies ? scheduleOf(cat, clock, latest) : null,
     applies,
     flag: cat.updateRequested,
     afterMonths: UPDATE_AFTER_MONTHS,
@@ -40,7 +62,7 @@ export function registerCatUpdateRoutes(app, { requireAuth }) {
       (async () => {
         const cat = await getCat(req.params.id);
 
-        return cat ? clockState(cat, await getClock(cat.id)) : null;
+        return cat ? clockState(cat, await getClock(cat.id), (await latestByCat([cat.id]))[String(cat.id)]) : null;
       })(),
       "cats request",
     ),
@@ -77,7 +99,7 @@ export function registerCatUpdateRoutes(app, { requireAuth }) {
           fieldChanged: "Update Requested",
         });
 
-        return clockState({ ...cat, updateRequested: UPDATE_FLAG.RECEIVED }, clock);
+        return clockState({ ...cat, updateRequested: UPDATE_FLAG.RECEIVED }, clock, (await latestByCat([cat.id]))[String(cat.id)]);
       })(),
       "cats request",
     ),

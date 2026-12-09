@@ -4,7 +4,7 @@ import { NOTIFICATIONS_STATUS_OPTIONS } from "../../src/constants/statuses/notif
 import { ADOPTION_READY_STATUS } from "../../src/constants/catReadiness.js";
 import { PORTAL_FILE_RULES } from "../../src/constants/rescuerPortal.js";
 import { UPDATE_FLAG } from "../../src/constants/catUpdates.js";
-import { checkInErrors, cleanCheckInAnswers, isUrgent, STILL_WITH } from "../../src/constants/catCheckIn.js";
+import { checkInErrors, cleanCheckInAnswers, hasNews, isUrgent, STILL_WITH } from "../../src/constants/catCheckIn.js";
 import { ROLES } from "../../src/constants/roles.js";
 import { requireSuperAdmin } from "../auth.js";
 import { actorOf, InputError } from "../database/boardRecords.js";
@@ -127,9 +127,9 @@ function noteOf(checkIn, about = null) {
   const a = checkIn.answers ?? {};
   const parts = [
     a.howDoing && `How the cat is: ${a.howDoing}`,
-    a.health && `Health: ${a.health}`,
-    a.behaviour && `Behaviour: ${a.behaviour}`,
-    a.anythingElse && `Other: ${a.anythingElse}`,
+    hasNews(a.health) && `Health: ${a.health}`,
+    hasNews(a.behaviour) && `Behaviour: ${a.behaviour}`,
+    hasNews(a.anythingElse) && `Other: ${a.anythingElse}`,
   ].filter(Boolean);
 
   if (!parts.length) return "";
@@ -220,7 +220,7 @@ export async function applyCheckIn(checkIn, actor) {
 
   // News about health or behaviour may change what the advert says: Queenie writes a new version from the
   // live advert, which Mia checks and approves. The live advert stays live meanwhile.
-  if (note && (checkIn.answers?.health || checkIn.answers?.behaviour || checkIn.answers?.howDoing)) {
+  if (note && (hasNews(checkIn.answers?.health) || hasNews(checkIn.answers?.behaviour) || checkIn.answers?.howDoing)) {
     redraftForUpdate(await getCat(lead.id), note, actor.name).then((done) => {
       if (!done) console.log(`Check-in: no new advert version was written for cat ${lead.id} (no live advert, or adverts are off).`);
     });
@@ -287,7 +287,7 @@ export function registerCheckInRoutes(app, { requireAuth, requireAdmin, requireA
         // The bell for Mia, straight away; an urgent one says so.
         notifySuperAdmins({
           type: NOTIFICATIONS_STATUS_OPTIONS.TYPE.CAT_UPDATE_TO_REVIEW,
-          message: `${urgent ? "Urgent: " : ""}update for ${cat.name}${answers.stillWith !== STILL_WITH.YES ? ` (${answers.stillWith.toLowerCase()})` : answers.health ? " (health news)" : ""}`,
+          message: `${urgent ? "Urgent: " : ""}update for ${cat.name}${answers.stillWith !== STILL_WITH.YES ? ` (${answers.stillWith.toLowerCase()})` : hasNews(answers.health) ? " (health news)" : ""}`,
           actor: { id: `checkin-${checkIn.id}`, name: checkIn.recipientName ?? "Rescue Partner" },
           target: { boardId: CATS.BOARD_ID, itemId: cat.id, name: cat.name },
           link: "/updates",

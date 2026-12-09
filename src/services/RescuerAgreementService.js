@@ -94,6 +94,11 @@ export function resendSignupLink(id) {
   return serverPost(`/api/wix-rescuer-submissions/${id}/signup-link`, {});
 }
 
+// The decline email as it would be sent: { to, subject, html }. Nothing is sent. Super Admin only.
+export function getDeclinePreview(id) {
+  return serverGet(`/api/wix-rescuer-submissions/${id}/decline-preview`);
+}
+
 // Declines a request that has no agreement yet and emails the person. Super Admin only.
 // Resolves to { ok, email: { status, error? } }.
 export function declineWixRequest(id) {

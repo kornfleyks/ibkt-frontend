@@ -3,7 +3,7 @@ import { actorOf } from "../database/boardRecords.js";
 import { requireSuperAdmin, findUserByEmail } from "../auth.js";
 import { handle, PortalError } from "../rescuerPortal/routes.js";
 import { getSubmission, declineSubmission, recordDeclineEmail, insertInvitedSubmission } from "../wixRescuerForm/store.js";
-import { sendRescuerAgreementEmail, sendRescuerSignedEmail, sendRescuerRequestDeclinedEmail } from "../mail/rescuerAgreementEmails.js";
+import { sendRescuerAgreementEmail, sendRescuerSignedEmail, sendRescuerRequestDeclinedEmail, rescuerDeclineContent } from "../mail/rescuerAgreementEmails.js";
 import { AGREEMENT, agreementFileHash, agreementLinkMs, signupLinkMs } from "./config.js";
 import { issueAgreement, recordEmail, findOpenAgreement, signAgreement, reissueSignup, findOpenSignup, getSignupDraft, saveSignupDraft } from "./store.js";
 import { notifySuperAdmins } from "../notifySuperAdmins.js";
@@ -113,6 +113,20 @@ const text = (value, max) => (typeof value === "string" ? value.replace(/\s+/g, 
 export function registerRescuerAgreementRoutes(app, { requireAuth, requireAdmin }) {
   app.post("/api/wix-rescuer-submissions/:id/agreement", requireAuth, requireSuperAdmin, requireDatabase, (req, res) =>
     handle(res, async () => issueAndSend(req, await requestOf(req)), "rescuer agreement approval"),
+  );
+
+  // The email a decline would send, for the preview in the decline dialog. Nothing is sent or saved.
+  app.get("/api/wix-rescuer-submissions/:id/decline-preview", requireAuth, requireSuperAdmin, requireDatabase, (req, res) =>
+    handle(
+      res,
+      async () => {
+        const person = await requestOf(req);
+        const { subject, html } = rescuerDeclineContent({ firstName: person.firstName });
+
+        return { to: person.email, subject, html };
+      },
+      "rescuer decline preview",
+    ),
   );
 
   app.post("/api/wix-rescuer-submissions/:id/decline", requireAuth, requireSuperAdmin, requireDatabase, (req, res) =>

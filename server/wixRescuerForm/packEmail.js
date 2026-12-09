@@ -57,14 +57,14 @@ function emailOf(row) {
   const { html, text } = ibktEmail({
     paragraphs: [
       `Hi${name ? ` ${name}` : ""},`,
-      "Thank you for getting in touch about the cats you are helping. Your Rescuer Pack explains how we work with rescuers and what happens next.",
+      "Thank you for getting in touch about the cats you are helping. Your Rescue Partner Pack explains how we work with Rescue Partners and what happens next.",
       ...(password ? [`The pack page asks for a password: ${password}`] : []),
     ],
-    button: [{ label: "Open the Rescuer Pack", url: link }, ...(bookingUrl ? [{ label: "Book a call with Mia", url: bookingUrl }] : [])],
+    button: [{ label: "Open the Rescue Partner Pack", url: link }, ...(bookingUrl ? [{ label: "Book a call with Mia", url: bookingUrl }] : [])],
     afterButton: ["If you have any questions, reply to this email."],
   });
 
-  return { subject: "Your Rescuer Pack from Itty Bitty Kitty Tails", html, text };
+  return { subject: "Your Rescue Partner Pack from Itty Bitty Kitty Tails", html, text };
 }
 
 // The same key for the same row, so a repeated send within Wix's window (about an hour) is not a second email.

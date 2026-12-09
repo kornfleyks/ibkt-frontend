@@ -43,11 +43,11 @@ The cat page, Overview tab, has a card "Cat form answers" (`src/components/Cats/
 - After the partner presses Submit the link only shows the form: a save or an upload is refused with 409, so the answers the partner confirmed cannot change. The foster's page says so.
 - The cat is linked to a foster record only when the email the foster types is the email the partner invited. An invitation keeps that email. A different address is written as text in "Who is the cat with now?" and never attaches the cat to another foster's record.
 - An invitation has one working link: the reminder emails carry a new code and the older code stops working. Making the invitation, revoking the earlier one and the cap of 20 invitations an hour are one locked transaction (`createInvitation`).
-- `catForm/chase.js` reminds a foster who has not saved anything after 1 and 2 days (the reminder carries a new code, and the older code stops working), and tells the partner once when the link ran out unused.
+- `catForm/chase.js` reminds a foster who has not saved anything after 1 and 2 days (the reminder carries a new code, and the older code stops working). A link that ran out unused is a task in the daily list of the partner (docs/partner-daily-email.md).
 
 ## Chasing what is missing
 
-`server/catForm/chase.js` runs every 6 hours. The forms document says missing answers are chased from the partner and the foster but gives no timing, so it follows the pattern of the check-ins: for a cat that is still Intake, the partner is emailed what is missing 3 and 6 days after the cat was added, and the Super Admins get a bell after 9 days. A cat is chased for at most 60 days. Each step is claimed with a conditional update, so two servers never send twice. The wording of these emails is a draft for Mia.
+`server/catForm/chase.js` runs every 6 hours. The forms document says missing answers are chased from the partner and the foster but gives no timing, so it follows the pattern of the check-ins: for a cat that is still Intake, the Super Admins get a bell after 9 days. A cat is chased for at most 60 days. Each step is claimed with a conditional update, so two servers never send twice. Since 2026-12-09 the partner is no longer emailed separately after 3 and 6 days. What is missing for a cat is a task in the partner's daily list, due 9 days after the cat was added (docs/partner-daily-email.md).
 
 ## Files and breed
 

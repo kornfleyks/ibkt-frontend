@@ -25,6 +25,10 @@ import { notifySuperAdmins } from "../notifySuperAdmins.js";
 import { profileValues, profileChanges } from "./catProfile.js";
 import { latestByCat, invitationSummary } from "../catForm/invitations.js";
 import { goingHomeContext, summaryOf } from "../goingHome/context.js";
+import { liveVersion } from "../adverts/store.js";
+import { advertSubject } from "../adverts/group.js";
+import { ownCatsOf, tasksFor } from "../partnerDigest/sources.js";
+import { dayOf, orderTasks } from "../partnerDigest/rules.js";
 
 // The rescuer portal's server side (docs/rescuer-onboarding.md): what a
 // signed-in Rescuer may do - add cats and see the ones they added.
@@ -294,6 +298,19 @@ export function registerRescuerPortalRoutes(app, { requireAnyAuth }) {
     ),
   );
 
+  // The tasks the partner owes, the same list as the daily email (partnerDigest/): [{ key, catId, catName, title, line, dueDate, state, path }].
+  app.get("/api/rescuer-portal/tasks", ...guard, (req, res) =>
+    handle(
+      res,
+      async () => {
+        const rescuerId = await myRescuerId(req);
+
+        return orderTasks(await tasksFor(ownCatsOf(await listCats(), rescuerId)), dayOf(Date.now())).map(({ buttonLabel, ...task }) => task);
+      },
+      "rescuer portal request",
+    ),
+  );
+
   app.get("/api/rescuer-portal/cats", ...guard, (req, res) =>
     handle(
       res,
@@ -311,11 +328,24 @@ export function registerRescuerPortalRoutes(app, { requireAnyAuth }) {
           ),
         );
 
+        // Whether IBKT has approved an advert for the cat (a bonded group has one, under its lowest cat id), so the card can offer it.
+        const adverts = await Promise.all(
+          own.map((cat) =>
+            cat.status === STATUS.INTAKE
+              ? false
+              : advertSubject(cat)
+                  .then((subject) => liveVersion(subject.id))
+                  .then(Boolean)
+                  .catch((err) => (console.error("Rescuer portal: the advert of a cat could not be checked.", err.message), false)),
+          ),
+        );
+
         return own
-          .map((cat, index) => ({ cat, goingHome: goingHome[index] }))
+          .map((cat, index) => ({ cat, goingHome: goingHome[index], advertLive: adverts[index] }))
           .sort((a, b) => new Date(b.cat.createdAt ?? 0) - new Date(a.cat.createdAt ?? 0))
-          .map(({ cat, goingHome: summary }) => ({
+          .map(({ cat, goingHome: summary, advertLive }) => ({
             goingHome: summary,
+            advertLive,
             id: cat.id,
             name: cat.name,
             catCode: cat.catCode || null,
@@ -325,7 +355,7 @@ export function registerRescuerPortalRoutes(app, { requireAnyAuth }) {
             addedAt: cat.createdAt,
             photoCount: cat.photos.length,
             videoCount: cat.videos.length,
-            documentCount: cat.medicalDocuments.length,
+            documentCount: cat.medicalDocuments.length + (cat.passportFile?.length ?? 0),
             // The form and the files can still be changed while staff haven't picked the cat up.
             canAddFiles: cat.status === STATUS.INTAKE,
             formSubmitted: Boolean(cat.formSubmittedAt),

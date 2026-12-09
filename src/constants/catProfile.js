@@ -46,7 +46,7 @@ export const TRAITS = [
   "destructive",
   "aggressive",
 ];
-export const REACTIONS = ["Friendly", "Cautious", "Fearful", "Submissive", "Tolerates", "Aggressive", "Don't know"];
+export const REACTIONS = ["Friendly", "Cautious", "Fearful", "Submissive", "Tolerates", "Aggressive", "Essential", "Absolutely No", "Don't know"];
 
 const text = (title) => ({ title, type: "text" });
 const longText = (title) => ({ title, type: "long_text" });
@@ -292,6 +292,8 @@ export function profileValueError(field, value) {
 // stays Unknown, so it counts as missing.
 const FRIENDLY_OF = {
   Friendly: "Yes",
+  Essential: "Yes",
+  "Absolutely No": "No",
   Tolerates: "Sometimes",
   Cautious: "No",
   Fearful: "No",

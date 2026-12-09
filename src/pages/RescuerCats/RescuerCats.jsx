@@ -5,7 +5,8 @@ import { Alert, Button, Card, CardContent, Chip, CircularProgress, Stack, Typogr
 import PageHeader from '../../components/PageHeader';
 import AskFosterButton from '../../components/CatForm/AskFosterButton';
 import FosterInvitationNote from '../../components/CatForm/FosterInvitationNote';
-import { getMyCats } from '../../services/RescuerPortalService';
+import PartnerAdvertDialog from '../../components/CatForm/PartnerAdvertDialog';
+import { getMyCats, getMyTasks } from '../../services/RescuerPortalService';
 import { createUpdateLink } from '../../services/CheckInService';
 import { PORTAL_CONTACT_EMAIL } from '../../constants/rescuerPortal';
 import useDateFormat from '../../hooks/useDateFormat';
@@ -73,6 +74,21 @@ function RescuerCats() {
 
     // Raised after a link is sent to a foster, so the list loads again.
     const [reloadKey, setReloadKey] = useState(0);
+    const [advertCat, setAdvertCat] = useState(null);
+    const [tasks, setTasks] = useState(null);
+
+    // The tasks load apart from the cats: a failure here only leaves the box empty.
+    useEffect(() => {
+        let cancelled = false;
+
+        getMyTasks()
+            .then((data) => !cancelled && setTasks(data))
+            .catch((err) => console.error('Failed to load the tasks:', err));
+
+        return () => {
+            cancelled = true;
+        };
+    }, [reloadKey]);
 
     useEffect(() => {
         let cancelled = false;
@@ -166,9 +182,25 @@ function RescuerCats() {
                             <Typography variant="subtitle1" component="p" sx={{ fontWeight: 700 }}>
                                 Tasks you owe
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                Nothing to do right now. When IBKT needs something from you, with a deadline, it will show here.
-                            </Typography>
+                            {tasks && tasks.length > 0 ? (
+                                <Stack spacing={1} sx={{ mt: 1 }}>
+                                    {tasks.map((task) => (
+                                        <Stack key={task.key} direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}>
+                                            {task.state !== 'todo' && <Chip size="small" color={task.state === 'overdue' ? 'error' : 'warning'} label={task.state === 'overdue' ? 'Overdue' : 'Due soon'} />}
+                                            <Typography variant="body2" component={RouterLink} to={task.path} sx={{ fontWeight: 600, color: 'text.primary' }}>
+                                                {task.title}
+                                            </Typography>
+                                            <Typography variant="body2" color="text.secondary">
+                                                {task.dueDate ? `Due ${formatDate(new Date(`${task.dueDate}T00:00:00`))}` : task.line}
+                                            </Typography>
+                                        </Stack>
+                                    ))}
+                                </Stack>
+                            ) : (
+                                <Typography variant="body2" color="text.secondary">
+                                    Nothing to do right now. When IBKT needs something from you, with a deadline, it will show here.
+                                </Typography>
+                            )}
                         </CardContent>
                     </Card>
                 </Stack>
@@ -228,6 +260,14 @@ function RescuerCats() {
                                     </Stack>
                                 )}
 
+                                {cat.advertLive && (
+                                    <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
+                                        <Button size="small" variant="outlined" onClick={() => setAdvertCat(cat)}>
+                                            See the advert
+                                        </Button>
+                                    </Stack>
+                                )}
+
                                 {cat.goingHome?.active && (
                                     <Stack direction="row" spacing={1} sx={{ mt: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
                                         <Button size="small" variant="contained" component={RouterLink} to={`/rescuer/cats/${cat.id}/going-home`}>
@@ -273,6 +313,8 @@ function RescuerCats() {
                     ))}
                 </Stack>
             )}
+
+            {advertCat && <PartnerAdvertDialog cat={advertCat} onClose={() => setAdvertCat(null)} />}
 
             <Typography variant="body2" color="text.secondary" sx={{ mt: 4 }}>
                 Questions or changes: <a href={`mailto:${PORTAL_CONTACT_EMAIL}`}>{PORTAL_CONTACT_EMAIL}</a>

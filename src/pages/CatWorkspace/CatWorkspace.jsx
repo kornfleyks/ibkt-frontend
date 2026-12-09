@@ -19,7 +19,7 @@ import {
 } from '@mui/material';
 import { PetsIcon, EditIcon, CheckIcon, CloseIcon } from '../../components/icons';
 import PageHeader from '../../components/PageHeader';
-import { getCat } from '../../services/CatsService';
+import { getCat, getCatFileLinks } from '../../services/CatsService';
 import AdoptionReadyDialog from '../../components/Cats/AdoptionReadyDialog';
 import useCatStatusChange from '../../hooks/useCatStatusChange';
 import { useLoading } from '../../context/LoadingContext';
@@ -136,6 +136,20 @@ function CatWorkspace() {
     const [tab, setTab] = useTabParam(workspaceTabs);
     const { showLoading, hideLoading } = useLoading();
     const { formatDate } = useDateFormat();
+    // The cat's main photo (the first one) for the header, when it has one.
+    const [mainPhoto, setMainPhoto] = useState(null);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        getCatFileLinks(id)
+            .then((links) => !cancelled && setMainPhoto({ catId: id, url: links.photos?.find((photo) => photo.url)?.url ?? null }))
+            .catch((err) => console.error('Failed to load the cat photo:', err));
+
+        return () => {
+            cancelled = true;
+        };
+    }, [id]);
 
     async function loadCat() {
         showLoading('Loading cat...');
@@ -183,7 +197,7 @@ function CatWorkspace() {
             <Card>
                 <CardContent sx={{ '&:last-child': { pb: 2 } }}>
                     <Stack direction="row" spacing={3}>
-                        <Avatar sx={{ width: 80, height: 80 }}>
+                        <Avatar src={mainPhoto?.catId === id ? mainPhoto.url : undefined} alt={cat.name} sx={{ width: 80, height: 80 }}>
                             <PetsIcon />
                         </Avatar>
 

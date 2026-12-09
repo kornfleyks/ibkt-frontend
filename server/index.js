@@ -56,6 +56,7 @@ import { registerRescuerPortalRoutes } from "./rescuerPortal/routes.js";
 import { registerCatShareLinkRoutes } from "./catShareLinks/routes.js";
 import { registerCatFormRoutes } from "./catForm/routes.js";
 import { startCatFormChase } from "./catForm/chase.js";
+import { startPartnerDigest } from "./partnerDigest/run.js";
 import { startApplicantChase } from "./applicantFlow/chase.js";
 import { startGoingHomeReminders } from "./goingHome/reminders.js";
 import { registerGoingHomeRoutes } from "./goingHome/routes.js";
@@ -1033,6 +1034,8 @@ const server = app.listen(PORT, () => {
       startCheckInSchedule();
       // Every 6 hours: chase what the cat forms still need (catForm/chase.js).
       startCatFormChase();
+      // Every hour, sent once a day at 9am UAE time: the daily list for each Rescue Partner (partnerDigest/run.js).
+      startPartnerDigest();
       startApplicantChase();
       startPaymentReminders();
       // Every 6 hours: the checklist of an adopted cat, due 2 weeks before the flight (goingHome/reminders.js).

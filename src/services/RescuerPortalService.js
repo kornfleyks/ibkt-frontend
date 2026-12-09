@@ -10,7 +10,13 @@ export function getPortalOptions() {
 }
 
 // The rescuer's own cats, newest first:
-// [{ id, name, status, addedAt, photoCount, videoCount, documentCount, canAddFiles }]
+// [{ id, name, status, addedAt, photoCount, videoCount, documentCount, canAddFiles, advertLive }]
+// The tasks the partner owes, most urgent first (the same list as the daily email):
+// [{ key, catName, title, line, dueDate, state: "overdue" | "soon" | "todo", path }]
+export function getMyTasks() {
+  return serverGet("/api/rescuer-portal/tasks");
+}
+
 export async function getMyCats() {
   const cats = await serverGet("/api/rescuer-portal/cats");
 

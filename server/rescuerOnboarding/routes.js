@@ -83,7 +83,7 @@ async function notifyAdminsOfApplication({ id, firstName, lastName }) {
       createNotification({
         recipientId: admin.id,
         type: NOTIFICATIONS_STATUS_OPTIONS.TYPE.RESCUER_APPLICATION,
-        message: `New rescuer application from ${name}`,
+        message: `New Rescue Partner form from ${name}`,
         actor: APPLICANT,
         target: { boardId: TARGET_BOARD, itemId: id, name },
         link: "/rescuers?tab=applications",

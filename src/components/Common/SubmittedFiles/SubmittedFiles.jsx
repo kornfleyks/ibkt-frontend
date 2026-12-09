@@ -32,16 +32,27 @@ function canViewInPage(file) {
 
 function Viewer({ file, onClose }) {
     const extension = extensionOf(file);
+    // A PDF or a large picture takes a few seconds to open: a spinner shows until the browser has loaded it.
+    const [loaded, setLoaded] = useState(false);
 
     return (
         <Dialog open onClose={onClose} maxWidth="lg" fullWidth>
             <DialogTitle sx={{ fontSize: '1rem', overflowWrap: 'anywhere' }}>{file.name}</DialogTitle>
 
-            <DialogContent dividers sx={{ p: 0, display: 'flex', justifyContent: 'center', bgcolor: 'action.hover' }}>
+            <DialogContent dividers sx={{ p: 0, position: 'relative', display: 'flex', justifyContent: 'center', bgcolor: 'action.hover', minHeight: '40vh' }}>
+                {!loaded && (
+                    <Stack spacing={1.5} sx={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+                        <CircularProgress size={32} sx={{ color: 'text.secondary' }} />
+                        <Typography variant="body2" color="text.secondary">
+                            Opening the file...
+                        </Typography>
+                    </Stack>
+                )}
+
                 {extension === 'pdf' ? (
-                    <Box component="iframe" src={file.url} title={file.name} sx={{ width: '100%', height: '75vh', border: 0 }} />
+                    <Box component="iframe" src={file.url} title={file.name} onLoad={() => setLoaded(true)} sx={{ width: '100%', height: '75vh', border: 0 }} />
                 ) : (
-                    <Box component="img" src={file.url} alt={file.name} sx={{ maxWidth: '100%', maxHeight: '75vh', objectFit: 'contain' }} />
+                    <Box component="img" src={file.url} alt={file.name} onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} sx={{ maxWidth: '100%', maxHeight: '75vh', objectFit: 'contain' }} />
                 )}
             </DialogContent>
 

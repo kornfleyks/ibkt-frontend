@@ -645,6 +645,16 @@ await transaction(async (run) => {
     flagged_at timestamptz
   )`);
 
+  // The daily list for a Rescue Partner (partnerDigest/, docs/partner-daily-email.md): one row for each partner and day, so the
+  // email goes out once a day. App-only: never sent to Monday.
+  await run(`create table if not exists partner_digest (
+    rescuer_id bigint not null,
+    day date not null,
+    attempts integer not null default 0,
+    sent_at timestamptz,
+    primary key (rescuer_id, day)
+  )`);
+
   // Form C, the check-ins about listed cats (checkIns/, docs/cat-checkins.md): one row
   // for each check-in sent. Only a hash of each link's code is kept (a reminder carries
   // a new code, and the older codes keep working in previous_hashes). The answers wait
@@ -1046,7 +1056,7 @@ await transaction(async (run) => {
   // Reachable only by this server's connection; Supabase's public API
   // (anon / authenticated keys) gets nothing without policies. Every app table
   // is listed here, so add a new table to this list when creating it.
-  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "cat_form_checkins", "applicant_links", "adoption_contracts", "going_home", "flights", "flight_cats", "flight_confirmations", "travel_collection", "travel_prep", "cat_website_listings", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "application_withdrawals", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
+  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "partner_digest", "cat_form_checkins", "applicant_links", "adoption_contracts", "going_home", "flights", "flight_cats", "flight_confirmations", "travel_collection", "travel_prep", "cat_website_listings", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "application_withdrawals", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
     await run(`alter table if exists ${ident(table)} enable row level security`);
   }
 });

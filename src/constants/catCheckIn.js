@@ -50,14 +50,27 @@ export function checkInErrors(answers) {
   return errors;
 }
 
-// The answers as stored: only the form's own keys, text trimmed, and the explanation kept only when it applies.
+// An answer that only says there is nothing to report ("None", "No", "N/A", "Nothing new"), which is not news.
+const NO_NEWS = /^(none|no|nope|nil|n\/a|na|nothing|not really|no news|nothing new|nothing to report|no changes?|none so far|nothing so far|no health (changes?|issues?|problems?)|no vet visits?)[\s.!]*$/i;
+
+export function hasNews(value) {
+  const text = String(value ?? "").trim();
+
+  return text !== "" && !NO_NEWS.test(text);
+}
+
+// The questions whose answer is dropped when it only says there is nothing to report.
+const NEWS_KEYS = ["health", "behaviour", "anythingElse"];
+
+// The answers as stored: only the form's own keys, text trimmed, the explanation kept only when it applies, and "None" kept out of
+// the questions about news.
 export function cleanCheckInAnswers(answers) {
   const clean = {};
 
   for (const question of CHECKIN_QUESTIONS) {
     const value = answers[question.key];
 
-    if (typeof value === "string" && value.trim() && (!question.showIf || question.showIf(answers))) clean[question.key] = value.trim();
+    if (typeof value === "string" && value.trim() && (!question.showIf || question.showIf(answers)) && (!NEWS_KEYS.includes(question.key) || hasNews(value))) clean[question.key] = value.trim();
   }
 
   return clean;
@@ -66,5 +79,5 @@ export function cleanCheckInAnswers(answers) {
 // An answer that Mia must hear about at once: the cat is no longer with the partner, or
 // there is health news.
 export function isUrgent(answers) {
-  return answers.stillWith !== STILL_WITH.YES || Boolean(String(answers.health ?? "").trim());
+  return answers.stillWith !== STILL_WITH.YES || hasNews(answers.health);
 }

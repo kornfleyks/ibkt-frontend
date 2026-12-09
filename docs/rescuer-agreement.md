@@ -75,6 +75,6 @@ Every email comes from "Itty Bitty Kitty Tails", replies go to info@, and it end
 - the agreement link, sent when Mia approves the request or invites an existing partner
 - the signed copy: the signed record as a PDF (`server/mail/signedAgreementPdf.js`) and the agreement PDF, with no link
 - a new link to the form, sent by an Admin
-- the decline email for a request
+- the decline email for a request, in the wording of the forms document (Form A, "After the call"). The decline dialog shows the email as a preview before it is sent (`GET /api/wix-rescuer-submissions/:id/decline-preview`, built by the same function that sends it)
 
 A failed send does not undo a signature. An Admin sees the failure on the request and can send the link again.

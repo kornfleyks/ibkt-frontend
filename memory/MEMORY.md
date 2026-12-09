@@ -22,3 +22,4 @@
 - [Open questions](open-questions-2026-12-06.md) - decisions waiting on the user and on Mia (PDF library, per-cat fee, inbound replies, booking link, wording approval), and what is not tested yet
 - [Section 4 going home](section4-going-home-2026-12-06.md) - checklist, crate training, going-home list and milestone emails built 2026-12-06; contracts (4.1) built too, see docs/contracts.md
 - [Section 5 travel and flight day](section5-travel-flight-2026-12-06.md) - flights, date confirmation, collection form, countdown, flight day emails built 2026-12-06 (uncommitted); see docs/flights.md
+- [Feedback sections 1 and 2](feedback-sections-1-2-2026-12-09.md) - small fixes, daily partner email, partner advert button built 2026-12-09; screening documents received, not built

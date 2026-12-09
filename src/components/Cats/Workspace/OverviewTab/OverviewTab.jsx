@@ -59,10 +59,14 @@ const STATUS_OPTIONS = Object.values(CATS_STATUS_OPTIONS.STATUS);
 const GENDER_OPTIONS = Object.values(CATS_STATUS_OPTIONS.GENDER);
 
 // "Listed before Oriel" (Admins): the cat was on the website before Oriel and its details are still to collect. It skips the
-// Adoption Ready check and no advert is written until the tick is removed.
+// Adoption Ready check and no advert is written until the tick is removed. It shows only on a cat that already has the tick (the
+// cats moved in from Wix get it), never on a new cat. It stays on screen after the tick is removed, so the click can be undone.
 function ListedBeforeOrielRow({ cat, onCatUpdate }) {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(null);
+    const [wasTicked] = useState(() => Boolean(cat.listedBeforeOriel));
+
+    if (!wasTicked) return null;
 
     async function toggle(checked) {
         setSaving(true);
@@ -603,6 +607,9 @@ function ReadinessCard({ cat }) {
 
 const FLAG_COLORS = { Requested: 'warning', Overdue: 'error', Received: 'success' };
 
+// What a check-in's status means for the person reading the cat page.
+const CHECK_IN_STATUS_TEXT = { sent: 'waiting for an answer', answered: 'answered, waiting for Mia', accepted: 'answered and accepted', dismissed: 'answered, no change' };
+
 // The update check of a cat waiting for a home (server/catUpdates/): when
 // news about it is due, and a button to record that it arrived. Read when the
 // tab opens and when the cat's status changes.
@@ -666,7 +673,13 @@ function UpdateCheckCard({ cat }) {
                     </Stack>
 
                     <InfoRow label="Adoption Ready since" value={day(state.readySince)} labelWidth={190} />
-                    <InfoRow label="Next update due" value={day(state.dueAt)} labelWidth={190} />
+                    <InfoRow label="Check-in schedule" value={state.schedule.young ? `Every 2 weeks (under ${state.schedule.youngCatMonths} months old)` : 'Every month'} labelWidth={190} />
+                    <InfoRow
+                        label="Last check-in sent"
+                        value={state.schedule.lastSentAt ? `${day(state.schedule.lastSentAt)}, ${CHECK_IN_STATUS_TEXT[state.schedule.lastStatus] ?? state.schedule.lastStatus}` : 'None yet'}
+                        labelWidth={190}
+                    />
+                    <InfoRow label="Next check-in due" value={day(state.schedule.nextDueAt)} labelWidth={190} />
                     {state.requestedAt && <InfoRow label="Update requested on" value={day(state.requestedAt)} labelWidth={190} />}
                     <InfoRow
                         label="Last update received"
@@ -676,7 +689,7 @@ function UpdateCheckCard({ cat }) {
                     {state.lastReceived?.note && <InfoRow label="Note" value={state.lastReceived.note} labelWidth={190} />}
 
                     <Typography variant="body2" color="text.secondary">
-                        {`After ${state.afterMonths} months the Admins and Volunteers are asked to get news from the rescuer or foster. Recording it restarts the ${state.afterMonths} months.`}
+                        The Rescue Partner is emailed a short check-in on this schedule, and Mia is told when one is not answered. Use "Update received" for news that reached you another way.
                     </Typography>
 
                     <Box>
@@ -691,7 +704,7 @@ function UpdateCheckCard({ cat }) {
                 <DialogTitle>{`Update received for ${cat.name}`}</DialogTitle>
                 <DialogContent>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        {`This restarts the ${state?.afterMonths ?? 3} months and closes any open request. Add a note about what you heard, if you like.`}
+                        This records that news arrived and closes any open request. Add a note about what you heard, if you like.
                     </Typography>
                     <TextField
                         fullWidth

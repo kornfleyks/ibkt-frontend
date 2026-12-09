@@ -10,8 +10,9 @@ import SubmittedFiles from '../../components/Common/SubmittedFiles';
 import CatProfileFields from '../../components/CatForm/CatProfileFields';
 import AskFosterButton from '../../components/CatForm/AskFosterButton';
 import FosterInvitationNote from '../../components/CatForm/FosterInvitationNote';
+import PartnerAdvert from '../../components/CatForm/PartnerAdvert';
 import { PROFILE_FIELDS, profileValueError, splitMulti } from '../../constants/catProfile';
-import { PORTAL_CONTACT_EMAIL, PORTAL_FILE_RULES, DOCUMENT_KINDS, fileProblem } from '../../constants/rescuerPortal';
+import { PORTAL_FILE_RULES, DOCUMENT_KINDS, fileProblem } from '../../constants/rescuerPortal';
 import DocumentPicker from '../../components/Common/DocumentPicker';
 import { getPortalAdvert, getPortalCat, getPortalFileLinks, getPortalOptions, removePortalFile, savePortalCat, submitPortalCat, uploadPortalFile } from '../../services/RescuerPortalService';
 
@@ -370,19 +371,7 @@ function RescuerCatForm() {
 
                 {advert?.live && (
                     <SectionCard title={`${cat.name}'s advert`}>
-                        <Stack spacing={1.5}>
-                            <Typography variant="body2" color="text.secondary">
-                                This is the advert IBKT approved. You cannot change it here. If anything about {cat.name} is wrong, tell IBKT at {PORTAL_CONTACT_EMAIL}.
-                            </Typography>
-                            <Typography variant="h6" component="h3">
-                                {advert.live.tagline}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                {advert.live.availability}. {advert.live.factsLine}
-                            </Typography>
-                            <Typography sx={{ whiteSpace: 'pre-wrap' }}>{advert.live.frontWindow}</Typography>
-                            <Typography sx={{ whiteSpace: 'pre-wrap' }}>{advert.live.body}</Typography>
-                        </Stack>
+                        <PartnerAdvert catName={cat.name} live={advert.live} />
                     </SectionCard>
                 )}
 

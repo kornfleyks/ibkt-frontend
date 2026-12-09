@@ -97,22 +97,28 @@ export async function sendRescuerSignedEmail({ agreementId, email, firstName, si
   );
 }
 
-// Sent when Mia declines a request after the call, before an agreement was
-// sent. The wording is a draft: the client's own text (forms document, Form A,
-// "After the call") is not in the code yet.
-export function sendRescuerRequestDeclinedEmail({ requestId, email, firstName, actor }) {
+// The decline email, in the client's approved wording (forms document, Form A, "After the call"). Also what the
+// decline dialog shows as a preview, so the two always match. Resolves to { subject, html, text }.
+export function rescuerDeclineContent({ firstName }) {
   const { html, text } = ibktEmail({
     paragraphs: [
       `Hi ${emailName(firstName)},`,
-      "Thank you for talking with us about the cats you are helping. After our call, we have decided not to go ahead with a partnership at this time.",
-      "We are grateful for everything you do for the cats, and you are welcome to get in touch again in the future.",
+      "Thank you for talking with us and for everything you do for the cats in your care. After our call, we don't think we're the right partner for your cats at the moment.",
+      "We wish you and them all the very best.",
     ],
   });
+
+  return { subject: "About your Rescue Partner request", html, text };
+}
+
+// Sent when Mia declines a request after the call, before an agreement was sent.
+export function sendRescuerRequestDeclinedEmail({ requestId, email, firstName, actor }) {
+  const { subject, html, text } = rescuerDeclineContent({ firstName });
 
   return sendOrLog(
     "rescuer_request_declined",
     "Rescue Partner request declined email",
-    { to: email, subject: "About your Rescue Partner request", text, html },
+    { to: email, subject, text, html },
     { userName: emailName(firstName), actorId: actor?.id, actorName: actor?.name, target: { boardId: "wix_rescuer_submissions", boardName: "Wix Rescuer Requests", itemId: String(requestId) } },
   );
 }

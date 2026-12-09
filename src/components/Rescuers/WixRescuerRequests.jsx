@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Alert,
+    Box,
     Button,
     CircularProgress,
     Dialog,
@@ -19,7 +20,7 @@ import {
 } from '@mui/material';
 import FilterChips from '../Common/FilterChips';
 import StatusTag from '../Common/StatusTag';
-import { approveWixRequest, declineWixRequest, inviteExistingRescuer, resendSignupLink } from '../../services/RescuerAgreementService';
+import { approveWixRequest, declineWixRequest, getDeclinePreview, inviteExistingRescuer, resendSignupLink } from '../../services/RescuerAgreementService';
 import useAuth from '../../hooks/useAuth';
 import useDateFormat from '../../hooks/useDateFormat';
 import { visibleScrollbarSx } from '../../utils/scrollbarSx';
@@ -103,6 +104,40 @@ function nextStep(request, formatDate) {
         default:
             return { main: '', sub: null };
     }
+}
+
+// The email a decline sends, shown before it is sent. The server builds it with the same function that sends it.
+function DeclinePreview({ requestId }) {
+    const [preview, setPreview] = useState(null);
+    const [failed, setFailed] = useState(null);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        getDeclinePreview(requestId)
+            .then((data) => !cancelled && setPreview(data))
+            .catch((err) => !cancelled && setFailed(err.message || 'The email could not be loaded.'));
+
+        return () => {
+            cancelled = true;
+        };
+    }, [requestId]);
+
+    if (failed) return <Alert severity="warning">{failed}</Alert>;
+
+    if (!preview) return <CircularProgress size={22} sx={{ color: 'text.secondary' }} />;
+
+    return (
+        <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 1, overflow: 'hidden' }}>
+            <Typography variant="body2" sx={{ px: 1.5, py: 1, bgcolor: 'action.hover' }}>
+                <strong>To:</strong> {preview.to}
+                <br />
+                <strong>Subject:</strong> {preview.subject}
+            </Typography>
+            {/* sandbox: the email is shown, never run. */}
+            <Box component="iframe" title="Decline email preview" sandbox="" srcDoc={preview.html} sx={{ width: '100%', height: 360, border: 0, display: 'block' }} />
+        </Box>
+    );
 }
 
 // The Wix requests tab of the Rescuers page, shown as the Rescue Partners list
@@ -347,7 +382,9 @@ function WixRescuerRequests({ requests, loading, error, setNotice, onChanged }) 
                     <DialogTitle sx={{ fontSize: '1.1rem' }}>Decline this request?</DialogTitle>
 
                     <DialogContent dividers sx={{ '& > * + *': { mt: 2 } }}>
-                        <Typography>This declines the request and emails {declining.email} to say you are not going ahead. It cannot be undone.</Typography>
+                        <Typography>This declines the request and emails {declining.email} to say you are not going ahead. It cannot be undone. This is the email that will be sent:</Typography>
+
+                        <DeclinePreview requestId={declining.id} />
 
                         {dialogError && <Alert severity="error">{dialogError}</Alert>}
                     </DialogContent>

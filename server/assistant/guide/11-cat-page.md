@@ -4,7 +4,7 @@ Click a cat on the Cats list to open its page. Admins and Volunteers can open it
 
 ## Header
 
-The top of the page shows the cat's name, its status, and two labels for the FeLV and FIV results. It also shows the rescuer, the age and the date the cat was created.
+The top of the page shows the cat's main photo (its first photo, or a paw when it has none), the cat's name, its status, and two labels for the FeLV and FIV results. It also shows the rescuer, the age and the date the cat was created.
 
 Below the header is a row of tabs: "Overview", "Medical", "Documents", "Advert", "Communications", "Tasks", "Travel", "Post Adoption" and "Activity". The tab you open is kept in the page address.
 
@@ -43,10 +43,10 @@ The Overview tab has these parts.
 
 - "Foster submissions" appears only when a foster has sent a Kitty Profile for the cat. Each line shows who sent it and when. Click "Review" for a new profile, or "View" for one that was already handled. An Admin or Volunteer can then click "Apply to the cat" to copy the foster's answers into the cat, or "Send back" to return the profile to the foster with a reason. In the apply window, tick the fields to change, edit any value, and choose whether to move the foster's files to the cat. Nothing on the cat changes when a profile is sent back.
 - "Basic Information" shows "Name", "Gender", "Age", "Bonded With", "Breed" and "Colour". Move the pointer over a row and click the pencil icon to edit it. "Bonded With" lists the cats that are bonded to this cat. Click the link icon to bond another cat. A bonded group can have only a limited number of cats, which is set in App Settings.
-- "Rescue Information" shows "Rescuer", "Foster", "Status", a switch "Listed before Oriel: details to collect" (Admins only; it is for a cat that was on the website before Oriel, and while it is on the cat skips the Adoption Ready check and gets no advert), "Foster contact" and "Date into foster". The rescuer, the foster, the status and the date into foster can be edited with the pencil icon. The date of birth is set in the Cat Passport section of the Medical tab.
+- "Rescue Information" shows "Rescuer", "Foster", "Status", a switch "Listed before Oriel: details to collect" (Admins only; it appears only on a cat that already has the tick, which is set when the cats of the old website are moved into Oriel, and never on a new cat; while it is on the cat skips the Adoption Ready check and gets no advert), "Foster contact" and "Date into foster". The rescuer, the foster, the status and the date into foster can be edited with the pencil icon. The date of birth is set in the Cat Passport section of the Medical tab.
 - "Adoption readiness" lists what is missing before the cat can be set to Adoption Ready, or says that the cat is ready.
-- "Cat form answers" ends with "Files that were submitted": photos as small pictures that open full size, videos you can play, and vet reports and other documents that open in a viewer (a PDF or a picture) or in a new tab. Passport pages are listed only for Admins and the Super Admin. Other roles see that the pages exist, with the name "Passport page (hidden)", and cannot open them. The microchip number is shown only to Admins and the Super Admin too. The card lists everything a rescue partner or foster answered in the cat form (about the cat, medical and passport, personality and behaviour), read-only, with a tag that says when the form was submitted and by whom. Only answers that were given are shown. To change a value, use the page's own sections.
-- "Update check" shows the 3-month update check, described below.
+- "Cat form answers" ends with "Files that were submitted": photos as small pictures that open full size, videos you can play, and vet reports and other documents that open in a viewer (a PDF or a picture) or in a new tab. The viewer shows a loading sign while the file opens. Passport pages are listed only for Admins and the Super Admin. Other roles see that the pages exist, with the name "Passport page (hidden)", and cannot open them. The microchip number is shown only to Admins and the Super Admin too. The card lists everything a rescue partner or foster answered in the cat form (about the cat, medical and passport, personality and behaviour), read-only, with a tag that says when the form was submitted and by whom. Only answers that were given are shown. To change a value, use the page's own sections.
+- "Update check" shows the check-in schedule of the cat, described below.
 
 ## Medical tab
 
@@ -111,20 +111,16 @@ The Post Adoption tab shows the post-adoption record of the application that the
 
 The Activity tab lists the changes made to the cat, such as edits, status changes and overrides of the Adoption Ready check. Admins can see the whole log of the app on the "Activity Log" page.
 
-## Update check (every 3 months)
+## Update check
 
-**Since 5 December 2026 the reminder every 3 months is no longer sent.** Oriel now emails the cat's rescue partner a check-in every 2 weeks for a cat under 7 months and every month for an older cat, and the answers appear on the "Updates to review" page (see that guide). The card below and the "Update received" button still work, and accepting an update records an update received. The text that follows describes the old reminder, which does not start by itself any more.
+The "Update check" card on the Overview tab shows where a cat that waits for a home stands with its check-ins. It applies only while the cat is Adoption Ready. For other statuses the card says that updates are asked for only while a cat is Adoption Ready and waiting for a home.
 
-A cat that waits for a home needs regular news from its rescuer or foster. The "Update check" card on the Overview tab tracks this.
+Oriel emails the cat's Rescue Partner a short check-in every 2 weeks for a cat under 7 months old and every month for an older cat. The answers appear on the "Updates to review" page (see that guide). The reminder every 3 months that earlier versions sent no longer exists.
 
-- The check applies only while the cat is Adoption Ready. For other statuses the card says that updates are asked for only while a cat is Adoption Ready and waiting for a home.
-- The card shows "Update status", "Adoption Ready since", "Next update due", "Update requested on" and "Last update received" with the name of the person and an optional "Note".
+- The card shows "Update status", "Adoption Ready since", "Check-in schedule" (every 2 weeks or every month), "Last check-in sent" with its state (waiting for an answer, answered, accepted), "Next check-in due", "Update requested on" and "Last update received" with the name of the person and an optional note.
 - The update status is Not Due, Requested, Overdue or Received.
-- Three months after the cat became Adoption Ready, Oriel sets the status to Requested. Every active Admin and Volunteer gets a notification in the bell that links to the cat. They should ask the rescuer or the foster for news.
-- If nobody answers for 14 days, the status becomes Overdue and everyone is notified again.
-- Click "Update received" when you have news. A window asks for an optional "Note". Click "Record update". This closes the request, sets the status to Received and restarts the 3 months.
-- Editing the cat does not count as an update. Only "Update received" does.
-- A cat that was already Adoption Ready when the check started counts from the first day the check saw it.
+- Click "Update received" when news reached you another way. A window asks for an optional "Note". Click "Record update". This closes any open request and sets the status to Received.
+- Editing the cat does not count as an update. Only "Update received" and an accepted check-in do.
 
 ## Who can see what
 
