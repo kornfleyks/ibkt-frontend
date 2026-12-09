@@ -44,7 +44,8 @@ async function canAssignCaseOwner(role) {
   return roleSatisfies(assignerRoles, role);
 }
 
-// Active accounts in one of the CASE_OWNER_ROLES, sorted by name.
+// Active accounts in one of the CASE_OWNER_ROLES, sorted by name. A Super Admin can be picked wherever Admin is listed
+// (roleSatisfies), because the setting never lists Super Admin itself.
 export async function getAssignableUsers() {
   const [users, eligibleRoles] = await Promise.all([
     getUserDirectory(),
@@ -52,7 +53,7 @@ export async function getAssignableUsers() {
   ]);
 
   return users
-    .filter((user) => user.accountStatus === ACTIVE_ACCOUNT_STATUS && eligibleRoles.includes(user.role))
+    .filter((user) => user.accountStatus === ACTIVE_ACCOUNT_STATUS && roleSatisfies(eligibleRoles, user.role))
     .map(({ id, name, role }) => ({ id, name, role }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
