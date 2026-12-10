@@ -8,7 +8,7 @@ import { matchShortlist } from "./matching.js";
 // Screening tab). Admins and the application's Case Owner only.
 //
 //   GET  /api/applications/:id/ai                      { provider, available, mock, draft | null, runs }
-//   POST /api/applications/:id/ai/reviews              { kind: "form_review" | "call_1_review" | "call_2_review" } -> { run }
+//   POST /api/applications/:id/ai/reviews              { kind: "form_review" | "references_review" | "decision_brief" | "debrief" } -> { run }
 //   GET  /api/applications/:id/ai/reviews/:runId       { run } with its input
 //   POST /api/applications/:id/ai/reviews/:runId/accept   -> { run, values }
 //   POST /api/applications/:id/ai/reviews/:runId/discard  -> { run }

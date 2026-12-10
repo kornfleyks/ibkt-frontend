@@ -8,6 +8,7 @@ import UploadFilesDialog from "../../../Common/Files/UploadFilesDialog";
 import ConfirmDeleteFileDialog from "../../../Common/Files/ConfirmDeleteFileDialog";
 import { ADOPTION_EDITABLE_FIELDS } from "../../../../services/ActiveApplicationsService";
 import { uploadVideo, deleteVideo } from "../../../../services/ScreeningService";
+import HomeVisitNote from "./HomeVisitNote";
 
 // The home video step: its status fields, review notes and the video
 // files, with who uploaded each and when.
@@ -60,6 +61,10 @@ function VideoStep({ step, application, save, files, onFilesChange }) {
           />
           <RecordField label="Review notes" kind="longText" value={application.videoReviewNotes} onSave={(value) => save("videoReviewNotes", value)} />
         </Box>
+
+        <Divider />
+
+        <HomeVisitNote applicationId={application.id} />
 
         <Divider />
 

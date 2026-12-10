@@ -1,4 +1,4 @@
-import { PRE_ADOPTION_FORM_ID, PRE_ADOPTION_QUESTIONS, NOT_APPLICABLE, OTHER, FRIEND_RELATIVE } from "./preAdoptionForm.js";
+import { PRE_ADOPTION_FORM_ID, PRE_ADOPTION_QUESTIONS, NOT_APPLICABLE, OTHER, FRIEND_RELATIVE, OUTDOOR_ACCESS_OPTIONS } from "./preAdoptionForm.js";
 
 // Adopter Form 1: Application, before Call 1 (client forms document, 2 Dec 2026). A tightened,
 // IBKT-branded version of the Pre-Adoption Form. It is short and about the person: everything Call 1
@@ -117,13 +117,8 @@ export const FORM1_PAGES = [
         qid: "178",
         key: "outdoorAccess",
         type: "radio",
-        label: "Will the cat be indoor only, or have safe outdoor access?",
-        options: [
-          "Indoors only",
-          "Indoor-outdoor",
-          "Indoors, with some supervised time outside",
-          "Indoors, with a catio so the can still experience some outdoors safely",
-        ],
+        label: "IBKT cats live indoors only, and a catio counts as indoors. What access to the outside would the cat have?",
+        options: OUTDOOR_ACCESS_OPTIONS,
         required: true,
       },
     ],
@@ -200,6 +195,15 @@ export const FORM1_PAGES = [
         type: "checkbox",
         label: "How may we contact you?",
         options: ["Email", "Phone", "Text"],
+      },
+      {
+        qid: "f1-adult",
+        key: "adultConfirmed",
+        type: "confirm",
+        label: "I am 18 or over.",
+        mustBeYes: true,
+        mustBeYesMessage: "Adopters must be 18 or over. Tick this to send your application.",
+        required: true,
       },
       {
         qid: "f1-privacy",

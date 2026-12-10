@@ -9,6 +9,8 @@ import { saveFormAnswers } from "../preAdoption/answersStore.js";
 import { createLink } from "../applicantLinks/store.js";
 import { sendApplicantEmail } from "../mail/applicantEmails.js";
 import { FIRST_NAME, LINK_ACTOR, notifyApplication } from "./common.js";
+import { flagsFrom } from "../applicationFlags/rules.js";
+import { notifyFlags } from "../applicationFlags/notify.js";
 
 // Applies Form 2 (the UK "adoption details and references", applicationForm2.js) to its application:
 // the ID and the proof of address go to the application's ID Documents (Admins only), the referees to
@@ -19,7 +21,7 @@ export const FORM2_FORM_ID = "oriel-form-2";
 
 const A = ACTIVE_APPLICATIONS.COLUMNS;
 const TABLE = "applications";
-const FILE_KEYS = ["idFront", "idBack", "proofOfAddress"];
+const FILE_KEYS = ["idFront", "idBack", "proofOfAddress", "landlordPermission"];
 const clean = (value) => (typeof value === "string" ? value.trim() : "");
 const phoneText = (value) => (clean(value?.number) ? `${value.country ? `(${value.country}) ` : ""}${clean(value.number)}` : "");
 
@@ -36,7 +38,7 @@ const longText = (text) => (clean(text) ? { text: clean(text) } : undefined);
 
 // The columns Form 2 fills: the ones the Adoption Form filled, for the answers that are the same question.
 function columnValues(answers) {
-  const insurance = answers.insurance === "Yes" ? `Pet insurance: Yes${clean(answers.insuranceProvider) ? ` (${clean(answers.insuranceProvider)})` : ""}` : `Covers vet bills itself: ${clean(answers.selfCover)}`;
+  const insurance = answers.insurance === "Yes" ? `Pet insurance: Yes${clean(answers.insuranceProvider) ? ` (${clean(answers.insuranceProvider)})` : ""}` : "Pet insurance: No";
 
   return {
     [A.REFEREE_1]: refereeText(answers, 1) || undefined,
@@ -82,6 +84,8 @@ export async function applyForm2({ application, answers }) {
   }
 
   clearCache([ACTIVE_APPLICATIONS.BOARD_ID]);
+
+  notifyFlags(application, flagsFrom({ form2: answers }));
 
   logActivity({
     actorId: LINK_ACTOR.id,

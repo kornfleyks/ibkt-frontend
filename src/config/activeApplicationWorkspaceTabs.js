@@ -3,6 +3,7 @@ export const activeApplicationWorkspaceTabs = [
   { label: "Communications", slug: "communications" },
   { label: "Tasks", slug: "tasks" },
   { label: "Screening", slug: "screening" },
+  { label: "Debrief", slug: "debrief" },
   { label: "References", slug: "references" },
   { label: "Travel", slug: "travel" },
   { label: "Contracts", slug: "contracts" },

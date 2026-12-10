@@ -23,7 +23,7 @@ Oriel does not let you set a cat to Adoption Ready, Reserved or Adopted until th
 A cat is ready when all of these are filled in.
 
 - Profile: gender, age, date of birth, at least 3 months in foster (counted from "Date into foster" in the Rescue Information card), breed, colour, energy level, personality summary, and the answers for child friendly, cat friendly and dog friendly. The answers "Unknown" and "N/A" do not count. It also needs the answers of the cat form for the routine, the food, the litter tray habits, the bite history, what frightens the cat, its best quality and its ideal home.
-- Medical: vaccinated (Yes or Planned), sterilised (Yes or Planned), FeLV tested (Negative or Positive), FIV tested (Negative or Positive), a medical summary and a microchip number. The answers "Not Tested Yet" and "Pending" do not count.
+- Medical: vaccinated (Yes or Planned), sterilised (Yes or Planned), FeLV tested (Negative or Positive), FIV tested (Negative or Positive), a medical summary and a microchip number. The answers "Not Tested Yet" and "Pending" do not count. A cat under one year old can instead be marked "Not Tested, Vet Advice" for FeLV and FIV when its vet advised against testing yet.
 - Passport: "Passport marked complete" is switched on and a passport file is uploaded.
 - Media: at least 6 photos and at least 3 videos.
 

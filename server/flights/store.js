@@ -306,6 +306,7 @@ function toPrep(row) {
     vetCheckAt: iso(row.vet_check_at),
     crateDeliveredAt: iso(row.crate_delivered_at),
     ministryCheckedAt: iso(row.ministry_checked_at),
+    notSedatedAt: iso(row.not_sedated_at),
     bringer: row.bringer,
     remindersSent: row.reminders_sent,
     lastReminderAt: iso(row.last_reminder_at),
@@ -342,6 +343,7 @@ const PREP_STEPS = {
   vet: "vet_check = $2, vet_check_at = now()",
   crate: "crate_delivered_at = coalesce(crate_delivered_at, now())",
   ministry: "ministry_checked_at = coalesce(ministry_checked_at, now())",
+  notSedated: "not_sedated_at = coalesce(not_sedated_at, now())",
   bringer: "bringer = $2",
 };
 
@@ -358,7 +360,7 @@ export async function setPrepStep(catId, step, value = null) {
 
 // A step undone (the rescuer pressed it by mistake).
 export async function clearPrepStep(catId, step) {
-  const columns = { vet: "vet_check = null, vet_check_at = null", crate: "crate_delivered_at = null", ministry: "ministry_checked_at = null", bringer: "bringer = null" };
+  const columns = { vet: "vet_check = null, vet_check_at = null", crate: "crate_delivered_at = null", ministry: "ministry_checked_at = null", notSedated: "not_sedated_at = null", bringer: "bringer = null" };
 
   if (!columns[step]) throw new Error(`Unknown countdown step ${step}.`);
 

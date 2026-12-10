@@ -4,6 +4,8 @@ import AppLayout from "../layouts/AppLayout/AppLayout";
 import CatWorkspace from "../pages/CatWorkspace";
 import ActiveApplicationWorkspace from "../pages/ActiveApplications/ActiveApplicationWorkspace";
 import Dashboard from "../pages/Dashboard";
+import Debriefs from "../pages/Debriefs";
+import DebriefPage from "../pages/DebriefPage";
 import Cats from "../pages/Cats";
 import Adopters from "../pages/Adopters";
 import ActiveApplications from "../pages/ActiveApplications";
@@ -160,6 +162,28 @@ function AppRoutes() {
         />
 
         {/* Protected */}
+
+        <Route
+          path="/debriefs"
+          element={
+            <ProtectedRoute roles={["Admin", "Volunteer"]}>
+              <AppLayout>
+                <Debriefs />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/debriefs/:id"
+          element={
+            <ProtectedRoute roles={["Admin", "Volunteer"]}>
+              <AppLayout>
+                <DebriefPage />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/dashboard"

@@ -1,7 +1,8 @@
 // A stand-in for a real AI while the provider is being chosen: it makes
 // predictable, clearly marked sample values from the inputs with simple
 // rules, so the whole flow (drafts, accept, history) can be tried. Nothing
-// is sent anywhere. Every text starts with "[Mock AI]".
+// is sent anywhere. Every text starts with "[Mock AI]". Like the real AI, it
+// gives no score, no recommendation and no next action.
 
 export const name = "mock";
 
@@ -16,8 +17,6 @@ const FORM_QUESTIONS = {
   adoptionMotivation: { label: "motivation", question: "What are you hoping a cat will bring to your home?" },
 };
 
-const WORRY_WORDS = ["concern", "worried", "not sure", "landlord", "allergy", "allergic", "moving", "unsure", "rent"];
-
 function excerpt(text, length = 160) {
   const clean = (text ?? "").replace(/\s+/g, " ").trim();
 
@@ -28,65 +27,38 @@ function missingAnswers(application) {
   return Object.keys(FORM_QUESTIONS).filter((key) => !String(application[key] ?? "").trim());
 }
 
-function worries(text) {
-  const lower = (text ?? "").toLowerCase();
-
-  return WORRY_WORDS.filter((word) => lower.includes(word));
-}
-
-function recommendationFor(score, options) {
-  const [needsReview, proceed, highRisk] = ["Needs Review", "Proceed", "High Risk"].map((label) => (options.includes(label) ? label : options[0]));
-
-  return score < 35 ? proceed : score < 65 ? needsReview : highRisk;
-}
-
-function transcriptText(transcripts) {
-  return transcripts
+const textOf = (entries) =>
+  entries
     .filter((entry) => entry.source === "text")
     .map((entry) => entry.text)
     .join("\n\n");
-}
-
-function transcriptNote(transcripts) {
-  const files = transcripts.filter((entry) => entry.source === "file");
-
-  return files.length ? ` The mock doesn't open files; ${files.length} uploaded file(s) not read: ${files.map((file) => file.name).join(", ")}.` : "";
-}
 
 export async function review({ kind, fields, inputs }) {
-  const { application, transcripts = [] } = inputs;
+  const { application, calls = [] } = inputs;
   const missing = missingAnswers(application);
-  const text = transcriptText(transcripts);
-  const found = worries(`${text} ${Object.keys(FORM_QUESTIONS).map((key) => application[key] ?? "").join(" ")}`);
-  const score = Math.max(0, Math.min(100, 15 + missing.length * 12 + found.length * 10 + (kind !== "form_review" && !text ? 10 : 0)));
-  const byType = Object.fromEntries(fields.map((field) => [field.key, field]));
+  const text = calls.map((item) => textOf(item.entries)).filter(Boolean).join("\n\n");
+  const unreadFiles = calls.flatMap((item) => item.entries.filter((entry) => entry.source === "file").map((file) => file.name));
+  const fileNote = unreadFiles.length ? ` The mock does not open files; ${unreadFiles.length} uploaded file(s) not read: ${unreadFiles.join(", ")}.` : "";
   const values = {
     aiSummary: `${MARK} Applicant ${application.name || ""} says: "${excerpt(application.whyAdopt) || "no reason given"}". Household: ${excerpt(application.householdInformation, 80) || "not given"}.`,
-    aiConcerns: found.length
-      ? `${MARK} Mentions to follow up: ${found.join(", ")}.`
-      : `${MARK} No concerns found by the mock's word check.`,
-    aiMissingInformation: missing.length
-      ? `${MARK} Not answered: ${missing.map((key) => FORM_QUESTIONS[key].label).join(", ")}.`
-      : `${MARK} All form questions answered.`,
-    suggestedQuestions: `${MARK}\n${(missing.length ? missing : Object.keys(FORM_QUESTIONS).slice(0, 3))
-      .map((key, index) => `${index + 1}. ${FORM_QUESTIONS[key].question}`)
-      .join("\n")}`,
-    aiReview: `${MARK} Based on the form and ${text ? `a ${text.split(/\s+/).length}-word transcript` : "no pasted transcript"}, the risk score is ${score}/100.${transcriptNote(transcripts)}`,
-    suggestedNextAction: `${MARK} ${score < 35 ? "Request the home video." : score < 65 ? "Clarify the open points before the next step." : "Discuss with the team before continuing."}`,
-    call1Summary: `${MARK} ${text ? `Call notes start: "${excerpt(text, 220)}"` : "No pasted transcript to summarise."}${transcriptNote(transcripts)}`,
-    call2Summary: `${MARK} ${text ? `Call notes start: "${excerpt(text, 220)}"` : "No pasted transcript to summarise."}${transcriptNote(transcripts)}`,
-    callSummary: `${MARK} ${text ? `Call notes start: "${excerpt(text, 220)}"` : "No pasted transcript to summarise."}${transcriptNote(transcripts)}`,
+    aiMissingInformation: missing.length ? `${MARK} Not answered: ${missing.map((key) => FORM_QUESTIONS[key].label).join(", ")}.` : `${MARK} All form questions answered.`,
+    suggestedQuestions: `${MARK}\n${(missing.length ? missing : Object.keys(FORM_QUESTIONS).slice(0, 3)).map((key, index) => `${index + 1}. ${FORM_QUESTIONS[key].question}`).join("\n")}`,
+    referenceNotes: `${MARK} Sample reference summary: ${(inputs.references ?? []).length} referee(s) answered.`,
+    decisionBrief: `${MARK} Sample brief for ${application.name || "the applicant"}: ${(inputs.references ?? []).length} reference(s) received. Open points: none checked by the mock.`,
+    debriefCallNarrative: `${MARK} Call debrief\n${text ? `The call notes start: "${excerpt(text, 220)}"` : "No pasted transcript to write from."}${fileNote}`,
+    debriefNextSteps: "No next steps were recorded.",
+    debriefChanges: inputs.previousDebrief ? `${MARK} Changed: sample.\nClarified: sample.\nStill open: sample.` : "",
   };
 
   const output = {};
 
   for (const field of fields) {
-    if (field.type === "score") output[field.key] = score;
-    else if (field.key === "aiRecommendation") output[field.key] = recommendationFor(score, byType.aiRecommendation.options);
-    else if (field.key === "call1Sentiment") output[field.key] = found.length ? "Concern" : text ? "Positive" : "Neutral";
-    else if (field.key === "call2Required") output[field.key] = score >= 50 ? "Yes" : "No";
-    else if (field.type === "status") output[field.key] = field.options[0];
-    else output[field.key] = values[field.key] ?? `${MARK} ${field.label}`;
+    if (field.type === "table") {
+      output[field.key] =
+        field.key === "debriefOutstanding" && missing.length
+          ? [{ topic: `${MARK} Application form`, detail: `Not answered: ${missing.map((key) => FORM_QUESTIONS[key].label).join(", ")}.` }]
+          : [];
+    } else output[field.key] = values[field.key] ?? `${MARK} ${field.label}`;
   }
 
   return { model: "mock-1", output };

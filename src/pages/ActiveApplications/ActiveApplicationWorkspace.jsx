@@ -25,6 +25,7 @@ import NotAssignedNotice from "../../components/Common/NotAssignedNotice";
 import ActivityTab from "../../components/ActivityLog/ActivityTab";
 import CommunicationsTab from "../../components/Communications/CommunicationsTab";
 import TasksTab from "../../components/Tasks/TasksTab";
+import DebriefTab from "../../components/ActiveApplications/Workspace/DebriefTab";
 import ScreeningTab from "../../components/ActiveApplications/Workspace/Screening/ScreeningTab";
 import ReferencesTab from "../../components/ActiveApplications/Workspace/References/ReferencesTab";
 import { ACTIVE_APPLICATIONS } from "../../constants/boards/activeApplications";
@@ -141,6 +142,7 @@ function ActiveApplicationWorkspace() {
           onApplicationChange={(updates) => setApplication((current) => ({ ...current, ...updates }))}
         />
       )}
+      {activeApplicationWorkspaceTabs[tab].slug === "debrief" && <DebriefTab application={application} />}
       {activeApplicationWorkspaceTabs[tab].slug === "references" && (
         <ReferencesTab
           application={application}

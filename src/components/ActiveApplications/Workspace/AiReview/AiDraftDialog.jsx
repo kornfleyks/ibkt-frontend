@@ -15,6 +15,7 @@ import {
   Typography,
 } from "@mui/material";
 import { aiReviewKind } from "../../../../constants/aiReviews";
+import DebriefSections from "../../../Debrief/DebriefSections";
 import useDateFormat from "../../../../hooks/useDateFormat";
 import { kindLabel, fieldLabel, shownValue } from "./aiText";
 
@@ -27,7 +28,9 @@ function AiDraftDialog({ open, run, application, mock, busy, error, onAccept, on
 
   if (!run) return null;
 
-  const fields = aiReviewKind(run.kind)?.fields ?? Object.keys(run.output);
+  const kind = aiReviewKind(run.kind);
+  const fields = kind?.fields ?? Object.keys(run.output);
+  const isDebrief = Boolean(kind?.debrief);
 
   return (
     <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="lg" fullWidth>
@@ -45,6 +48,15 @@ function AiDraftDialog({ open, run, application, mock, busy, error, onAccept, on
           </Alert>
         )}
 
+        {isDebrief ? (
+          <>
+            <DebriefSections output={run.output} />
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
+              Accepting saves this as the next version of the debrief. Earlier versions are kept. Section 5 is not changed. Discarding changes nothing.
+            </Typography>
+          </>
+        ) : (
+          <>
         <Box sx={{ overflowX: "auto" }}>
           <Table size="small">
             <TableHead>
@@ -75,6 +87,9 @@ function AiDraftDialog({ open, run, application, mock, busy, error, onAccept, on
         <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
           Accepting saves every suggested value above into the application (logged in Activity). Discarding changes nothing.
         </Typography>
+
+          </>
+        )}
 
         {error && (
           <Alert severity="error" sx={{ mt: 2, fontSize: "0.8125rem" }}>

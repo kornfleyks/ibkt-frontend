@@ -10,6 +10,8 @@ import { saveFormAnswers, getFormAnswers } from "../../preAdoption/answersStore.
 import { fromJotform } from "../preAdoptionFromJotform.js";
 import { copyUploads } from "../uploads.js";
 import { sendApplicantEmail } from "../../mail/applicantEmails.js";
+import { flagsFrom } from "../../applicationFlags/rules.js";
+import { notifyFlags } from "../../applicationFlags/notify.js";
 
 // Handler for Pre-Adoption Form submissions (docs/jotform-pre-adoption-import.md):
 // a new submission creates an application exactly as Add Application does
@@ -102,6 +104,9 @@ export async function handlePreAdoption(submission) {
 
   clearCache([ACTIVE_APPLICATIONS.BOARD_ID]);
   logImport(applicationId, name, !existingId);
+
+  // Mia is told once, when the application is created, about an answer that departs from an IBKT requirement.
+  if (!existingId) notifyFlags({ id: applicationId, name }, flagsFrom({ form1: answers }));
 
   // A new application made on IBKT's own form (not an edit, and not one from Jotform, which sends its own
   // confirmation) gets IBKT's confirmation email (client brief, 30 Nov 2026, Form 1).

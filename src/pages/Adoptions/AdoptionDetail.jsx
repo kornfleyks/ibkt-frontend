@@ -259,11 +259,8 @@ function AdoptionDetail() {
 
         <Grid size={{ xs: 12 }}>
           <SectionCard title="AI Review">
-            <InfoRow label="Recommendation" value={adoption.aiRecommendation} />
             <InfoRow label="Summary" value={adoption.aiSummary} />
-            <InfoRow label="Concerns" value={adoption.aiConcerns} />
             <InfoRow label="Missing Information" value={adoption.aiMissingInformation} />
-            <InfoRow label="Suggested Next Action" value={adoption.suggestedNextAction} />
             <InfoRow label="Suggested Questions" value={adoption.suggestedQuestions} />
           </SectionCard>
         </Grid>

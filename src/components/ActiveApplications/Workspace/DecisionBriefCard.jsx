@@ -5,8 +5,8 @@ import useDateFormat from "../../../hooks/useDateFormat";
 import useAiReview from "./AiReview/useAiReview";
 
 // The brief for Mia (client brief, 30 Nov 2026: "Ready for Mia" with Ask Queenie's summary). One click asks the AI to
-// write what Mia needs before the final approval: who the applicant is, the cat, what went well, the open concerns
-// and whether to approve. It is only a brief: it is kept with the run and changes nothing on the application. The
+// write what Mia needs before the final approval: who the applicant is, the cat, what was said and what is still open.
+// It gives no recommendation on approving. It is only a brief: it is kept with the run and changes nothing on the application. The
 // newest one also shows on the Ready for Mia list.
 function DecisionBriefCard({ application }) {
   const { formatDateTime } = useDateFormat();

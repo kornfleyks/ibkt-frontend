@@ -15,13 +15,13 @@ export const RUN_STATUS_TEXT = {
   [AI_RUN_STATUS.SUPERSEDED]: { label: "Replaced by a newer run", color: "default" },
 };
 
-export const RECOMMENDATION_COLORS = {
-  Proceed: "success",
-  "Needs Review": "warning",
-  "High Risk": "error",
-};
-
-// A value as shown in the dialogs ("Not set" for empty).
+// A value as shown in the dialogs ("Not set" for empty). A table (an array of rows) is shown one row per line.
 export function shownValue(value) {
-  return value === null || value === undefined || value === "" ? "Not set" : String(value);
+  if (value === null || value === undefined || value === "") return "Not set";
+
+  if (Array.isArray(value)) {
+    return value.map((row) => (row && typeof row === "object" ? Object.values(row).join(": ") : String(row))).join("\n");
+  }
+
+  return typeof value === "object" ? JSON.stringify(value) : String(value);
 }

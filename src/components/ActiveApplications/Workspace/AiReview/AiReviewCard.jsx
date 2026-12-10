@@ -7,7 +7,7 @@ import { AI_RUN_STATUS } from "../../../../constants/aiReviews";
 import useAiReview from "./useAiReview";
 import AiDraftNotice from "./AiDraftNotice";
 import AiHistoryDialog from "./AiHistoryDialog";
-import { kindLabel, RECOMMENDATION_COLORS } from "./aiText";
+import { kindLabel } from "./aiText";
 
 const LABEL_WIDTH = 190;
 
@@ -55,27 +55,8 @@ function AiReviewCard({ application, onApplicationChange }) {
         <AiDraftNotice ai={ai} application={application} dialogOpen={draftOpen} onDialogChange={setDraftOpen} />
 
         <Stack spacing={0.5}>
-          <InfoRow
-            label="Recommendation"
-            labelWidth={LABEL_WIDTH}
-            value={
-              application.aiRecommendation ? (
-                <Chip label={application.aiRecommendation} size="small" color={RECOMMENDATION_COLORS[application.aiRecommendation] ?? "default"} />
-              ) : (
-                <Typography color="text.secondary">Not set</Typography>
-              )
-            }
-          />
-          <InfoRow
-            label="Risk score"
-            labelWidth={LABEL_WIDTH}
-            value={application.aiRiskScore !== "" && application.aiRiskScore !== undefined ? `${application.aiRiskScore} / 100` : "Not set"}
-          />
           <InfoRow label="Summary" labelWidth={LABEL_WIDTH} value={<Text value={application.aiSummary} />} />
-          <InfoRow label="Review" labelWidth={LABEL_WIDTH} value={<Text value={application.aiReview} />} />
-          <InfoRow label="Concerns" labelWidth={LABEL_WIDTH} value={<Text value={application.aiConcerns} />} />
           <InfoRow label="Missing information" labelWidth={LABEL_WIDTH} value={<Text value={application.aiMissingInformation} />} />
-          <InfoRow label="Suggested next action" labelWidth={LABEL_WIDTH} value={<Text value={application.suggestedNextAction} />} />
           <InfoRow label="Suggested questions" labelWidth={LABEL_WIDTH} value={<Text value={application.suggestedQuestions} />} />
         </Stack>
 

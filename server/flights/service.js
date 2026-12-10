@@ -9,7 +9,7 @@ import { notifyApplication } from "../applicantFlow/common.js";
 import { appLink } from "../mail/rescuerEmails.js";
 import { sendFlightEmail } from "../mail/flightEmails.js";
 import { travelStore } from "../travel/store.js";
-import { cleanFlightInput, checkDates, canMoveTo, proposalState, ministryWindow, daysToFlight, travelValuesOf } from "./rules.js";
+import { cleanFlightInput, checkDates, canMoveTo, proposalState, ministryWindow, daysToFlight, travelValuesOf, isTooYoungToFly } from "./rules.js";
 import { writeTravel, syncFlightToTravel, collectionValuesOf } from "./travelSync.js";
 import { loadDetails, flightView, cardOf } from "./view.js";
 import * as store from "./store.js";
@@ -134,7 +134,14 @@ export async function addCats(id, catIds, actor) {
 
     if (application?.adoptionStage !== APPROVED) throw bad(`${cat.name}'s adoption is not approved yet.`);
 
-    for (const linkedId of application.linkedCatIds ?? []) toAdd.set(String(linkedId), String(application.id));
+    for (const linkedId of application.linkedCatIds ?? []) {
+      const linked = String(linkedId) === catId ? cat : await getCat(String(linkedId));
+
+      // Cats of one application travel together, so one young cat keeps the whole group off the flight.
+      if (isTooYoungToFly(linked?.dateOfBirth)) throw bad(`${linked.name} is under six months old and cannot be put on a flight.`, 409);
+
+      toAdd.set(String(linkedId), String(application.id));
+    }
   }
 
   for (const catId of toAdd.keys()) {
@@ -569,7 +576,7 @@ export async function setCollectionByStaff(applicationId, { region, choice, note
 
 // ---- the rescuer's countdown and the hand-over
 
-const PREP_STEPS = ["vet", "crate", "ministry", "bringer"];
+const PREP_STEPS = ["vet", "crate", "ministry", "notSedated", "bringer"];
 
 // One step of a cat's countdown, from the Rescue Partner or from staff. `value`: the vet check ("done" or "skipped") or the
 // bringer; `undo` takes a step back. The ministry check can be ticked only inside its window by the Rescue Partner.

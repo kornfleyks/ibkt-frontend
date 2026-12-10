@@ -2,37 +2,19 @@ import { useEffect, useState } from "react";
 import { Alert, Button, CircularProgress, Stack } from "@mui/material";
 import CallStep from "./CallStep";
 import VideoStep from "./VideoStep";
-import AiDraftNotice from "../AiReview/AiDraftNotice";
-import useAiReview from "../AiReview/useAiReview";
-import { aiReviewKind } from "../../../../constants/aiReviews";
 import { getScreening, addExtraCall, updateExtraCall, deleteExtraCall } from "../../../../services/ScreeningService";
 import { updateAdoptionField } from "../../../../services/ActiveApplicationsService";
 
 const EMPTY_CALL = { files: [], texts: [] };
 
 // The client's screening steps in order: Call 1, the home video, Call 2,
-// then any extra calls (Call 3 and above, added with "Add call"). Transcripts
-// feed "Review call with AI"; the draft it makes is reviewed here or on the
-// Overview's AI Review card.
+// then any extra calls (Call 3 and above, added with "Add call"). The
+// transcripts feed the debrief, which is made on the Debrief tab.
 function ScreeningTab({ application, onApplicationChange }) {
   const [screening, setScreening] = useState(null);
   const [error, setError] = useState(null);
   const [callError, setCallError] = useState(null);
   const [adding, setAdding] = useState(false);
-  const [draftOpen, setDraftOpen] = useState(false);
-
-  // An accepted extra-call review also saves that call's summary: show it
-  // here, and keep the rest for the application.
-  function handleAccepted(values, run) {
-    const { callSummary, ...applicationValues } = values;
-    const call = aiReviewKind(run?.kind)?.call;
-
-    if (callSummary !== undefined && call) updateExtra(call, (current) => ({ ...current, summary: callSummary }));
-
-    onApplicationChange(applicationValues);
-  }
-
-  const ai = useAiReview(application.id, handleAccepted);
 
   useEffect(() => {
     let cancelled = false;
@@ -112,17 +94,10 @@ function ScreeningTab({ application, onApplicationChange }) {
   }
 
   const extraCalls = screening.extraCalls ?? [];
-  // The draft dialog shows the current value of a field next to the AI's: for
-  // an extra call's summary that is the call's own.
-  const draftCall = aiReviewKind(ai.state?.draft?.kind)?.call;
-  const draftApplication = { ...application, callSummary: extraCalls.find((entry) => entry.call === draftCall)?.summary ?? "" };
 
   return (
     <Stack spacing={3}>
-      {ai.error && !draftOpen && <Alert severity="error">{ai.error}</Alert>}
-      {ai.state && !ai.state.available && <Alert severity="info">AI reviews aren't set up on this server yet. Transcripts can still be added.</Alert>}
-
-      <AiDraftNotice ai={ai} application={draftApplication} dialogOpen={draftOpen} onDialogChange={setDraftOpen} />
+      <Alert severity="info">The debrief is written from these transcripts. Make or update it on the Debrief tab.</Alert>
 
       <CallStep
         call={1}
@@ -131,8 +106,6 @@ function ScreeningTab({ application, onApplicationChange }) {
         save={save}
         transcripts={screening.calls[1] ?? EMPTY_CALL}
         onTranscriptsChange={setCall(1)}
-        ai={ai}
-        onReviewed={() => setDraftOpen(true)}
       />
 
       <VideoStep
@@ -150,8 +123,6 @@ function ScreeningTab({ application, onApplicationChange }) {
         save={save}
         transcripts={screening.calls[2] ?? EMPTY_CALL}
         onTranscriptsChange={setCall(2)}
-        ai={ai}
-        onReviewed={() => setDraftOpen(true)}
       />
 
       {extraCalls.map((entry) => (
@@ -162,8 +133,6 @@ function ScreeningTab({ application, onApplicationChange }) {
           save={save}
           transcripts={{ files: entry.files, texts: entry.texts }}
           onTranscriptsChange={(update) => updateExtra(entry.call, (current) => ({ ...current, ...update({ files: current.files, texts: current.texts }) }))}
-          ai={ai}
-          onReviewed={() => setDraftOpen(true)}
           extra={{
             date: entry.date,
             summary: entry.summary,

@@ -34,7 +34,6 @@ const APPLICATION_FIELDS = [
   { key: "existingPets", label: "Existing pets" },
   { key: "workSchedule", label: "Work schedule" },
   { key: "previousCatExperience", label: "Cat experience" },
-  { key: "aiConcerns", label: "AI concerns" },
 ];
 
 function ApplicationSummary({ application }) {

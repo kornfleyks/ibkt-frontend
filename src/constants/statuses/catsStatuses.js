@@ -59,17 +59,22 @@ export const CATS_STATUS_OPTIONS = {
     YES: "Yes",
     NO: "No",
   },
+  // "Not Tested, Vet Advice" is for a cat under one year, whose vet advised against testing yet (client answer of
+  // 10 Dec 2026). The listing check accepts it only for such a cat (src/constants/catReadiness.js). The label is created on
+  // Monday the first time it is saved.
   FELV_STATUS: {
     PENDING: "Pending",
     POSITIVE: "Positive",
     NEGATIVE: "Negative",
     NOT_TESTED_YET: "Not Tested Yet",
+    NOT_TESTED_VET_ADVICE: "Not Tested, Vet Advice",
   },
   FIV_STATUS: {
     PENDING: "Pending",
     POSITIVE: "Positive",
     NEGATIVE: "Negative",
     NOT_TESTED_YET: "Not Tested Yet",
+    NOT_TESTED_VET_ADVICE: "Not Tested, Vet Advice",
   },
   MEDICATION_REQUIRED: {
     YES: "Yes",

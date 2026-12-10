@@ -19,6 +19,17 @@ const YES_NO = ["Yes", "No"];
 export const OTHER = "Other";
 export const FRIEND_RELATIVE = "Friend/Relative";
 export const NOT_APPLICABLE = "N/A";
+
+// IBKT cats live indoors only, and a catio counts as indoors (IBKT adoption requirements). The other two choices are
+// allowed on the form but are flagged to Mia (server/applicationFlags/rules.js).
+export const OUTDOOR_ACCESS = {
+  INDOORS_ONLY: "Indoors only",
+  CATIO: "Indoors only, with a catio (an enclosed outdoor space counts as indoors)",
+  GARDEN: "Access to a garden or other outdoor space",
+  SUPERVISED: "Indoors, with some supervised time outside",
+};
+
+export const OUTDOOR_ACCESS_OPTIONS = Object.values(OUTDOOR_ACCESS);
 const UAE = "AE";
 
 export const PRE_ADOPTION_PAGES = [
@@ -207,12 +218,7 @@ export const PRE_ADOPTION_PAGES = [
         key: "outdoorAccess",
         type: "radio",
         label: "Will your pet be allowed outside?",
-        options: [
-          "Indoors only",
-          "Indoor-outdoor",
-          "Indoors, with some supervised time outside",
-          "Indoors, with a catio so the can still experience some outdoors safely",
-        ],
+        options: OUTDOOR_ACCESS_OPTIONS,
         required: true,
       },
       {

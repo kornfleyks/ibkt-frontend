@@ -11,6 +11,7 @@ import {
 } from "../../src/constants/flights.js";
 import { TRAVEL_STATUS_OPTIONS } from "../../src/constants/statuses/travelStatuses.js";
 import { InputError } from "../database/boardRecords.js";
+import { isYoungerThan } from "../../src/utils/catAge.js";
 
 // The rules of flights (docs/flights.md), kept free of the database so they are easy to test.
 
@@ -192,11 +193,21 @@ export function countdownItems({ prep, passportDone, flightDate, now = Date.now(
     { key: "vet", label: "Vet check before travel", done: Boolean(prep?.vetCheck), required: false, detail: prep?.vetCheck === "skipped" ? "Skipped." : prep?.vetCheck ? "" : "Optional." },
     { key: "crate", label: "Crate delivered", done: Boolean(prep?.crateDeliveredAt), required: true, detail: prep?.crateDeliveredAt ? "" : "Tell us when the crate has arrived." },
     { key: "ministry", label: "Ministry check", done: ministry.state === "done", required: true, detail: ministryDetail, state: ministry.state },
+    { key: "notSedated", label: "Cat is not sedated", done: Boolean(prep?.notSedatedAt), required: true, detail: prep?.notSedatedAt ? "" : "Confirm that the cat has not been sedated for the flight." },
     { key: "bringer", label: "Who brings the cat", done: Boolean(prep?.bringer), required: true, detail: prep?.bringer ? BRINGER_LABEL[prep.bringer] : "Choose the rescuer, the foster or the agent." },
   ];
 }
 
 export const missingCountdown = (items) => items.filter((item) => item.required && !item.done);
+
+// ---- who may fly
+
+// A cat under six months old cannot be put on a flight (client answer of 10 Dec 2026).
+export const MIN_FLIGHT_AGE_MONTHS = 6;
+
+// True only when the date of birth is known and the cat is under the minimum age. A cat with no date of birth is not blocked,
+// because the listing check already requires a date of birth before a cat is ready for a home.
+export const isTooYoungToFly = (dateOfBirth, now = Date.now()) => isYoungerThan(dateOfBirth, MIN_FLIGHT_AGE_MONTHS, now);
 
 // What the countdown job does now for one cat: [] or some of "remind", "flagMia". Reminders go out when the flight is 7, 4
 // and 2 days away and something is missing, at most one a day. When the flight is closer than 2 days and something is still

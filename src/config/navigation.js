@@ -57,6 +57,14 @@ export const navigationItems = [
         roles: ["Admin", "Volunteer"]
     },
     {
+        // Every Admin and Volunteer reads every debrief (client, 10 Dec 2026).
+        title: "Debriefs",
+        path: "/debriefs",
+        icon: ChatBubbleOutlineIcon,
+        group: "journey",
+        roles: ["Admin", "Volunteer"]
+    },
+    {
         title: "Matching",
         path: "/matching",
         icon: FavoriteIcon,

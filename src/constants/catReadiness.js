@@ -1,4 +1,5 @@
 import { CATS_STATUS_OPTIONS } from "./statuses/catsStatuses.js";
+import { isYoungerThan } from "../utils/catAge.js";
 
 // What a cat needs before it can be set to Adoption Ready (docs/adoption-ready-gate.md,
 // the client brief: "prevent listing unless all required fields complete").
@@ -43,6 +44,15 @@ function fosterCutoff(now = new Date()) {
 // A real date (YYYY-MM-DD) on or before `limit`.
 const dateOnOrBefore = (value, limit) => /^\d{4}-\d{2}-\d{2}/.test(text(value)) && text(value).slice(0, 10) <= limit;
 
+// A cat under one year may be listed without a FIV or FeLV result when its vet advised against testing yet.
+const NOT_TESTED_VET_ADVICE = CATS_STATUS_OPTIONS.FELV_STATUS.NOT_TESTED_VET_ADVICE;
+const UNDER_ONE_YEAR_MONTHS = 12;
+
+const virusTestOk = (cat, value) => oneOf("Negative", "Positive")(value) || (text(value) === NOT_TESTED_VET_ADVICE && isYoungerThan(cat.dateOfBirth, UNDER_ONE_YEAR_MONTHS));
+
+// Said only when the vet advice was chosen for a cat that is a year old or more (or has no date of birth).
+const virusTestDetail = (cat, value) => (text(value) === NOT_TESTED_VET_ADVICE && !isYoungerThan(cat.dateOfBirth, UNDER_ONE_YEAR_MONTHS) ? "Only a cat under one year can skip the test on vet advice" : "");
+
 // [{ key, group, label, ok(cat), detail?(cat) }] in the order they are shown.
 const RULES = [
   { key: "gender", group: "Profile", label: "Gender", ok: (cat) => answered(cat.gender) },
@@ -72,8 +82,8 @@ const RULES = [
   { key: "idealHome", group: "Profile", label: "Ideal home", ok: (cat) => text(cat.idealHome) !== "" },
   { key: "vaccinated", group: "Medical", label: "Vaccinated (Yes or Planned)", ok: (cat) => oneOf("Yes", "Planned")(cat.vaccinated) },
   { key: "sterilized", group: "Medical", label: "Sterilised (Yes or Planned)", ok: (cat) => oneOf("Yes", "Planned")(cat.sterilized) },
-  { key: "felvStatus", group: "Medical", label: "FeLV tested (Negative or Positive)", ok: (cat) => oneOf("Negative", "Positive")(cat.felvStatus) },
-  { key: "fivStatus", group: "Medical", label: "FIV tested (Negative or Positive)", ok: (cat) => oneOf("Negative", "Positive")(cat.fivStatus) },
+  { key: "felvStatus", group: "Medical", label: "FeLV tested (Negative or Positive)", ok: (cat) => virusTestOk(cat, cat.felvStatus), detail: (cat) => virusTestDetail(cat, cat.felvStatus) },
+  { key: "fivStatus", group: "Medical", label: "FIV tested (Negative or Positive)", ok: (cat) => virusTestOk(cat, cat.fivStatus), detail: (cat) => virusTestDetail(cat, cat.fivStatus) },
   { key: "medicalSummary", group: "Medical", label: "Medical summary", ok: (cat) => text(cat.medicalSummary) !== "" },
   { key: "dentalCheckDate", group: "Medical", label: "Mouth and teeth check (date)", ok: (cat) => /^\d{4}-\d{2}-\d{2}/.test(text(cat.dentalCheckDate)) },
   { key: "microchipNumber", group: "Medical", label: "Microchip number", ok: (cat) => isChip(cat.microchipNumber) },
@@ -87,7 +97,11 @@ const RULES = [
 // ready. Needs the cat's real values: on the server, not the app's copy, where
 // a hidden microchip number would read as present.
 export function readinessProblems(cat) {
-  return RULES.filter((rule) => !rule.ok(cat)).map(({ key, group, label, detail }) => ({ key, group, label, ...(detail ? { detail: detail(cat) } : {}) }));
+  return RULES.filter((rule) => !rule.ok(cat)).map(({ key, group, label, detail }) => {
+    const extra = detail?.(cat);
+
+    return { key, group, label, ...(extra ? { detail: extra } : {}) };
+  });
 }
 
 const GROUP_ORDER = ["Profile", "Medical", "Passport", "Media"];

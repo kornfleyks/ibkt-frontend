@@ -2,6 +2,8 @@ import { NOTIFICATIONS_STATUS_OPTIONS } from "../../src/constants/statuses/notif
 import { getUserDirectory } from "../auth.js";
 import { createNotification } from "../notifications.js";
 import { isSuperAdminRole } from "../../src/constants/roles.js";
+import { PRE_ADOPTION_FORM_ID } from "../../src/constants/forms/preAdoptionForm.js";
+import { getFormAnswers } from "../preAdoption/answersStore.js";
 
 // What the applicant routes share (docs/application-flow.md).
 
@@ -11,7 +13,15 @@ export const LINK_ACTOR = { id: "", name: "Applicant link" };
 // True for an applicant in the United Arab Emirates, who gets the UAE version of Form 2 (with the adoption agreement).
 export const isUae = (application) => /united arab emirates|^ae$/i.test(String(application.country ?? ""));
 
-export const FIRST_NAME = (fullName) => String(fullName ?? "").trim().split(/\s+/)[0] || "there";
+// True when the first form said the applicant rents their home, so Form 2 asks for the landlord's written permission.
+// An application without first form answers (an older import) is not asked.
+export async function isRenter(application) {
+  const form1 = await getFormAnswers(application.id, PRE_ADOPTION_FORM_ID).catch(() => null);
+
+  return form1?.answers?.homeTenure === "Rented";
+}
+
+export const FIRST_NAME =(fullName) => String(fullName ?? "").trim().split(/\s+/)[0] || "there";
 
 // The actor of an email a signed-in volunteer sends: their first name is the sender name and the sign-off.
 export function emailActor(user) {

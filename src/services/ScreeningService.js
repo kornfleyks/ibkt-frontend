@@ -20,6 +20,16 @@ export function getScreening(applicationId) {
   return serverGet(base(applicationId));
 }
 
+// The note that a home assessment was done in person: { visitedOn, note, updatedBy, updatedAt }, or null when there is none.
+export async function getHomeVisit(applicationId) {
+  return (await serverGet(`/api/applications/${applicationId}/home-visit`)).visit;
+}
+
+// Saves the visit ({ visitedOn: "YYYY-MM-DD", note }), or removes it with an empty date. Answers the visit as saved, or null.
+export async function saveHomeVisit(applicationId, { visitedOn, note }) {
+  return (await serverPost(`/api/applications/${applicationId}/home-visit`, { visitedOn, note })).visit;
+}
+
 // Adds the next extra call (Call 3, then 4, ...). Answers it.
 export async function addExtraCall(applicationId) {
   const { call } = await serverPost(`${base(applicationId)}/calls`, {});

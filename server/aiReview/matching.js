@@ -45,8 +45,15 @@ const DETAIL_FIELDS = [
 ];
 const EMPTY = new Set(["", "n/a", "unknown", "none", "-"]);
 
-export function catDetailsForMatching(cat) {
-  return DETAIL_FIELDS.map(([key, label]) => {
+// What the debrief also reads about a cat: the cat's own diet and notes, so that the applicant's stated arrangements can be
+// set beside them (for example a prescription food). Food is guidance for adopters, but a cat's own diet is a documented need.
+const DEBRIEF_FIELDS = [...DETAIL_FIELDS, ["specialDiet", "Special diet"], ["specialNotes", "Special notes"]];
+
+export const catDetailsForMatching = (cat) => detailsOf(cat, DETAIL_FIELDS);
+export const catDetailsForDebrief = (cat) => detailsOf(cat, DEBRIEF_FIELDS);
+
+function detailsOf(cat, fields) {
+  return fields.map(([key, label]) => {
     const raw = cat[key] === null || cat[key] === undefined ? "" : String(cat[key]).trim();
 
     return EMPTY.has(raw.toLowerCase()) ? null : `${label}: ${redactNames(raw.slice(0, TEXT_LIMIT), cat)}`;

@@ -352,7 +352,7 @@ await transaction(async (run) => {
   // The kinds first were form_review, call_1_review and call_2_review; any
   // call number is allowed now (extra screening calls).
   await run("alter table ai_runs drop constraint if exists ai_runs_kind_check");
-  await run("alter table ai_runs add constraint ai_runs_kind_check check (kind = 'form_review' or kind ~ '^call_[0-9]+_review$' or kind in ('references_review', 'decision_brief', 'match_shortlist'))");
+  await run("alter table ai_runs add constraint ai_runs_kind_check check (kind = 'form_review' or kind ~ '^call_[0-9]+_review$' or kind in ('references_review', 'decision_brief', 'match_shortlist', 'debrief'))");
   await run("create index if not exists ai_runs_item on ai_runs (board_id, monday_item_id, created_at desc)");
 
   // Jotform submissions received by the server (server/jotform/): full
@@ -849,6 +849,33 @@ await transaction(async (run) => {
     flagged_at timestamptz,
     updated_at timestamptz not null default now()
   )`);
+  // The "not sedated" step (client answer of 10 Dec 2026).
+  await run("alter table travel_prep add column if not exists not_sedated_at timestamptz");
+
+  // Section 5 of the debrief, "IBKT internal assessment" (debrief/store.js): filled in by people only, one row for each
+  // application. The versions of the AI-written sections 1 to 4 are the accepted rows of ai_runs (kind 'debrief').
+  await run(`create table if not exists application_debrief_assessments (
+    monday_item_id bigint primary key,
+    observations text,
+    concerns text,
+    cat_suitability text,
+    decision text,
+    rationale text,
+    reviewer_id text,
+    reviewer_name text,
+    reviewed_at timestamptz not null default now()
+  )`);
+
+  // A home assessment done in person instead of by the home video (homeVisit/store.js). One row for each application.
+  // App-only: never sent to Monday.
+  await run(`create table if not exists application_home_visits (
+    monday_item_id bigint primary key,
+    visited_on date not null,
+    note text,
+    updated_by_id text,
+    updated_by_name text,
+    updated_at timestamptz not null default now()
+  )`);
 
   // What Oriel's calls to the Claude API used, for each day, provider and
   // model (aiUsage/store.js), shown on the App Settings page. App-only.
@@ -1056,7 +1083,7 @@ await transaction(async (run) => {
   // Reachable only by this server's connection; Supabase's public API
   // (anon / authenticated keys) gets nothing without policies. Every app table
   // is listed here, so add a new table to this list when creating it.
-  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "partner_digest", "cat_form_checkins", "applicant_links", "adoption_contracts", "going_home", "flights", "flight_cats", "flight_confirmations", "travel_collection", "travel_prep", "cat_website_listings", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "application_withdrawals", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
+  for (const table of ["monday_columns", "column_options", "monday_outbox", "sync_runs", "sync_lock", "pending_creations", "monday_sync_columns", "communications", "application_form_answers", "adoption_form_invites", "rescuer_applications", "foster_applications", "foster_cat_profiles", "reference_checks", "review_items", "cat_share_links", "wix_rescuer_submissions", "rescuer_agreements", "cat_form_invitations", "cat_form_chases", "partner_digest", "cat_form_checkins", "applicant_links", "adoption_contracts", "going_home", "flights", "flight_cats", "flight_confirmations", "travel_collection", "travel_prep", "cat_website_listings", "application_home_visits", "application_debrief_assessments", "ai_usage_daily", "cat_advert_drafts", "email_log", "ai_runs", "application_calls", "application_withdrawals", "call_transcripts", "cat_update_clock", "file_uploads", "jotform_submissions", "jotform_webhook_events", "post_adoption_chase", "post_adoption_testimonial", ...MIRRORED_BOARDS.map((board) => board.table)]) {
     await run(`alter table if exists ${ident(table)} enable row level security`);
   }
 });

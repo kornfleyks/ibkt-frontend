@@ -2,6 +2,8 @@
 // facts line built from the cat's record, and the rules of Mia's instructions that are
 // plain to test. Everything here is pure, so it is tested without the database.
 
+import { CATS_STATUS_OPTIONS } from "../../src/constants/statuses/catsStatuses.js";
+
 export const FRONT_WINDOW_MIN_WORDS = 60;
 export const FRONT_WINDOW_MAX_WORDS = 80;
 const PROFILE_WARN_MIN_WORDS = 150;
@@ -43,7 +45,14 @@ export function factsLine(cat, now = new Date()) {
   const neutering =
     cat.sterilized === "Yes" ? (cat.gender === "Female" ? "Spayed" : cat.gender === "Male" ? "Neutered" : "Neutered or spayed") : cat.sterilized === "Planned" ? "Neutering booked" : "Neutering status to confirm";
   const microchip = isChip(cat.microchipNumber) ? "Microchipped" : "Microchip status to confirm";
-  const virus = (name, value) => (value === "Negative" ? `${name} negative` : value === "Positive" ? `${name} positive` : `${name} status to confirm`);
+  const virus = (name, value) =>
+    value === "Negative"
+      ? `${name} negative`
+      : value === "Positive"
+        ? `${name} positive`
+        : value === CATS_STATUS_OPTIONS.FELV_STATUS.NOT_TESTED_VET_ADVICE
+          ? `${name} not tested, on veterinary advice`
+          : `${name} status to confirm`;
 
   return [ageText(cat, now), sex, vaccination, neutering, microchip, virus("FIV", cat.fivStatus), virus("FeLV", cat.felvStatus)].join(" | ");
 }

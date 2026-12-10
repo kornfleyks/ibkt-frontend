@@ -19,7 +19,7 @@ The client brief asks the system to prevent listing a cat unless all required fi
 ## Required List
 
 - **Profile:** gender, age, date of birth, at least 3 months in foster (counted from the "Date into Foster" column, added 2026-11-30 from the client brief), breed, colour, energy level, personality summary, and child, cat and dog friendliness answered. Since 2026-12-05 also the answers of the cat form that the client's forms document marks as needed before listing: routine, food, litter tray habits, bite history, what frightens the cat, best quality and ideal home.
-- **Medical:** vaccinated (Yes or Planned), sterilised (Yes or Planned), FeLV and FIV tested (Negative or Positive), medical summary, a microchip number, and the date of the vet's mouth and teeth check.
+- **Medical:** vaccinated (Yes or Planned), sterilised (Yes or Planned), FeLV and FIV tested (Negative or Positive, or "Not Tested, Vet Advice" for a cat under one year old, from its date of birth), medical summary, a microchip number, and the date of the vet's mouth and teeth check.
 - **Passport:** Passport Complete ticked and a passport file uploaded.
 - **Media:** at least 6 photos and 3 videos. These are the minimums the client's Kitty Profile form asks for.
 

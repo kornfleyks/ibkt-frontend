@@ -64,6 +64,15 @@ export const FORM2_PAGES = [
       { key: "idFront", type: "file", label: "Photo ID, front", required: true },
       { key: "idBack", type: "file", label: "Photo ID, back (if it has two sides)" },
       { key: "proofOfAddress", type: "file", label: "Proof of address", subLabel: "For example a recent utility bill or bank statement.", required: true },
+      {
+        key: "landlordPermission",
+        type: "file",
+        label: "Written permission from your landlord to keep a cat",
+        subLabel: "For example an email or a letter from your landlord or letting agent.",
+        required: true,
+        // "isRenter" is not asked: the server sets it from the first form's answer (publicRoutes.js saveForm2).
+        showIf: (answers) => answers.isRenter === true,
+      },
     ],
   },
   {
@@ -99,19 +108,11 @@ export const FORM2_PAGES = [
       {
         key: "insurance",
         type: "radio",
-        label: "Pet insurance is required before the cat arrives. Will you have it?",
-        options: ["Yes", "I would rather cover vet bills myself"],
+        label: "IBKT requires pet insurance for the cat. Will you have it?",
+        options: YES_NO,
         required: true,
       },
       { key: "insuranceProvider", type: "text", label: "Which provider, if you know?", showIf: (answers) => answers.insurance === "Yes" },
-      {
-        key: "selfCover",
-        type: "textarea",
-        label: "How would you pay a large emergency vet bill, for example 2,000 pounds or more?",
-        subLabel: "We will talk it through with you. Exceptions are at Mia's discretion.",
-        required: true,
-        showIf: (answers) => answers.insurance === "I would rather cover vet bills myself",
-      },
       {
         key: "canAfford",
         type: "radio",

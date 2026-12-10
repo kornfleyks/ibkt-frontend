@@ -178,6 +178,21 @@ function FlightCountdown({ catId, catName }) {
             </Button>
           </Stack>
 
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
+            <Chip size="small" label={byKey.notSedated.done ? "Done" : "To do"} color={byKey.notSedated.done ? "success" : "warning"} sx={{ minWidth: 64 }} />
+            <Box sx={{ flex: 1 }}>
+              <Typography sx={{ fontWeight: 600 }}>{byKey.notSedated.label}</Typography>
+              {!byKey.notSedated.done && (
+                <Typography variant="body2" color="text.secondary">
+                  {byKey.notSedated.detail}
+                </Typography>
+              )}
+            </Box>
+            <Button size="small" variant={byKey.notSedated.done ? "text" : "outlined"} disabled={busy} onClick={() => step("notSedated", null, byKey.notSedated.done)}>
+              {byKey.notSedated.done ? "Undo" : "Not sedated"}
+            </Button>
+          </Stack>
+
           <Stack spacing={1}>
             <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
               <Chip size="small" label={byKey.bringer.done ? "Done" : "To do"} color={byKey.bringer.done ? "success" : "warning"} sx={{ minWidth: 64 }} />

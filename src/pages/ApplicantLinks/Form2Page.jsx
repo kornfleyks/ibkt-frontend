@@ -24,6 +24,7 @@ function Form2Page() {
   return (
     <PublicForm
       definition={context.version === "uae" ? UAE_DEFINITION : UK_DEFINITION}
+      initialAnswers={{ isRenter: Boolean(context.renter) }}
       onSubmit={(answers, website) => submitLinkForm("form2", code, answers, website)}
       context={
         <Alert severity="info" sx={{ mb: 3 }}>

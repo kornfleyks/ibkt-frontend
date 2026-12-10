@@ -6,93 +6,84 @@ import { ACTIVE_APPLICATIONS_STATUS_OPTIONS as S } from "./statuses/activeApplic
 // (labels in the draft dialog and history).
 
 // Application field -> how the AI's value is shaped.
-//   type: "text" (free text) | "status" (one of `options`) | "score" (whole number min-max)
+//   type: "text" (free text, `optional` lets it be empty) | "status" (one of `options`) | "score" (whole number min-max) |
+//         "table" (a list of rows, each with a text for every one of `columns`; an empty list is allowed)
+//
+// Client answers of 10 Dec 2026: no AI output gives a score, a risk level, a recommendation, a suggested next action,
+// "Call 2 required" or an outcome. The score, recommendation, sentiment, concerns, review and next action fields below are
+// kept only so that the history of older runs can still be shown. No review kind writes them any more.
 export const AI_REVIEW_FIELDS = {
   aiSummary: { label: "AI Summary", type: "text" },
-  aiReview: { label: "AI Review", type: "text" },
-  aiConcerns: { label: "AI Concerns", type: "text" },
-  aiMissingInformation: { label: "AI Missing Information", type: "text" },
+  aiReview: { label: "AI Review (older runs)", type: "text" },
+  aiConcerns: { label: "AI Concerns (older runs)", type: "text" },
+  aiMissingInformation: { label: "Missing Information", type: "text" },
   suggestedQuestions: { label: "Suggested Questions", type: "text" },
-  suggestedNextAction: { label: "Suggested Next Action", type: "text" },
-  aiRecommendation: { label: "AI Recommendation", type: "status", options: Object.values(S.AI_RECOMMENDATION) },
-  aiRiskScore: { label: "AI Risk Score", type: "score", min: 0, max: 100, hint: "0-100, higher = riskier" },
+  suggestedNextAction: { label: "Suggested Next Action (older runs)", type: "text" },
+  aiRecommendation: { label: "AI Recommendation (older runs)", type: "status", options: Object.values(S.AI_RECOMMENDATION) },
+  aiRiskScore: { label: "AI Risk Score (older runs)", type: "score", min: 0, max: 100, hint: "0-100, higher = riskier" },
   call1Summary: { label: "Call 1 Summary", type: "text" },
-  call1Sentiment: { label: "Call 1 Sentiment", type: "status", options: Object.values(S.CALL_1_SENTIMENT) },
-  call2Required: { label: "Call 2 Required", type: "status", options: Object.values(S.CALL_2_REQUIRED) },
+  call1Sentiment: { label: "Call 1 Sentiment (older runs)", type: "status", options: Object.values(S.CALL_1_SENTIMENT) },
+  call2Required: { label: "Call 2 Required (older runs)", type: "status", options: Object.values(S.CALL_2_REQUIRED) },
   call2Summary: { label: "Call 2 Summary", type: "text" },
-  // The summary of an extra call (Call 3 and above): saved to that call, not
-  // to an application column (server/aiReview/applicationFields.js).
   callSummary: { label: "Call Summary", type: "text" },
-  // The references review: saved to the References tab's notes and outcome.
+  // The references review: saved to the References tab's notes. The outcome is filled by a person.
   referenceNotes: { label: "Reference Notes", type: "text" },
   referenceOutcome: { label: "Reference Outcome", type: "status", options: Object.values(S.REFERENCE_OUTCOME) },
-  // The brief for Mia: kept with the run (keepOnly), not saved to a column.
+  // The brief for Mia: kept with the run (keepOnly), not saved to a column. Facts and open points only.
   decisionBrief: { label: "Decision Brief", type: "text" },
+  // The debrief (sections 1 to 4 of the template): kept with the run, never saved to a column.
+  debriefCallNarrative: { label: "1. Call debrief", type: "text" },
+  debriefNonAlignment: { label: "2. Non-alignment with IBKT requirements", type: "table", columns: ["reference", "statement"] },
+  debriefOutstanding: { label: "3. Outstanding information and follow-up", type: "table", columns: ["topic", "detail"] },
+  debriefNextSteps: { label: "4. Agreed next steps", type: "text" },
+  debriefChanges: { label: "What changed in this update", type: "text", optional: true },
 };
 
 export const AI_REVIEW_KINDS = {
+  // Call preparation for Call 1 (approved exception): a summary, the gaps and the questions. No concerns, no verdict.
   form_review: {
-    label: "Form review",
-    fields: ["aiSummary", "aiConcerns", "aiMissingInformation", "suggestedQuestions", "aiRecommendation", "aiRiskScore"],
-  },
-  call_1_review: {
-    label: "Call 1 review",
-    call: 1,
-    fields: [
-      "call1Summary",
-      "call1Sentiment",
-      "aiReview",
-      "aiConcerns",
-      "aiMissingInformation",
-      "aiRecommendation",
-      "aiRiskScore",
-      "suggestedNextAction",
-      "call2Required",
-    ],
-  },
-  call_2_review: {
-    label: "Call 2 review",
-    call: 2,
-    fields: ["call2Summary", "aiReview", "aiConcerns", "aiMissingInformation", "aiRecommendation", "aiRiskScore", "suggestedNextAction"],
+    label: "Application form review",
+    fields: ["aiSummary", "aiMissingInformation", "suggestedQuestions"],
   },
 };
 
-// Reviews that are not about a call. `keepOnly` ones are not saved to the application: the run itself is the
-// result (the brief for Mia), made accepted at once, and they never replace another open draft.
+// Reviews that are not about the form. `keepOnly` ones are not saved to the application: the run itself is the
+// result (the brief for Mia), made accepted at once, and they never replace another open draft. `noSave` ones are drafts
+// that a person accepts, but accepting saves nothing to the application: the accepted run is the result (the debrief).
 AI_REVIEW_KINDS.references_review = {
   label: "References review",
   references: true,
-  fields: ["referenceNotes", "referenceOutcome"],
+  fields: ["referenceNotes"],
 };
 
 AI_REVIEW_KINDS.decision_brief = {
-  label: "Decision brief",
+  label: "Brief for Mia",
   references: true,
   keepOnly: true,
   fields: ["decisionBrief"],
 };
 
+// One debrief for each applicant (docs/debrief.md): every accepted run is a version of it, and an update records what
+// changed, what was clarified and what is still open. It reads every call.
+AI_REVIEW_KINDS.debrief = {
+  label: "Debrief",
+  references: true,
+  debrief: true,
+  noSave: true,
+  fields: ["debriefCallNarrative", "debriefNonAlignment", "debriefOutstanding", "debriefNextSteps", "debriefChanges"],
+};
+
 // The first call that is an "extra call" (docs/screening-extra-calls.md).
 export const FIRST_EXTRA_CALL = 3;
 
-const EXTRA_CALL_REVIEW = /^call_(\d+)_review$/;
-
-// The kind for a review key: the three above, or "call_<n>_review" for an
-// extra call n (3 and up), made the same way as Call 2's. null when it
-// isn't one.
+// The kind for a review key, or null when it isn't one. The Call 1 and Call 2 reviews (call_1_review ...) were replaced by the
+// debrief on 10 Dec 2026, so their runs are history only.
 export function aiReviewKind(key) {
-  if (Object.hasOwn(AI_REVIEW_KINDS, key ?? "")) return AI_REVIEW_KINDS[key];
-
-  const call = Number(EXTRA_CALL_REVIEW.exec(key ?? "")?.[1]);
-
-  if (!(call >= FIRST_EXTRA_CALL)) return null;
-
-  return {
-    label: `Call ${call} review`,
-    call,
-    fields: ["callSummary", "aiReview", "aiConcerns", "aiMissingInformation", "aiRecommendation", "aiRiskScore", "suggestedNextAction"],
-  };
+  return Object.hasOwn(AI_REVIEW_KINDS, key ?? "") ? AI_REVIEW_KINDS[key] : null;
 }
+
+// Labels of the kinds of older runs, for the history.
+export const RETIRED_KIND_LABEL = /^call_(\d+)_review$/;
 
 export const AI_RUN_STATUS = {
   DRAFT: "draft",

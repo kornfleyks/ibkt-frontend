@@ -11,7 +11,7 @@ export function getAiReviewState(applicationId) {
   return serverGet(base(applicationId));
 }
 
-// kind: "form_review" | "call_1_review" | "call_2_review" -> the new draft.
+// kind: "form_review" | "references_review" | "decision_brief" | "debrief" -> the new draft.
 export async function startAiReview(applicationId, kind) {
   const { run } = await serverPost(`${base(applicationId)}/reviews`, { kind });
 

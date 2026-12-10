@@ -10,6 +10,7 @@ import PersonLink from "../../Common/PersonLink";
 import AiReviewCard from "./AiReview/AiReviewCard";
 import IdDocumentsCard from "./IdDocumentsCard";
 import Form2AnswersCard from "./Form2AnswersCard";
+import FlagsCard from "./FlagsCard";
 import DecisionBriefCard from "./DecisionBriefCard";
 import useCanAssignCaseOwner from "../../../hooks/useCanAssignCaseOwner";
 import useDateFormat from "../../../hooks/useDateFormat";
@@ -177,6 +178,14 @@ function OverviewTab({ application, onApplicationChange }) {
         }}
       >
         <IdDocumentsCard application={application} />
+      </Grid>
+
+      <Grid
+        size={{
+          xs: 12,
+        }}
+      >
+        <FlagsCard application={application} />
       </Grid>
 
       <Grid

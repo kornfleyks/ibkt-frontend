@@ -62,7 +62,7 @@ Replies to these emails go to the IBKT info mailbox. They are not added to the a
 
 ## Tabs of the application page
 
-The page has ten tabs: "Overview", "Communications", "Tasks", "Screening", "References", "Travel", "Contracts", "Payments", "Post Adoption" and "Activity".
+The page has eleven tabs: "Overview", "Communications", "Tasks", "Screening", "Debrief", "References", "Travel", "Contracts", "Payments", "Post Adoption" and "Activity".
 
 ### Overview
 
@@ -94,7 +94,7 @@ The "Screening" tab follows the steps of screening in order. See the section "Sc
 
 The "References" tab has three cards.
 
-- "References": the fields "References submitted" (Yes or No), "Outcome" (Positive, Mixed or Negative) and "Notes". The team fills these in. The button "Review references with AI" asks the AI to summarise what each referee said, flag anything that does not match the application, the calls or the other referees, and draft the notes and the outcome. It needs at least one reference. Check and accept the draft like any AI review.
+- "References": the fields "References submitted" (Yes or No), "Outcome" (Positive, Mixed or Negative) and "Notes". The team fills these in. The button "Review references with AI" asks the AI to summarise what each referee said and flag anything that does not match the application, the calls or the other referees. It drafts the notes only. The outcome is set by a person. It needs at least one reference. Check and accept the draft like any AI review.
 - "Referees": three cards, "Referee 1", "Referee 2" and "Referee 3". Each shows a name, a phone number and an email. Click the pencil icon, enter "Name", "Phone" and "Email", and click "Save". Phone numbers and emails are links you can click to call or write. The names normally come from the Adoption Form, and you can type them yourself.
 - "Reference checks": one card for each referee who has answered the Reference Check form, with all their answers and a signature link or the signed name. The card shows a red "Knows of criminal history" label and an alert when the referee answered Yes to the question about criminal history. Oriel does not notify anyone about this, so check the card. Before any referee has answered, the card says that no referee has answered yet.
 
@@ -144,7 +144,7 @@ Call 2 has the fields "Date" and "Summary", and the same "Transcript" area as Ca
 
 ### Extra calls
 
-Click "Add call" at the bottom of the tab to add another call. The first one is Call 3, the next is Call 4, and so on, up to 20 extra calls. An extra call has a "Date", a "Summary", a transcript area and the AI review button, like Call 2. Click "Delete call" on an extra call to remove it. The confirmation says that this deletes the date, the summary and every transcript of that call, and that it cannot be undone. Past AI reviews of the call stay in the history.
+Click "Add call" at the bottom of the tab to add another call. The first one is Call 3, the next is Call 4, and so on, up to 20 extra calls. An extra call has a "Date", a "Summary" and a transcript area, like Call 2. Click "Delete call" on an extra call to remove it. The confirmation says that this deletes the date, the summary and every transcript of that call, and that it cannot be undone. Earlier debrief versions are kept.
 
 ### Transcripts
 
@@ -152,9 +152,100 @@ Each call has a "Transcript" area with these buttons.
 
 - "Upload file" adds a transcript file. Allowed types are text, subtitle (VTT and SRT), Word and PDF files.
 - "Paste text" opens a window where you paste the transcript text.
-- "Review call with AI" starts the AI review of the call.
 
-Click a pasted transcript to open its full text in a window. That window has "Copy text" and "Close". Each transcript can be deleted after a confirmation. Before any transcript exists, the area says "No transcript yet. Upload the file from the call tool, or paste the text."
+The debrief is made from the transcripts, on the "Debrief" tab. Click a pasted transcript to open its full text in a window. That window has "Copy text" and "Close". Each transcript can be deleted after a confirmation. Before any transcript exists, the area says "No transcript yet. Upload the file from the call tool, or paste the text."
+
+## AI review
+
+Oriel can ask an AI (Claude) to help with an application. The AI only makes a draft. A person decides whether to keep it. Before the AI reads anything, Oriel takes out the applicant's name, email addresses and phone numbers. ID documents are never sent. The AI never gives a score, a risk level, a recommendation, a suggested next action or a view on whether to approve. It checks only against IBKT's written documents: the Gold Standard v1.0, the adoption requirements v1.0 (cited as R1 to R11), the adoption contract and the cat's own record.
+
+### Reviewing the form
+
+On the "Overview" tab, click "Review form with AI" in the "AI Review" card. The AI reads the application answers and suggests a summary, missing information and suggested questions for the call. It gives no verdict.
+
+### Flags for Mia
+
+The "Flags" card on the "Overview" tab lists what the applicant has stated that conflicts with an IBKT requirement, for example garden access for the cat (R3) or a refusal to have pet insurance (R2). A flag is not a refusal. Mia decides. Mia and the Super Admins are notified when a flag appears.
+
+### The Debrief tab
+
+The "Debrief" tab holds one debrief for the applicant, in the IBKT template. Everyone who can sign in as staff or volunteer can read it, including section 5. Rescue Partners and fosters cannot. Only Admins and the Case Owner can make or update it.
+
+- "Applicant overview" is filled in by Oriel from the record.
+- Click "Make debrief with AI" (or "Update debrief with AI") to draft sections 1 to 4: the call debrief, non-alignment with IBKT requirements (each with its rule reference), outstanding information and follow-up, and agreed next steps. At least one call transcript is needed. An update also lists what changed, what was clarified and what is still open.
+- A window shows the draft. "Accept draft" saves it as the next version. "Discard draft" changes nothing. Every accepted version is kept and can be opened from the "Version" list.
+- Section 5, "IBKT internal assessment", is written only by people: observations, concerns, cat-specific suitability, decision on progression, and rationale and conditions. The reviewer and the date are set automatically when it is saved. A new AI version never changes it.
+- The "Debriefs" page in the menu lists every applicant with a debrief, so that a volunteer can read a case that is not theirs.
+
+If the AI finds nothing that conflicts, the debrief says so and adds that this does not establish that the requirements are met. Missing information is never a flag. Food is guidance and is never flagged.
+
+### Checking the draft
+
+- After a review runs, a message appears: "New AI draft", with the kind of review and the date. Click "Review draft".
+- Click "Accept draft" to save it. The change is logged in the "Activity" tab. Values cannot be accepted one by one.
+- Click "Discard draft" to throw the draft away. Nothing changes.
+- Click "Close" to leave the draft waiting for later.
+
+### The AI Review card
+
+The "AI Review" card on the "Overview" tab shows the accepted "Summary", "Missing information" and "Suggested questions". The line at the bottom says which review the values came from and who accepted it. The link "AI history" opens the earlier runs.
+
+Treat the AI result as a help. Check it against the application before acting on it. If a "Mock AI" label appears, the text is sample text and not a real review (the server is not connected to Claude). There is a daily limit on reviews. If the AI is not set up, a message says so, and transcripts can still be added.
+
+## Travel
+
+The "Travel" tab holds the travel plan for the cat. See the section "Travel" below. It also shows a read-only "Flight" card: the flight the adoption is on, where the adopter, the Rescue Partner and the foster stand on the proposed date, the adopter's collection choice and what is still missing. Flights are planned on the "Flights" page by an Admin.
+
+### Contracts
+
+The "Contracts" tab has three cards. The first is "Adoption contract", where the contract is made and sent.
+
+- "Adoption contract" makes the Pet Adoption Agreement from the application and the matched cat or cats, once the application is approved. Choose the law (England and Wales or Scotland, suggested from the address), type the adoption fee in pounds (one fee, also for two cats) and click "Preview" to check the PDF. "Make and send the draft" emails the adopter a draft marked DRAFT to read, and it cannot be signed. After the draft was sent, "Make and send the final contract" emails the final contract signed for IBKT in your name, with a button that opens it online. The adopter types their full name and agrees, and Oriel keeps the signed PDF and emails them a copy. The card shows four steps: draft sent, final contract sent, signed by the adopter and fee paid. When the final contract is sent, Oriel sets Payment Required to GBP and Payment Status to Pending if they are empty. When the fee arrives, set the status to Paid on the Payments tab. If the fee is still Pending 3 days after the contract is signed (for a cat that flies, 3 days after the flight is marked Completed), the Case Owner and the Super Admins get a notification, then another every 7 days, at most 3. The adopter is not emailed about the fee. If the card says the bank details are not set on the server, ask the administrator to add them. The fee is saved on the application.
+- "Contract status" shows three items with a Yes or No: "Draft Contract Generated", "Final Contract Sent" and "Signed Contract Received".
+- "Contract files" lists the uploaded contract files. Click "Upload files" to add files and choose a type for each: "Draft contract", "Final contract (sent)", "Signed contract" or "Other".
+
+Uploading a file of the first three types sets the matching status to Yes. The contracts that Oriel makes are stored here too. Deleting a file does not change a status. When files of more than one type exist, chips such as "All" let you filter the list.
+
+### Payments
+
+The "Payments" tab has "Payment status" and "Payment date". The status can be Pending, Paid, Not Sent or Refunded. Payments are marked manually in Oriel. When you choose Paid and no date is set, Oriel fills in today's date. Oriel never clears the date by itself. To clear it, edit "Payment date" and leave it empty.
+
+### Post Adoption
+
+The "Post Adoption" tab is described in the guide section about adoptions and post-adoption follow-up.
+
+### Activity
+
+The "Activity" tab lists the history of changes made to the application, with who made each change and when.
+
+## Screening
+
+The "Screening" tab shows the steps in this order: Call 1, Home video, Call 2, and then any extra calls. Admins and the Case Owner can use this tab.
+
+### Call 1
+
+Call 1 has the fields "Date", "Completed" (Yes or No), "Sentiment" (Positive, Neutral or Concern) and "Summary". Below them is the "Transcript" area.
+
+### Home video
+
+The "Home video" step has "Video submitted" (Yes or No), "Video approved" (Yes, No or Needs Clarification) and "Review notes". Click "Upload video" to add the video file. The list of video files shows who uploaded each file and when. Each file can be deleted after a confirmation.
+
+### Call 2
+
+Call 2 has the fields "Date" and "Summary", and the same "Transcript" area as Call 1. It also has the field "Call 2 required". The rest of the Call 2 step is greyed out until "Call 2 required" is set to Yes. The field "Call 2 required" itself can always be changed.
+
+### Extra calls
+
+Click "Add call" at the bottom of the tab to add another call. The first one is Call 3, the next is Call 4, and so on, up to 20 extra calls. An extra call has a "Date", a "Summary" and a transcript area, like Call 2. Click "Delete call" on an extra call to remove it. The confirmation says that this deletes the date, the summary and every transcript of that call, and that it cannot be undone. Earlier debrief versions are kept.
+
+### Transcripts
+
+Each call has a "Transcript" area with these buttons.
+
+- "Upload file" adds a transcript file. Allowed types are text, subtitle (VTT and SRT), Word and PDF files.
+- "Paste text" opens a window where you paste the transcript text.
+
+The debrief is made from the transcripts, on the "Debrief" tab. Click a pasted transcript to open its full text in a window. That window has "Copy text" and "Close". Each transcript can be deleted after a confirmation. Before any transcript exists, the area says "No transcript yet. Upload the file from the call tool, or paste the text."
 
 ## AI review
 

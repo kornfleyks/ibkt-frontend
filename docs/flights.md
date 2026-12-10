@@ -88,9 +88,10 @@ For each cat on a flight the Rescue Partner sees a "Flight countdown" card on th
 | Vet check before travel | Optional. The Rescue Partner marks it done or skipped. |
 | Crate delivered | The Rescue Partner says the crate arrived. |
 | Ministry check | The Rescue Partner confirms it. It opens 7 days before the flight and is due 48 hours before. Before it opens the button is disabled. Staff can set it at any time. |
+| Cat is not sedated | The Rescue Partner or staff confirm that the cat has not been sedated for the flight. It is required, so a missing tick is reminded and flagged like the other required items. |
 | Who brings the cat | The Rescue Partner, the foster or the agent. |
 
-A step can be undone. The card also has "has been handed over". The steps are kept in `travel_prep`, one row for each cat. Mia sees the same list for every cat in the cats table of the flight page and can change any step in the cat's details.
+A cat under six months old cannot be put on a flight: adding it, or any cat of its application, is refused with a message (`isTooYoungToFly` in `server/flights/rules.js`, from the cat's date of birth). A cat without a date of birth is not blocked. A step can be undone. The card also has "has been handed over". The steps are kept in `travel_prep`, one row for each cat. Mia sees the same list for every cat in the cats table of the flight page and can change any step in the cat's details.
 
 The reminders job emails the Rescue Partner when the flight is 7, 4 and 2 days away and a required item is missing, at most one a day. When the flight is less than 2 days away and something is still missing, Mia and the Case Owner are told once. The timing is not in the brief.
 

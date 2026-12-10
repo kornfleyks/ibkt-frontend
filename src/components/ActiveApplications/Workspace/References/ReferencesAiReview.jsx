@@ -5,8 +5,8 @@ import AiDraftNotice from "../AiReview/AiDraftNotice";
 import useAiReview from "../AiReview/useAiReview";
 
 // "Review references with Ask Queenie": summarises what the referees said and flags anything that does not match the
-// application or the calls. It makes a draft of the Reference notes and the Outcome that a person accepts or discards,
-// like the other AI reviews. `onApplicationChange` receives the saved notes and outcome.
+// application or the calls. It makes a draft of the Reference notes that a person accepts or discards,
+// like the other AI reviews. `onApplicationChange` receives the saved notes.
 function ReferencesAiReview({ application, onApplicationChange }) {
   const ai = useAiReview(application.id, onApplicationChange);
   const [dialogOpen, setDialogOpen] = useState(false);

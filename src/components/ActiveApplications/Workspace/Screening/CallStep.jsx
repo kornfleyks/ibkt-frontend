@@ -16,13 +16,13 @@ const TRANSCRIPT_FILE_TYPES = ".txt,.vtt,.srt,.docx,.pdf,text/plain,text/vtt,app
 const optionsOf = (field) => ADOPTION_EDITABLE_FIELDS[field].options;
 
 // One screening call: its fields, its transcripts (uploaded files and
-// pasted text) and "Review call with AI". Call 2 is greyed out until Call 2
+// pasted text). Call 2 is greyed out until Call 2
 // Required is Yes; the Required field itself stays editable.
 //
 // An extra call (Call 3 and above, `extra` given) has its date and summary
 // in the call itself, not in the application: `extra` is { date, summary,
 // onSave({ date? | summary? }), onDelete() }, and it can be deleted.
-function CallStep({ call, step, application, save, transcripts, onTranscriptsChange, ai, onReviewed, extra }) {
+function CallStep({ call, step, application, save, transcripts, onTranscriptsChange, extra }) {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -67,10 +67,6 @@ function CallStep({ call, step, application, save, transcripts, onTranscriptsCha
       setDeleteTarget(null);
       setDeleting(false);
     }
-  }
-
-  async function review() {
-    if (await ai.start(`call_${call}_review`)) onReviewed();
   }
 
   return (
@@ -138,9 +134,6 @@ function CallStep({ call, step, application, save, transcripts, onTranscriptsCha
                 <Button size="small" variant="outlined" onClick={() => setPasteOpen(true)}>
                   Paste text
                 </Button>
-                <Button size="small" variant="contained" onClick={review} disabled={ai.busy || !ai.state?.available || !hasTranscript}>
-                  {ai.busy ? <CircularProgress size={16} sx={{ color: "inherit" }} /> : "Review call with AI"}
-                </Button>
               </Stack>
             </Stack>
 
@@ -196,7 +189,7 @@ function CallStep({ call, step, application, save, transcripts, onTranscriptsCha
           <DialogTitle>{`Delete Call ${call}?`}</DialogTitle>
           <DialogContent>
             <DialogContentText>
-              This deletes the call's date, summary and every transcript on it (uploaded files and pasted text). Past AI reviews of this call stay in the history. It cannot be undone.
+              This deletes the call's date, summary and every transcript on it (uploaded files and pasted text). It cannot be undone.
             </DialogContentText>
           </DialogContent>
           <DialogActions>

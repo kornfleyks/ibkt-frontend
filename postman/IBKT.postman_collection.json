@@ -1329,6 +1329,149 @@
           ]
         },
         {
+          "name": "Home visit note",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/home-visit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "home-visit"
+              ]
+            },
+            "description": "{ visit: { visitedOn, note, updatedBy, updatedAt } | null }: the note that a home assessment was done in person. Admins and the application's Case Owner only (403 otherwise; 400 for a non-numeric id; 503 without the database)."
+          },
+          "response": []
+        },
+        {
+          "name": "Save home visit note",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"visitedOn\": \"2026-12-09\",\n  \"note\": \"Visited the home with the applicant. Windows and balcony checked.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/home-visit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "home-visit"
+              ]
+            },
+            "description": "Saves the visit ({ visitedOn: YYYY-MM-DD, not in the future; note: up to 2000 characters, optional }) and returns { visit }. An empty visitedOn removes the note and returns { visit: null }. Admins and the application's Case Owner only."
+          },
+          "response": []
+        },
+        {
+          "name": "Debrief",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/debrief",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "debrief"
+              ]
+            },
+            "description": "{ applicationId, name, overview, versions, assessment | null, canEdit }: the debrief of an application. Versions are the accepted AI debriefs, newest first. Every signed-in Admin and Volunteer can read it (Rescue Partners and Fosters get 403; 400 for a non-numeric id; 503 without the database). canEdit is true for Admins and the application's Case Owner."
+          },
+          "response": []
+        },
+        {
+          "name": "Save debrief assessment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/debrief/assessment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "debrief",
+                "assessment"
+              ]
+            },
+            "description": "Saves section 5 of the debrief (the human assessment). Admins and the application's Case Owner only (403 otherwise). The reviewer and the date are set by the server. Answers { assessment }.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observations\": \"Warm, realistic about the cost of a cat.\",\n  \"concerns\": \"Confirm the landlord permission.\",\n  \"catSuitability\": \"Suits a quiet home.\",\n  \"decision\": \"Progress to references\",\n  \"rationale\": \"Subject to the landlord permission.\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List debriefs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/debriefs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "debriefs"
+              ]
+            },
+            "description": "[{ applicationId, name, updatedAt }]: the applications that have an accepted debrief, newest first. Every signed-in Admin and Volunteer."
+          },
+          "response": []
+        },
+        {
+          "name": "Application flags",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/flags",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "flags"
+              ]
+            },
+            "description": "{ flags: [{ key, title, detail, source }] }: answers on Form 1 and Form 2 that depart from an IBKT requirement (outdoor access, pet insurance), worked out from the saved answers. Admins and the application's Case Owner only (403 otherwise; 400 for a non-numeric id)."
+          },
+          "response": []
+        },
+        {
           "name": "AI review",
           "description": "AI reviews of an application (Overview card and Screening tab). Admins and the application's Case Owner only (403 otherwise; 400 for a non-numeric id).",
           "item": [

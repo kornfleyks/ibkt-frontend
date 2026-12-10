@@ -16,7 +16,7 @@ import { applyForm2 } from "./form2.js";
 import { applyUaeForm2 } from "./uaeForm2.js";
 import { UAE_FORM2, UAE_FORM2_QUESTIONS } from "../../src/constants/forms/uaeForm2.js";
 import { VIDEO_MAX_BYTES, videoUpload, readHead, removeVideoTemp, purgeVideoTemp } from "./videoUpload.js";
-import { LINK_ACTOR, FIRST_NAME, notifyApplication, isUae } from "./common.js";
+import { LINK_ACTOR, FIRST_NAME, notifyApplication, isUae, isRenter } from "./common.js";
 import { refereesOf } from "./referees.js";
 
 // The pages an applicant or a referee opens from an emailed link (docs/application-flow.md). No sign-in: the
@@ -156,7 +156,8 @@ async function saveForm2(req) {
   // The version comes from the application's country, never from the request.
   const uae = isUae(application);
   const form = uae ? UAE_FORM2_FORM : FORM2_FORM;
-  const answers = cleanAnswers(form, req.body?.answers);
+  // Whether the applicant rents comes from the first form, never from the request: it decides if the landlord's permission is asked.
+  const answers = { ...cleanAnswers(form, req.body?.answers), isRenter: !uae && (await isRenter(application)) };
   const errors = await submissionErrors(form, { ...answers, ownEmail: application.email });
 
   // submissionErrors runs the form's own rules; the cross-answer rules need the applicant's own email.
@@ -250,7 +251,7 @@ function describe(purpose, show) {
       if (!found) return res.status(404).json(NOT_FOUND);
 
       markOpened(found.link.id).catch(() => {});
-      res.json({ used: Boolean(found.link.usedAt), ...show(found) });
+      res.json({ used: Boolean(found.link.usedAt), ...(await show(found)) });
     } catch (err) {
       console.error("Applicant link:", err);
       res.status(404).json(NOT_FOUND);
@@ -262,7 +263,7 @@ export function registerApplicantPublicRoutes(app) {
   // A video left on disk by a crash or a dropped connection is removed when the server starts.
   purgeVideoTemp(0);
 
-  app.get("/api/public/form2/:code", guard, describe("form2", ({ application }) => ({ name: application.name, email: application.email, version: isUae(application) ? "uae" : "uk" })));
+  app.get("/api/public/form2/:code", guard, describe("form2", async ({ application }) => ({ name: application.name, email: application.email, version: isUae(application) ? "uae" : "uk", renter: !isUae(application) && (await isRenter(application)) })));
   app.get("/api/public/home-video/:code", guard, describe("video", ({ application }) => ({ firstName: FIRST_NAME(application.name), maxMb: VIDEO_MAX_BYTES / (1024 * 1024) })));
   app.get("/api/public/reference/:code", guard, describe("referee", ({ application, link }) => ({ applicantName: application.name, refereeName: link.recipientName ?? "" })));
 

@@ -55,6 +55,7 @@ function CatStepsDialog({ cat, onClose, onStep, onCollection }) {
                 </Stack>
                 {item.key === "crate" && stepButton("crate", "Crate delivered")}
                 {item.key === "ministry" && stepButton("ministry", "Ministry check done")}
+                {item.key === "notSedated" && stepButton("notSedated", "Confirm not sedated")}
                 {item.key === "vet" &&
                   (item.done ? (
                     stepButton("vet", "")

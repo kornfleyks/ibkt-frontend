@@ -354,6 +354,11 @@ export async function getIdDocuments(applicationId) {
   return { idDocuments: await serverGet(`/api/applications/${applicationId}/id-documents`) };
 }
 
+// The answers on the application's forms that depart from an IBKT requirement, for Mia to check: [{ key, title, detail, source }].
+export async function getApplicationFlags(applicationId) {
+  return (await serverGet(`/api/applications/${applicationId}/flags`)).flags;
+}
+
 // { [applicationId]: { text, at } }: the newest decision brief of each application. Admins only.
 export function getBriefs() {
   return serverGet("/api/applications/briefs");
