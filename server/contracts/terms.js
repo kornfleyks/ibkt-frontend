@@ -24,9 +24,14 @@ export const MAX_CATS = 2;
 
 const COMPANY = "Itty Bitty Kitty Tails Ltd.";
 
-// The sentence that names the cat or cats. `cats` is [{ name, microchip }], one or two.
-function petsClause(cats) {
-  const named = cats.map((cat) => `${cat.name}, microchip number: ${cat.microchip || "not recorded"}`);
+// The sentence that names the cat or cats. `cats` is [{ name, catCode, microchip }], one or two. The draft has no microchip
+// number at all (client decision of 9 Dec 2026), so a cat without one is named by its Oriel ID only.
+function petsClause(cats, { draft = false } = {}) {
+  const named = cats.map((cat) => {
+    const name = cat.catCode ? `${cat.name} (Oriel ID ${cat.catCode})` : cat.name;
+
+    return draft ? name : `${name}, microchip number: ${cat.microchip || "not recorded"}`;
+  });
 
   return `${named.join(", and ")}, hereafter will be referred to as "The Pet" or "Pet".`;
 }
@@ -69,10 +74,11 @@ function feeParagraphs(fee, bank) {
 }
 
 // The whole agreement as blocks for the PDF writer (contracts/pdf.js) and for the signing page:
-//   { law, fee, adopter: { name, email, phone, address }, agency: { email, phone, address }, cats: [{ name, species, breed,
-//     microchip, dateOfBirth, sex, description, tests: [[label, result]], other }], bank }
+//   { law, fee, adopter: { name, email, phone, address }, agency: { email, phone, address }, cats: [{ name, catCode, species,
+//     breed, microchip, dateOfBirth, sex, description, tests: [[label, result]], other }], bank, draft }
+// `draft` leaves the microchip number out completely: it is on the final contract only (client decision of 9 Dec 2026).
 // Returns { title, blocks }. Throws for a law or a number of cats the contract does not cover.
-export function contractDocument({ law, fee, adopter, agency, cats, bank }) {
+export function contractDocument({ law, fee, adopter, agency, cats, bank, draft = false }) {
   if (!LAWS[law]) throw new Error("Unknown law.");
   if (cats.length < 1 || cats.length > MAX_CATS) throw new Error(`The contract covers one or two cats, not ${cats.length}.`);
 
@@ -90,8 +96,9 @@ export function contractDocument({ law, fee, adopter, agency, cats, bank }) {
       rows: [
         ["Species", cat.species],
         ["Pet Name", cat.name],
+        ["Oriel ID", cat.catCode],
         ["Breed", cat.breed],
-        ["Microchip Number", cat.microchip],
+        ["Microchip Number", draft ? "" : cat.microchip],
         ["Date of Birth (estimated)", cat.dateOfBirth],
         ["Sex", cat.sex],
         ["Description", cat.description],
@@ -110,7 +117,7 @@ export function contractDocument({ law, fee, adopter, agency, cats, bank }) {
     else blocks.push({ type: "p", text: part.text, bold: part.bold });
   }
 
-  blocks.push({ type: "p", text: petsClause(cats.map((cat) => ({ name: cat.name, microchip: cat.microchip }))) });
+  blocks.push({ type: "p", text: petsClause(cats.map((cat) => ({ name: cat.name, catCode: cat.catCode, microchip: cat.microchip })), { draft }) });
 
   for (const text of clauses(adopter.name, law)) blocks.push({ type: "p", text });
 

@@ -1,7 +1,9 @@
 import { ACTIVE_APPLICATIONS } from "../src/constants/boards/activeApplications.js";
 import { ACTIVE_APPLICATIONS_STATUS_OPTIONS } from "../src/constants/statuses/activeApplicationsStatuses.js";
 import { CATS_STATUS_OPTIONS } from "../src/constants/statuses/catsStatuses.js";
-import { getCat, changeCat } from "./cats.js";
+import { getCat, changeCat, listCats } from "./cats.js";
+import { buildBondedGroups } from "../src/utils/bondedGroups.js";
+import { releaseAll as releaseMatchOptions } from "./matchOptions/store.js";
 import { canAccessApplication } from "./applicationAccess.js";
 import { approvalProblems } from "../src/constants/applicationPipeline.js";
 import { isSuperAdminRole } from "../src/constants/roles.js";
@@ -219,6 +221,9 @@ export async function freeLinkedCats(actor, application) {
 // application as saved when it changed it (unlinked), else undefined.
 async function applyStageEffects(actor, fromStage, application) {
   try {
+    // The match options still open are released: the application has its cat, or is no longer going ahead.
+    if (application.adoptionStage === STAGES.APPROVED_APPLICATION || freesCats(fromStage, application.adoptionStage)) await releaseMatchOptions(application.id, actor);
+
     if (application.adoptionStage === STAGES.APPROVED_APPLICATION) {
       await setLinkedCatsStatus(actor, application, CAT_STATUS.ADOPTED, [CAT_STATUS.RESERVED, CAT_STATUS.ADOPTION_READY]);
       return undefined;
@@ -235,7 +240,7 @@ async function applyStageEffects(actor, fromStage, application) {
 
 // Monday's "allow multiple items" setting of Linked Cat (kept in
 // monday_columns by the schema script). Missing = allowed, as on Monday.
-async function linkedCatAllowsMultiple() {
+export async function linkedCatAllowsMultiple() {
   const { rows } = await query("select settings from monday_columns where board_id = $1 and column_id = $2", [
     ACTIVE_APPLICATIONS.BOARD_ID,
     A.LINKED_CAT,
@@ -255,6 +260,18 @@ async function mayChange(user, id, changes) {
   return canAccessApplication(user, id);
 }
 
+// The application goes ahead with exactly one cat or one whole bonded group (client decision of 9 Dec 2026). Linked Cat can
+// hold other cats when it was edited by hand, so the linked cats are checked against the bonded groups.
+async function matchProblems(application) {
+  if (application.linkedCatIds.length === 0) return [];
+
+  const ids = application.linkedCatIds.map(String);
+  const groups = buildBondedGroups(await listCats()).filter((group) => group.cats.some((cat) => ids.includes(String(cat.id))));
+  const whole = groups.length === 1 && groups[0].cats.length === ids.length;
+
+  return whole ? [] : ["Choose one cat, or one bonded group, on the Matching page: the application is linked to cats that are not one bonded group."];
+}
+
 // { status, error } when `changes` approves the application and the user may not, or it is not
 // ready (client brief, 30 Nov 2026: "Mia gives final approval"): only a Super Admin approves,
 // an active application, with a cat matched and its references back. Else null. The server
@@ -271,7 +288,7 @@ export async function approvalRefusal(user, id, changes) {
 
   if (application.adoptionStage !== STAGES.ACTIVE_APPLICATION) return { status: 409, error: "Only an active application can be approved." };
 
-  const problems = approvalProblems(application);
+  const problems = [...approvalProblems(application), ...(await matchProblems(application))];
 
   return problems.length > 0 ? { status: 409, error: `This application can't be approved yet. ${problems.join(" ")}` } : null;
 }

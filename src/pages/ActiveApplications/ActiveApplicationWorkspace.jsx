@@ -75,9 +75,9 @@ function ActiveApplicationWorkspace() {
 
             {application.linkedCatIds.length > 0 && <MatchPackButton key={`pack-${application.id}`} applicationId={application.id} />}
 
-            {[ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE.NEW_APPLICATION, ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE.ACTIVE_APPLICATION].includes(application.adoptionStage) && (
-              <EmailApplicantButton key={`email-${application.id}`} applicationId={application.id} applicantName={application.name} />
-            )}
+            {/* Every stage: after Approve the milestone emails are sent from here, and after a Reject the decline email. */}
+            <EmailApplicantButton key={`email-${application.id}`} applicationId={application.id} applicantName={application.name} />
+
 
             {[ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE.NEW_APPLICATION, ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE.ACTIVE_APPLICATION].includes(application.adoptionStage) && (
               <WithdrawApplicationButton

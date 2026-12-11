@@ -67,3 +67,9 @@ The database table is `adoption_contracts` (`server/scripts/databaseSchema.js`, 
 - Northern Ireland, the USA and the UAE (the UAE form has its own agreement).
 - A signature picture for IBKT. The IBKT side is a typed name and a date.
 - A reminder to the adopter about the fee. Only staff are told.
+
+## Cat documents and the draft (client decision of 9 Dec 2026)
+
+- The contract names each cat with its Oriel ID (C-0127). The draft leaves the microchip number empty, because it is often not known yet. The final contract shows it.
+- The draft email attaches each cat's vet reports (the Medical Documents files of the cat). The final contract email attaches the passport pages (the Passport file). The files are read from Monday at send time, at most 20 MB in all (`server/contracts/catDocuments.js`). A file that cannot be read is left out and named in the warning that staff see after sending.
+- The email never mentions a missing document. The confirmation before sending says which documents are attached and warns when a cat has none.

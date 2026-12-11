@@ -19,16 +19,24 @@ Each tab shows its number of applications. The "Search applications" box filters
 
 ## Matching an application to a cat
 
-1. Open the "Needs Match" tab and click an application card.
-2. Read the application summary on the left. It shows household, existing pets, work schedule, cat experience and AI concerns when the application has them. "Open application" opens the full application in a new browser tab.
-3. Optionally click "Ask Queenie for a shortlist". Queenie suggests up to 3 cats that are free and Adoption Ready, each with a reason that connects the applicant's answers to the cat, and a "To check" line for the honest point to confirm, for example a dog at home. A bonded pair or group is one suggestion, marked "bonded, go together", and Queenie judges the home against all its cats. "Choose" selects that cat or group in the list below. Queenie only suggests: you still confirm the match. If a "Sample suggestions" warning shows, the server is not connected to Claude and the suggestions are not real. You can ask 20 times an hour, and only for an application you can open.
-4. Pick a cat on the right. Use "Search cats" to find a cat by name. Each option shows the gender, age, breed, energy level, and whether the cat is good with children, cats and dogs and whether it is indoor only. A "Needs medication" label shows when the cat needs medication. The personality summary is shown too.
-5. Choose a "Match Confidence": High, Medium or Low. It is required.
-6. Click "Match with" followed by the cat names.
+Matching has two steps. First the team adds one or more options for the applicant. Then, when one is agreed, the team chooses it. An option does not reserve the cat, so the same cat can be an option for several applicants at once.
+
+1. Open the "Needs Match" tab and click an application card. A card shows how many options the application already has.
+2. Read the application summary on the left. It shows household, existing pets, work schedule and cat experience. "Open application" opens the full application in a new browser tab.
+3. Optionally click "Ask Queenie for a shortlist". Queenie suggests up to 3 cats that are free and Adoption Ready, each with a reason that connects the applicant's answers to the cat, and a "To check" line for the honest point to confirm, for example a dog at home. A bonded pair or group is one suggestion, marked "bonded, go together", and Queenie judges the home against all its cats. "Choose" selects that cat or group in the list below. Queenie only suggests. If a "Sample suggestions" warning shows, the server is not connected to Claude and the suggestions are not real. You can ask 20 times an hour, and only for an application you can open.
+4. Select a cat in the list. Use "Search cats" to find a cat by name. Each cat shows the gender, age, breed, energy level, and whether the cat is good with children, cats and dogs and whether it is indoor only. A "Needs medication" label shows when the cat needs medication. The personality summary is shown too.
+5. Click "Add ... as an option". The cat appears under "Options" at the top. Repeat for every cat that could suit the applicant.
+6. When one option is agreed, choose a "Match Confidence" (High, Medium or Low, required), then click "Choose this one" on that option.
 
 A bonded group is shown as one option with the label "Bonded group of 2 - matched together" (or the right number). You cannot pick one cat of a group. The whole group is matched together.
 
-When the match is saved, the cats are linked to the application and their status changes to Reserved. The match confidence is saved on the application. A message at the top of the page confirms the match. If some changes did not save, the message lists them.
+When an option is chosen, its cats are linked to the application (Linked Cat) and their status changes to Reserved. The match confidence is saved on the application, and the other options are released. A message at the top of the page confirms the match. If some changes did not save, the message lists them.
+
+"Remove" takes an option off the list. An option whose cat was matched with another applicant, or is no longer Adoption Ready, shows "No longer available" and can only be removed.
+
+The options of an application are also released when it is approved, rejected or withdrawn.
+
+An application can only be approved when it is matched with exactly one cat or one whole bonded group.
 
 ## Which cats are offered
 
@@ -36,7 +44,7 @@ A cat is offered only when its status is Adoption Ready and it is not linked to 
 
 A cat can be set to Adoption Ready only when its details are complete. This means an incomplete cat cannot be matched by mistake. See "Changing a cat's status" in the cat page guide.
 
-If another person changed the data while the dialog was open, Oriel shows a message and asks you to close the dialog to refresh the list.
+If another person changed the data while the dialog was open, Oriel shows a message. Close the dialog to refresh the list.
 
 ## Removing a match
 

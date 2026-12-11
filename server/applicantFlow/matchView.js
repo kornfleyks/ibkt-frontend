@@ -5,6 +5,7 @@ import { liveVersion } from "../adverts/store.js";
 import { travelStore } from "../travel/store.js";
 import { getFormAnswers } from "../preAdoption/answersStore.js";
 import { FORM2_FORM_ID } from "./form2.js";
+import { applicationFlags } from "../applicationFlags/routes.js";
 
 // The match view and the Call 2 pack of an application (client brief, 30 Nov 2026): the adopter, the matched cat and
 // the call notes side by side, and the pack for whoever takes Call 2: the cat's profile, the fee, travel for their
@@ -71,10 +72,11 @@ export async function matchView(applicationId, role) {
 
   if (!application) return null;
 
-  const [cats, travel, form2] = await Promise.all([
+  const [cats, travel, form2, flags] = await Promise.all([
     Promise.all((application.linkedCatIds ?? []).map((id) => catView(id, role))),
     travelStore().findByApplication(applicationId).catch(() => null),
     getFormAnswers(applicationId, FORM2_FORM_ID).catch(() => null),
+    applicationFlags(applicationId).catch(() => []),
   ]);
   const airports = [...(form2?.answers?.nearestAirports ?? []).filter((item) => item !== "Other"), form2?.answers?.nearestAirportsOther].filter(Boolean).join(", ");
 
@@ -86,12 +88,11 @@ export async function matchView(applicationId, role) {
       lines: lines(application, ADOPTER_LINES),
     },
     cats: cats.filter(Boolean),
+    // The call summaries only. The AI concerns, recommendation, risk score and sentiment of older runs are not shown: no
+    // AI output gives a verdict (client answers of 10 Dec 2026).
     notes: {
-      call1: { completed: application.call1Completed, sentiment: application.call1Sentiment, summary: application.call1Summary },
+      call1: { completed: application.call1Completed, summary: application.call1Summary },
       call2: { required: application.call2Required, summary: application.call2Summary },
-      concerns: application.aiConcerns,
-      recommendation: application.aiRecommendation,
-      riskScore: application.aiRiskScore,
     },
     pack: {
       fee: application.adoptionFee || null,
@@ -108,8 +109,14 @@ export async function matchView(applicationId, role) {
       openPoints: {
         missingInformation: application.aiMissingInformation,
         suggestedQuestions: application.suggestedQuestions,
-        concerns: application.aiConcerns,
       },
+      // The main things to ask on Call 2 (client test of 9 Dec 2026): what the references review found (the summary and
+      // the mismatches with the application), the Reference Outcome a person set, and the flags for Mia from the forms.
+      references: {
+        notes: application.referenceNotes || null,
+        outcome: application.referenceOutcome || null,
+      },
+      flags: flags.map(({ title, detail }) => ({ title, detail })),
     },
   };
 }

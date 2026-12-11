@@ -1,4 +1,5 @@
 import { PRE_ADOPTION_FORM_ID, PRE_ADOPTION_QUESTIONS, NOT_APPLICABLE, OTHER, FRIEND_RELATIVE, OUTDOOR_ACCESS_OPTIONS } from "./preAdoptionForm.js";
+import { adopterPrivacyTick } from "./privacyTick.js";
 
 // Adopter Form 1: Application, before Call 1 (client forms document, 2 Dec 2026). A tightened,
 // IBKT-branded version of the Pre-Adoption Form. It is short and about the person: everything Call 1
@@ -92,7 +93,8 @@ export const FORM1_PAGES = [
         key: "accommodationType",
         type: "select",
         label: "Do you live in a house or a flat?",
-        options: ["House", "Apartment", "Studio Apartment"],
+        // UK wording (client test of 9 Dec 2026). Older applications keep "Apartment" or "Studio Apartment".
+        options: ["House", "Flat", "Studio flat"],
         required: true,
       },
       {
@@ -205,16 +207,7 @@ export const FORM1_PAGES = [
         mustBeYesMessage: "Adopters must be 18 or over. Tick this to send your application.",
         required: true,
       },
-      {
-        qid: "f1-privacy",
-        key: "privacyAgree",
-        type: "confirm",
-        label:
-          "I have read how IBKT uses my details: they are used only to process my application, our calls with you are transcribed, and your application is reviewed with the help of AI, but a person always decides.",
-        mustBeYes: true,
-        mustBeYesMessage: "Tick this to send your application.",
-        required: true,
-      },
+      adopterPrivacyTick({ qid: "f1-privacy", mustBeYesMessage: "Tick this to send your application." }),
     ],
   },
 ];

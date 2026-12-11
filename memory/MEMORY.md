@@ -24,3 +24,4 @@
 - [Section 5 travel and flight day](section5-travel-flight-2026-12-06.md) - flights, date confirmation, collection form, countdown, flight day emails built 2026-12-06 (uncommitted); see docs/flights.md
 - [Feedback sections 1 and 2](feedback-sections-1-2-2026-12-09.md) - small fixes, daily partner email, partner advert button built 2026-12-09; screening documents received, not built
 - [Mia screening answers 2026-12-10](mia-screening-answers-2026-12-10.md) - debrief replaces Call 1 and 2 review, no AI score or verdict anywhere, form and flight rule changes; Gold Standard and R1 to R11 not in folder yet
+- [Feedback sections 3 and 4](feedback-sections-3-4-2026-12-11.md) - Mia's 9 Dec test fixes and decisions, all four groups built 2026-12-11 (uncommitted, not tried in a browser): options-then-choose matching, 3 home videos, contract documents

@@ -247,6 +247,12 @@ export async function changeCat(actor, id, changes, { alone = false } = {}) {
   // The first advert is written, in the background, when this change made the cat complete (adverts/).
   maybeStartAdvert(result.after);
 
+  // A Rescue Partner linked to a cat whose adoption is already approved gets the going-home checklist now (client test of
+  // 9 Dec 2026). Imported when needed, because goingHome/reminders.js imports this file. Runs in the background.
+  if (result.after.rescuerId && String(result.before.rescuerId ?? "") !== String(result.after.rescuerId)) {
+    import("./goingHome/reminders.js").then(({ checkGoingHomeNow }) => checkGoingHomeNow(result.after)).catch((err) => console.error(`Going home: cat ${id} could not be checked.`, err.message));
+  }
+
   return result.after;
 }
 

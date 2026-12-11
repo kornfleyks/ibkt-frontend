@@ -1,6 +1,6 @@
 import { ACTIVE_APPLICATIONS } from "../src/constants/boards/activeApplications.js";
 import { SETTING_KEYS } from "../src/constants/boards/appSettings.js";
-import { roleSatisfies } from "../src/constants/roles.js";
+import { roleSatisfies, isStaffRole } from "../src/constants/roles.js";
 import { getUserDirectory } from "./auth.js";
 import { getListSetting } from "./appSettings.js";
 import { clearCache } from "./mondayCache.js";
@@ -44,8 +44,10 @@ async function canAssignCaseOwner(role) {
   return roleSatisfies(assignerRoles, role);
 }
 
-// Active accounts in one of the CASE_OWNER_ROLES, sorted by name. A Super Admin can be picked wherever Admin is listed
-// (roleSatisfies), because the setting never lists Super Admin itself.
+// Active staff accounts in one of the CASE_OWNER_ROLES, sorted by name. A Super Admin can be picked wherever Admin is listed
+// (roleSatisfies), because the setting never lists Super Admin itself. A Rescue Partner or a foster is never offered, even
+// when the setting names their role: a partner must never see an adopter (client brief 1.7, client test of 9 Dec 2026).
+// The same list checks the user that the endpoint below is given.
 export async function getAssignableUsers() {
   const [users, eligibleRoles] = await Promise.all([
     getUserDirectory(),
@@ -53,7 +55,7 @@ export async function getAssignableUsers() {
   ]);
 
   return users
-    .filter((user) => user.accountStatus === ACTIVE_ACCOUNT_STATUS && roleSatisfies(eligibleRoles, user.role))
+    .filter((user) => user.accountStatus === ACTIVE_ACCOUNT_STATUS && isStaffRole(user.role) && roleSatisfies(eligibleRoles, user.role))
     .map(({ id, name, role }) => ({ id, name, role }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

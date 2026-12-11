@@ -9,6 +9,8 @@
 // Mia approves it. Rules of the forms document: licensing is registering the microchip on a DEFRA-approved
 // database, housebreaking is litter tray accidents, vacation is holiday.
 
+import { adopterPrivacyTick, REFEREE_PRIVACY_TICK } from "./privacyTick.js";
+
 export const FORM2_WORDING_VERSION = "2026-12-05-draft-1";
 
 const YES_NO = ["Yes", "No"];
@@ -151,6 +153,7 @@ export const FORM2_PAGES = [
         mustBeYes: true,
         mustBeYesMessage: "Tick this to send your details.",
       },
+      adopterPrivacyTick({ mustBeYesMessage: "Tick this to send your details." }),
     ],
   },
   {
@@ -252,6 +255,7 @@ export const REFEREE_PAGES = [
         mustBeYes: true,
         mustBeYesMessage: "Tick this to send your reference.",
       },
+      REFEREE_PRIVACY_TICK,
     ],
   },
 ];

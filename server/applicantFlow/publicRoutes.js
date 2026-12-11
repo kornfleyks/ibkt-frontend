@@ -10,7 +10,7 @@ import { logActivity } from "../activityLog.js";
 import { getApplication, changeApplication } from "../applications.js";
 import { uploadItemFile, listItemFiles } from "../itemFiles.js";
 import { saveReferenceCheck } from "../referenceChecks/store.js";
-import { findLink, markOpened, markUsed, releaseUsed, linksOf } from "../applicantLinks/store.js";
+import { findLink, markOpened, markUsed, releaseUsed, linksOf, claimFileSlot, releaseFileSlot } from "../applicantLinks/store.js";
 import { cleanAnswers, submissionErrors, makeLimiter, tooMany } from "../publicForms/routes.js";
 import { applyForm2 } from "./form2.js";
 import { applyUaeForm2 } from "./uaeForm2.js";
@@ -24,14 +24,17 @@ import { refereesOf } from "./referees.js";
 // 404, so a code cannot be tested. A link that was used says so (200 with used, or 409), which tells only the person
 // holding the link, and a code cannot be guessed (32 random bytes).
 //
-//   GET|POST /api/public/home-video/:code    the home video upload (multipart field "file")
+//   GET|POST /api/public/home-video/:code    the home video upload, one video a request (multipart field "file"), up to 3
+//   POST /api/public/home-video/:code/done   Send: closes the link
 //   GET|POST /api/public/form2/:code         Form 2, the UK adoption details and references
 //   GET|POST /api/public/reference/:code     one referee's reference
 
 const A = ACTIVE_APPLICATIONS.COLUMNS;
 const HOUR_MS = 60 * 60 * 1000;
 const VIDEO_EXTENSIONS = ["mp4", "mov", "m4v", "webm"];
-const MAX_VIDEOS_PER_APPLICATION = 5;
+const MAX_VIDEOS_PER_LINK = 3;
+// Across every video link of an application (a new link can be sent if one ran out).
+const MAX_VIDEOS_PER_APPLICATION = 9;
 const submitLimit = makeLimiter(10, HOUR_MS);
 const videoLimit = makeLimiter(6, HOUR_MS);
 const readLimit = makeLimiter(120, HOUR_MS);
@@ -91,6 +94,8 @@ async function updateReferencesSubmitted(application) {
   return waiting.length;
 }
 
+// One video of the home video link. Up to MAX_VIDEOS_PER_LINK videos go on one link, each as its own upload, and the link
+// stays open until the applicant presses Send (finishVideos). Client decision of 9 Dec 2026.
 async function saveVideo(req) {
   const found = await open(req.params.code, "video");
 
@@ -98,7 +103,7 @@ async function saveVideo(req) {
 
   const { link, application } = found;
 
-  if (link.usedAt) return { status: 409, body: { error: "Thank you, we already have your video." } };
+  if (link.usedAt) return { status: 409, body: { error: "Thank you, we already have your videos." } };
   if (!req.file) return { status: 400, body: { error: "Choose a video to upload." } };
 
   const name = basename(String(req.file.originalname ?? "")).replace(/[^\w .()-]/g, "_").slice(0, 120);
@@ -111,13 +116,16 @@ async function saveVideo(req) {
 
   if (problem) return { status: 400, body: { error: problem } };
 
-  if (!(await markUsed(link.id))) return { status: 409, body: { error: "Thank you, we already have your video." } };
+  // A place on the link is claimed first, so two uploads at once cannot go over the limit.
+  const received = await claimFileSlot(link.id, MAX_VIDEOS_PER_LINK);
+
+  if (received === null) return { status: 409, body: { error: `We already have ${MAX_VIDEOS_PER_LINK} videos on this link. Press Send to finish.` } };
 
   try {
     const column = { table: "applications", boardId: ACTIVE_APPLICATIONS.BOARD_ID, columnId: A.VIDEO };
 
     if ((await listItemFiles(column, application.id)).length >= MAX_VIDEOS_PER_APPLICATION) {
-      await releaseUsed(link.id);
+      await releaseFileSlot(link.id);
       return { status: 409, body: { error: "We already have several videos for you. Please contact IBKT if you want to add another." } };
     }
 
@@ -127,19 +135,38 @@ async function saveVideo(req) {
       uploader: { id: null, name: application.name, role: "Applicant link" },
     });
   } catch (err) {
-    // The claim is given back, so the applicant can try again with the same link.
-    await releaseUsed(link.id).catch(() => {});
+    // The place is given back, so the applicant can try again with the same link.
+    await releaseFileSlot(link.id).catch(() => {});
     throw err;
   }
+
+  logLink(application, `${application.name} uploaded the home video "${name}" through the video link`, "Video");
+
+  return { status: 200, body: { ok: true, received, max: MAX_VIDEOS_PER_LINK } };
+}
+
+// Send: the applicant has sent every video. The link closes, Video Submitted becomes Yes and the team gets one bell.
+async function finishVideos(req) {
+  const found = await open(req.params.code, "video");
+
+  if (!found) return { status: 404, body: NOT_FOUND };
+
+  const { link, application } = found;
+
+  if (link.usedAt) return { status: 409, body: { error: "Thank you, we already have your videos." } };
+  if (link.filesReceived < 1) return { status: 400, body: { error: "Upload at least one video first." } };
+  if (!(await markUsed(link.id))) return { status: 409, body: { error: "Thank you, we already have your videos." } };
 
   try {
     await changeApplication(LINK_ACTOR, application.id, { videoSubmitted: "Yes" });
   } catch (err) {
-    console.error(`Home video: application ${application.id} has the video, but Video Submitted wasn't set.`, err.message);
+    console.error(`Home video: application ${application.id} has the videos, but Video Submitted wasn't set.`, err.message);
   }
 
-  logLink(application, `${application.name} uploaded the home video "${name}" through the video link`, "Video");
-  notifyApplication({ application, message: `${application.name} sent the home video.` });
+  const count = link.filesReceived;
+
+  logLink(application, `${application.name} sent ${count} home video${count === 1 ? "" : "s"} through the video link`, "Video");
+  notifyApplication({ application, message: `${application.name} sent ${count === 1 ? "the home video" : `${count} home videos`}.` });
 
   return { status: 200, body: { ok: true } };
 }
@@ -264,7 +291,8 @@ export function registerApplicantPublicRoutes(app) {
   purgeVideoTemp(0);
 
   app.get("/api/public/form2/:code", guard, describe("form2", async ({ application }) => ({ name: application.name, email: application.email, version: isUae(application) ? "uae" : "uk", renter: !isUae(application) && (await isRenter(application)) })));
-  app.get("/api/public/home-video/:code", guard, describe("video", ({ application }) => ({ firstName: FIRST_NAME(application.name), maxMb: VIDEO_MAX_BYTES / (1024 * 1024) })));
+  app.get("/api/public/home-video/:code", guard, describe("video", ({ application, link }) => ({ firstName: FIRST_NAME(application.name), maxMb: VIDEO_MAX_BYTES / (1024 * 1024), maxVideos: MAX_VIDEOS_PER_LINK, received: link.filesReceived })));
+  app.post("/api/public/home-video/:code/done", guard, (req, res) => respond(res, finishVideos(req)));
   app.get("/api/public/reference/:code", guard, describe("referee", ({ application, link }) => ({ applicantName: application.name, refereeName: link.recipientName ?? "" })));
 
   app.post("/api/public/form2/:code", guard, (req, res) => {
@@ -293,7 +321,8 @@ export function registerApplicantPublicRoutes(app) {
       const found = await open(req.params.code, "video");
 
       if (!found) return res.status(404).json(NOT_FOUND);
-      if (found.link.usedAt) return res.status(409).json({ error: "Thank you, we already have your video." });
+      if (found.link.usedAt) return res.status(409).json({ error: "Thank you, we already have your videos." });
+      if (found.link.filesReceived >= MAX_VIDEOS_PER_LINK) return res.status(409).json({ error: `We already have ${MAX_VIDEOS_PER_LINK} videos on this link. Press Send to finish.` });
     } catch (err) {
       console.error("Applicant link:", err);
       return res.status(404).json(NOT_FOUND);

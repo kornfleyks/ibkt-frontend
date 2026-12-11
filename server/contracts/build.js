@@ -67,6 +67,7 @@ function contractCat(cat) {
   return {
     species: "Cat",
     name: clean(cat.name, 80),
+    catCode: clean(cat.catCode, 20),
     breed: clean(cat.breed, 80),
     microchip: clean(cat.microchipNumber, 40),
     dateOfBirth: date,
@@ -99,13 +100,15 @@ export function contractProblems(application, { cats = null } = {}) {
   return problems;
 }
 
-// The text of the agreement as blocks, from the record and the typed law and fee. { title, blocks }
-export function contractContent({ application, cats, law, fee }) {
+// The text of the agreement as blocks, from the record and the typed law and fee. { title, blocks }. `draft` leaves the
+// microchip number out (terms.js).
+export function contractContent({ application, cats, law, fee, draft = false }) {
   const { bank, agency } = contractSettings();
 
   return contractDocument({
     law,
     fee,
+    draft,
     adopter: { name: clean(application.name, 120), email: clean(application.email, 160), phone: clean(application.phone, 40), address: clean(String(application.address ?? "").trim().replace(/\s*[\r\n]+\s*/g, ", "), 300) },
     agency,
     cats: cats.map(contractCat),

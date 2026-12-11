@@ -11,8 +11,20 @@ function isValidDate(date) {
   return date instanceof Date && !Number.isNaN(date.getTime());
 }
 
+// A Date from what the server sends: a Date, a timestamp, an ISO date and time ("2026-12-09T19:12:13.000Z"), or a plain
+// "YYYY-MM-DD" date, which is read as a local date so it keeps its day. Other values are returned unchanged.
+function toDate(value) {
+  if (typeof value === "number") return new Date(value);
+  if (typeof value !== "string" || !value.trim()) return value;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) return parseDateOnly(value.trim());
+
+  return new Date(value);
+}
+
 // "" for a missing or invalid date.
-export function formatDate(date, format = DEFAULT_PREFERENCES.dateFormat) {
+export function formatDate(value, format = DEFAULT_PREFERENCES.dateFormat) {
+  const date = toDate(value);
+
   if (!isValidDate(date)) {
     return "";
   }
@@ -32,7 +44,9 @@ export function formatDate(date, format = DEFAULT_PREFERENCES.dateFormat) {
 }
 
 // Date plus hours:minutes (the time keeps the browser's 12/24-hour style).
-export function formatDateTime(date, format = DEFAULT_PREFERENCES.dateFormat) {
+export function formatDateTime(value, format = DEFAULT_PREFERENCES.dateFormat) {
+  const date = toDate(value);
+
   if (!isValidDate(date)) {
     return "";
   }

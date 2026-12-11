@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Grid, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Grid, Stack, Typography } from "@mui/material";
 
 import { getMatchView } from "../../services/ApplicantFlowService";
 
@@ -37,6 +37,15 @@ function Column({ title, children }) {
 
 const orNone = (value, none = "Not recorded yet") => (String(value ?? "").trim() ? value : none);
 
+// What the references review found, the Reference Outcome a person set, and the flags for Mia from the forms.
+function referenceLines(pack) {
+  return [
+    { label: "References review (summary and mismatches)", value: orNone(pack.references.notes, "No references review accepted yet.") },
+    ...(pack.references.outcome ? [{ label: "Reference Outcome", value: pack.references.outcome }] : []),
+    ...pack.flags.map((flag) => ({ label: `Flag: ${flag.title}`, value: flag.detail })),
+  ];
+}
+
 // The pack for whoever takes Call 2, as plain text to copy.
 function packText(view) {
   const { pack, adopter, cats, notes } = view;
@@ -51,9 +60,11 @@ function packText(view) {
     "",
     "Open points from Call 1",
     `Call 1 summary: ${orNone(notes.call1.summary, "none")}`,
-    `Concerns: ${orNone(pack.openPoints.concerns, "none")}`,
     `Still unanswered: ${orNone(pack.openPoints.missingInformation, "none")}`,
     `Questions to ask: ${orNone(pack.openPoints.suggestedQuestions, "none")}`,
+    "",
+    "Reference flags: what to ask on Call 2",
+    ...referenceLines(pack).map((line) => `${line.label}: ${line.value}`),
   ].join("\n");
 }
 
@@ -134,16 +145,10 @@ function MatchPackButton({ applicationId }) {
                 </Column>
 
                 <Column title="The call notes">
-                  <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }} useFlexGap>
-                    {view.notes.call1.sentiment && <Chip size="small" label={`Call 1: ${view.notes.call1.sentiment}`} />}
-                    {view.notes.recommendation && <Chip size="small" variant="outlined" label={`AI: ${view.notes.recommendation}`} />}
-                    {view.notes.riskScore && <Chip size="small" variant="outlined" label={`Risk ${view.notes.riskScore}/100`} />}
-                  </Stack>
                   <Lines
                     lines={[
                       { label: "Call 1 summary", value: view.notes.call1.summary },
                       { label: "Call 2 summary", value: view.notes.call2.summary },
-                      { label: "Concerns", value: view.notes.concerns },
                     ].filter((line) => String(line.value ?? "").trim())}
                   />
                 </Column>
@@ -175,10 +180,13 @@ function MatchPackButton({ applicationId }) {
                     <Lines
                       lines={[
                         { label: "Still unanswered", value: view.pack.openPoints.missingInformation },
-                        { label: "Concerns", value: view.pack.openPoints.concerns },
                         { label: "Questions to ask", value: view.pack.openPoints.suggestedQuestions },
                       ].filter((line) => String(line.value ?? "").trim())}
                     />
+                  </Column>
+
+                  <Column title="Reference flags: what to ask on Call 2">
+                    <Lines lines={referenceLines(view.pack)} />
                   </Column>
                 </Grid>
               </Box>

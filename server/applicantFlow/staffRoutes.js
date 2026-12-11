@@ -3,7 +3,7 @@ import { send, InputError } from "../database/boardRecords.js";
 import { getApplication } from "../applications.js";
 import { canAccessApplication } from "../applicationAccess.js";
 import { createLink, linksOf } from "../applicantLinks/store.js";
-import { sendApplicantEmail } from "../mail/applicantEmails.js";
+import { sendApplicantEmail, applicantEmailPreview } from "../mail/applicantEmails.js";
 import { emailActor, FIRST_NAME, isUae } from "./common.js";
 import { refereesOf } from "./referees.js";
 import { getFormAnswers } from "../preAdoption/answersStore.js";
@@ -19,6 +19,7 @@ import { TRAVEL_STATUS_OPTIONS } from "../../src/constants/statuses/travelStatus
 // (docs/application-flow.md). All of them come from the shared IBKT address with the volunteer's name.
 //
 //   GET  /api/applications/:id/applicant-emails   { templates, links, referees, bookingConfigured, formVersion }
+//   POST /api/applications/:id/applicant-emails/preview   { template, message? }   what the email will say, nothing sent
 //   POST /api/applications/:id/applicant-emails   { template, message? }
 //   POST /api/applications/:id/referee-requests   { slot }   sends (or sends again) the request to one referee
 //   GET  /api/applications/:id/match-view         the match view and the Call 2 pack
@@ -30,11 +31,12 @@ const SEND_LIMIT_PER_HOUR = 30;
 const HOUR_MS = 60 * 60 * 1000;
 const sent = new Map();
 
-// Staff templates: the key, its label and whether the volunteer writes the text.
+// Staff templates: the key, its label and whether the volunteer writes the text (needsMessage) or may add a personal
+// note (optionalMessage). Every email is shown before it is sent (client test of 9 Dec 2026).
 export const STAFF_TEMPLATES = [
-  { key: "booking", label: "Book Call 1", needsMessage: false },
-  { key: "video", label: "Request the home video", needsMessage: false },
-  { key: "references", label: "Send the second form", needsMessage: false },
+  { key: "booking", label: "Book Call 1", needsMessage: false, optionalMessage: true, note: "Sends the booking link." },
+  { key: "video", label: "Request the home video", needsMessage: false, optionalMessage: true, note: "Sends a personal link for the home video." },
+  { key: "references", label: "Send the second form", needsMessage: false, optionalMessage: true, note: "Sends a personal link for the second form." },
   { key: "more", label: "Ask for more information", needsMessage: true },
   { key: "update", label: "Send an update", needsMessage: true },
   // The adopter updates at each milestone (4.5): sent from here with an optional personal note.
@@ -147,15 +149,47 @@ async function sentMilestones(address) {
   return Object.fromEntries(rows.map((row) => [row.kind.replace(/^applicant_/, ""), new Date(row.at).toISOString()]));
 }
 
-async function sendToApplicant(user, applicationId, body) {
+// The template and the typed note of a request, checked.
+function templateAndMessage(body) {
   const template = STAFF_TEMPLATES.find((item) => item.key === body?.template);
 
   if (!template) throw new InputError("Choose which email to send.");
 
   const message = typeof body?.message === "string" ? body.message.trim() : "";
 
-  if (template.needsMessage && !message) throw new InputError("Write the message to send.");
   if (message.length > MESSAGE_MAX) throw new InputError(`The message can be at most ${MESSAGE_MAX} characters.`);
+
+  return { template, message };
+}
+
+// The fields of a template that do not depend on its link: the first name, the note, and for a milestone the cat and
+// the flight.
+async function textFields(template, application, message) {
+  const fields = { first: FIRST_NAME(application.name), message };
+
+  if (template.group === "milestone") {
+    fields.cat = catNames(application);
+
+    if (template.key === "flight") fields.flightLine = flightLine(await travelStore().findByApplication(application.id).catch(() => null));
+  }
+
+  return fields;
+}
+
+// What the email will say, shown before it is sent (client test of 9 Dec 2026). Makes no link and sends nothing.
+async function previewForApplicant(user, applicationId, body) {
+  const { template, message } = templateAndMessage(body);
+  const application = await getApplication(applicationId);
+
+  if (!application) return null;
+
+  return applicantEmailPreview(template.key, await textFields(template, application, message), emailActor(user)?.firstName ?? null);
+}
+
+async function sendToApplicant(user, applicationId, body) {
+  const { template, message } = templateAndMessage(body);
+
+  if (template.needsMessage && !message) throw new InputError("Write the message to send.");
 
   const application = await getApplication(applicationId);
 
@@ -164,15 +198,9 @@ async function sendToApplicant(user, applicationId, body) {
   if (!allowed(String(user.sub))) throw new InputError("You have sent a lot of emails in the last hour. Please try again later.");
 
   const actor = emailActor(user);
-  const fields = { first: FIRST_NAME(application.name), message, ...(await linkFields(template.key, application, actor)) };
+  const fields = { ...(await textFields(template, application, message)), ...(await linkFields(template.key, application, actor)) };
 
-  if (template.group === "milestone") {
-    fields.cat = catNames(application);
-
-    if (template.key === "flight") fields.flightLine = flightLine(await travelStore().findByApplication(applicationId).catch(() => null));
-  }
-
-  const result = await sendApplicantEmail({ template: template.key === "references" ? "references" : template.key, applicationId, to: application.email, fields, actor });
+  const result = await sendApplicantEmail({ template: template.key, applicationId, to: application.email, fields, actor });
 
   if (result.status === "failed") throw new InputError(`The email could not be sent: ${result.error}`);
   if (result.status === "skipped") throw new InputError(result.error || "Email isn't set up on this server, so nothing was sent.");
@@ -256,6 +284,8 @@ export function registerApplicantStaffRoutes(app, { requireAuth }) {
   app.get("/api/applications/:id/form2-answers", requireAuth, onlyInDatabase, guard, (req, res) =>
     send(res, getFormAnswers(req.params.id, FORM2_FORM_ID).then((saved) => saved ?? { answers: null, createdAt: null }), "form 2 answers request"),
   );
+
+  app.post("/api/applications/:id/applicant-emails/preview", requireAuth, onlyInDatabase, guard, (req, res) => send(res, previewForApplicant(req.user, req.params.id, req.body), "applicant email preview"));
 
   app.post("/api/applications/:id/applicant-emails", requireAuth, onlyInDatabase, guard, (req, res) => send(res, sendToApplicant(req.user, req.params.id, req.body), "applicant email request"));
 

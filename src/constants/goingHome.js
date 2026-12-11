@@ -17,7 +17,7 @@ export const LIST_STATUS = {
 export const LIST_STATUS_LABEL = {
   [LIST_STATUS.NOT_STARTED]: "Not started",
   [LIST_STATUS.WITH_FOSTER]: "With the foster",
-  [LIST_STATUS.FOSTER_DONE]: "Filled in by the foster, waiting for the rescuer",
+  [LIST_STATUS.FOSTER_DONE]: "Filled in by the foster, waiting for the Rescue Partner",
   [LIST_STATUS.RESCUER_CONFIRMED]: "Confirmed by the rescuer, waiting for IBKT",
   [LIST_STATUS.SENT]: "Sent to the adopter",
 };

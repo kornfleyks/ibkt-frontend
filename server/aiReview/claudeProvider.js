@@ -140,7 +140,7 @@ const KIND_TASKS = {
   references_review:
     "Summarise the references the referees gave for this applicant. Say what each referee said, and list the factual mismatches with the application, the earlier notes or another referee. Give no outcome and no view.",
   decision_brief:
-    "Write the brief that Mia reads before she gives the final approval. Use the application, the call summaries, the references and the answers of the second form. State facts and open points. A person decides, so give no view on approving and no recommendation.",
+    "Write the brief that Mia reads before she gives the final approval. Use the application, the call summaries, the references and the answers of the second form. The cat this approval is for is the cat matched by the team, given in the application: name only that cat or pair as the cat going ahead, even when the calls, notes or forms mention other cats. If no cat is matched, say so as an open point. State facts and open points. A person decides, so give no view on approving and no recommendation.",
   debrief:
     "Write the pre-adoption screening debrief, sections 1 to 4 of IBKT's template. Read every call, the application, the answers of both forms, the references, the cat's record and the IBKT documents. Document what was said, check completeness, and flag only documented non-alignment. Section 5, the IBKT internal assessment, is for people and is not part of your answer. The applicant overview is filled in by the system. If a previous debrief is given, write the whole debrief again with the new information included, and say what changed.",
 };
@@ -160,8 +160,12 @@ const FORM2_SENT = [
   ["anythingElse", "Anything else"],
 ];
 
-// Form 1 answers the debrief reads that the application's summaries do not carry on their own.
+// Form 1 answers that the application's summaries do not carry on their own. Every review that reads the form gets them:
+// without the first three, the form review said "no cat named" and "commitment not asked" (client test of 9 Dec 2026).
 const FORM1_SENT = [
+  ["catsInterestedIn", "Which cat or cats they are interested in"],
+  ["openToOthers", "Open to other cats who might suit them better"],
+  ["lifetimeCommitment", "Ready to commit to a cat for 15 to 20 years"],
   ["homeTenure", "Rent or own"],
   ["landlordAllows", "Landlord allows cats"],
   ["accommodationType", "Type of home"],
@@ -316,7 +320,7 @@ export async function buildRequest({ kind, fields, inputs }) {
     isDebrief
       ? `<ibkt_documents>\n<gold_standard>\n${documentFile("gold-standard.md")}\n</gold_standard>\n<adoption_requirements>\n${documentFile("adoption-requirements.md")}\n</adoption_requirements>\n<adoption_contract_terms>\n${await contractTerms()}\n</adoption_contract_terms>\n</ibkt_documents>`
       : "",
-    `<application>\nCountry: ${place || "(not given)"}\nCat they applied for: ${clean(application.linkedCatName) || "(none linked yet)"}\n${answers.join("\n")}\n</application>`,
+    `<application>\nCountry: ${place || "(not given)"}\nCat matched by the team (the one going ahead): ${clean(application.linkedCatName) || "(none matched yet; see which cats they are interested in)"}\n${answers.join("\n")}\n</application>`,
     form1.length ? `<first_form>\n${form1.join("\n")}\n</first_form>` : "",
     catRecords.length ? `<cat_records>\n${catRecords.join("\n\n")}\n</cat_records>` : "",
     earlier.length ? `<earlier_notes>\n${earlier.join("\n")}\n</earlier_notes>` : "",

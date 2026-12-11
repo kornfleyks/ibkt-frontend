@@ -68,7 +68,12 @@ export function viewOf(context) {
       rescuerConfirmedAt: row.rescuerConfirmedAt,
       sentAt: row.sentAt,
     },
-    reminders: { sent: row.remindersSent, lastAt: row.lastReminderAt, flaggedAt: row.flaggedAt },
+    // Timed reminders and the ones sent with the button, together.
+    reminders: {
+      sent: row.remindersSent + (row.manualRemindersSent ?? 0),
+      lastAt: [row.lastReminderAt, row.lastManualReminderAt].filter(Boolean).sort().at(-1) ?? null,
+      flaggedAt: row.flaggedAt,
+    },
   };
 }
 

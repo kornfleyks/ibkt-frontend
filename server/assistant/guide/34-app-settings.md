@@ -58,7 +58,7 @@ Settings that hold a list are edited with tick boxes, and at least one option mu
 The settings include these:
 
 - "Matching Stages": which application stages appear on the "Matching" page and count towards pending matching.
-- "Case Owner Roles": which roles can be chosen as an application's Case Owner. Only active accounts are offered. A Super Admin can always be chosen, and always sees the pencil to assign a Case Owner, because a Super Admin counts wherever Admin is listed.
+- "Case Owner Roles": which roles can be chosen as an application's Case Owner. Only active staff accounts are offered (Admins and Volunteers). A Rescue Partner or a foster is never offered. A Super Admin can always be chosen, and always sees the pencil to assign a Case Owner, because a Super Admin counts wherever Admin is listed.
 - "Case Owner Assigner Roles": which roles may set or change an application's Case Owner. By default only Admins can.
 - "My Cases Open Stages": which application stages count as open on the Dashboard tile for the person's open cases.
 - "Upcoming Tasks Days": how many days ahead the Dashboard's Upcoming Tasks panel looks. Overdue tasks are always included.

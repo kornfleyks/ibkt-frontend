@@ -4,7 +4,7 @@ import { getAdoptionStageColor } from "../../utils/adoptionStageColor";
 
 // Unlike ActiveApplicationCard this doesn't navigate - clicking opens the
 // match / unmatch dialog on the Matching page instead.
-function MatchingApplicationCard({ application, onClick }) {
+function MatchingApplicationCard({ application, optionCount = 0, onClick }) {
   const matched = application.linkedCats.length > 0;
 
   return (
@@ -38,6 +38,10 @@ function MatchingApplicationCard({ application, onClick }) {
 
                 {application.priority && (
                   <Chip label={`${application.priority} priority`} size="small" variant="outlined" />
+                )}
+
+                {!matched && optionCount > 0 && (
+                  <Chip label={`${optionCount} option${optionCount === 1 ? "" : "s"}`} size="small" color="info" variant="outlined" />
                 )}
 
                 {matched && application.matchConfidence && (

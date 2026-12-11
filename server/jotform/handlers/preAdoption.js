@@ -12,12 +12,13 @@ import { copyUploads } from "../uploads.js";
 import { sendApplicantEmail } from "../../mail/applicantEmails.js";
 import { flagsFrom } from "../../applicationFlags/rules.js";
 import { notifyFlags } from "../../applicationFlags/notify.js";
+import { notifyApplication } from "../../applicantFlow/common.js";
 
 // Handler for Pre-Adoption Form submissions (docs/jotform-pre-adoption-import.md):
 // a new submission creates an application exactly as Add Application does
 // (same columns, summaries and Preview answers); an edited one re-applies
 // its answers to the application it created. Decisions: no duplicate
-// check, Case Owner unassigned, no notification, photos copied to
+// check, Case Owner unassigned, a bell for the Super Admins (since 11 Dec 2026), photos copied to
 // Application Photos, an unusable phone or country leaves that column empty.
 
 const A = ACTIVE_APPLICATIONS.COLUMNS;
@@ -105,8 +106,12 @@ export async function handlePreAdoption(submission) {
   clearCache([ACTIVE_APPLICATIONS.BOARD_ID]);
   logImport(applicationId, name, !existingId);
 
-  // Mia is told once, when the application is created, about an answer that departs from an IBKT requirement.
-  if (!existingId) notifyFlags({ id: applicationId, name }, flagsFrom({ form1: answers }));
+  // Mia gets a bell for every new application (client test of 9 Dec 2026: none came through Form 1), and is told once,
+  // when the application is created, about an answer that departs from an IBKT requirement.
+  if (!existingId) {
+    notifyApplication({ application: { id: applicationId, name }, message: `New adoption application from ${name}.` });
+    notifyFlags({ id: applicationId, name }, flagsFrom({ form1: answers }));
+  }
 
   // A new application made on IBKT's own form (not an edit, and not one from Jotform, which sends its own
   // confirmation) gets IBKT's confirmation email (client brief, 30 Nov 2026, Form 1).

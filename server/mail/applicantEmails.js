@@ -71,32 +71,37 @@ const TEMPLATES = {
       "There is nothing more you need to do for now.",
     ],
   }),
-  booking: ({ first, url }) => ({
+  // The video and second form emails can be sent at any stage, before or after a call (client test of 9 Dec 2026), so
+  // they do not mention a call. Each of these three can carry a personal note from the volunteer.
+  booking: ({ first, url, message }) => ({
     subject: "Let's book your adoption call",
     paragraphs: [
       `Hi ${first},`,
       "Thank you for your application. The next step is a call with one of our volunteers, so we can get to know you, your home and the kind of cat who would suit you.",
       "It takes about 30 minutes. Please pick a time that suits you.",
+      ...messageParagraphs(message),
     ],
     button: { label: "Book your call", url },
     after: ["If none of the times work, reply to this email and we will find one together."],
   }),
-  video: ({ first, url }) => ({
+  video: ({ first, url, message }) => ({
     subject: "Please send us a short video of your home",
     paragraphs: [
       `Hi ${first},`,
-      "It was lovely talking to you. The next step is a short video of your home, so we can see where a cat would live.",
+      "Thank you for your interest in adopting a rescue cat from us. The next step is a short video of your home, so we can see where a cat would live.",
       "A phone video is perfect. Walk through the rooms the cat would use, and show where they would eat, sleep and use a litter tray, and any garden or balcony. Two or three minutes is plenty.",
+      ...messageParagraphs(message),
     ],
     button: { label: "Upload your video", url },
     after: ["You do not need an account. The link works for 2 weeks, and if it runs out, reply to this email and we will send a new one."],
   }),
-  references: ({ first, url }) => ({
+  references: ({ first, url, message }) => ({
     subject: "Your adoption details and references",
     paragraphs: [
       `Hi ${first},`,
-      "Thank you for your time on our call. The next step is a short form with a few details we still need, such as your photo ID and proof of address, your vet, and three people who can speak for you as a cat owner.",
+      "Thank you for your interest in adopting a rescue cat from us. The next step is a short form with a few details we still need, such as your photo ID and proof of address, your vet, and three people who can speak for you as a cat owner.",
       "We already have your answers from the first form, so we only ask for what is new.",
+      ...messageParagraphs(message),
     ],
     button: { label: "Complete your details", url },
     after: ["When you send it, we will email your references for you. The link works for 2 weeks. If it runs out, reply to this email and we will send a new one."],
@@ -177,6 +182,8 @@ const TEMPLATES = {
       `Hi ${first},`,
       `${emailName(cat, 80)} has landed safely. Thank you for giving them a home, and welcome to the IBKT family.`,
       "Give them time and a quiet space to settle. Hiding at first is normal. We will check in soon to see how it is going, and you can always reply to this email or message us.",
+      // Client decision of 9 Dec 2026.
+      `Please register ${emailName(cat, 80)} with a vet within the first 3 weeks, once they have settled in. Take their passport and medical records with you to the first visit.`,
       ...messageParagraphs(message),
     ],
   }),
@@ -221,20 +228,24 @@ const TEMPLATES = {
   }),
   // The adoption contract (docs/contracts.md): the draft to read, the final to read and sign online, and the signed copy.
   // They carry the PDF, so they are sent by the contract routes and are not in the staff's list of templates.
-  contractDraft: ({ first, cats, message }) => ({
+  // `documents` names the cat documents attached with the contract ("vet reports", "passport pages"), or is empty. A
+  // missing document is never mentioned (client decision of 9 Dec 2026).
+  contractDraft: ({ first, cats, documents, message }) => ({
     subject: "Your draft adoption contract",
     paragraphs: [
       `Hi ${first},`,
       `We are delighted that your adoption of ${cats} has been approved. Attached is a draft of the adoption contract, so you can read it before anything is signed.`,
+      ...(documents ? [`We have also attached the ${documents} we have for ${cats}.`] : []),
       "Please read it carefully and reply to this email if you have any questions. This is a draft and there is nothing to sign yet. When you are happy with it, we will send the final contract for you to sign online.",
       ...messageParagraphs(message),
     ],
   }),
-  contractFinal: ({ first, cats, url, message }) => ({
+  contractFinal: ({ first, cats, url, documents, message }) => ({
     subject: "Your adoption contract to sign",
     paragraphs: [
       `Hi ${first},`,
       `Your final adoption contract for ${cats} is attached, and you can read and sign it online with the button below.`,
+      ...(documents ? [`We have also attached the ${documents} we have for ${cats}.`] : []),
       ...messageParagraphs(message),
     ],
     button: { label: "Read and sign your contract", url },
@@ -279,6 +290,24 @@ export function applicantEmailContent(template, fields, signedBy) {
   const body = build(fields);
 
   return { subject: body.subject, ...ibktEmail({ paragraphs: body.paragraphs, button: body.button ?? null, afterButton: body.after ?? [], signedBy }) };
+}
+
+// What an email will say, for the preview that staff read before sending: { subject, paragraphs, buttons, after, signOff }.
+// `buttons` holds only the labels: the personal link is made when the email is sent.
+export function applicantEmailPreview(template, fields, signedBy) {
+  const build = TEMPLATES[template];
+
+  if (!build) throw new Error(`Unknown email "${template}".`);
+
+  const body = build({ ...fields, first: emailName(fields.first ?? "there", 40) });
+
+  return {
+    subject: body.subject,
+    paragraphs: body.paragraphs,
+    buttons: [].concat(body.button ?? []).map((item) => item.label),
+    after: body.after ?? [],
+    signOff: signedBy ? `${String(signedBy).replace(/\s+/g, " ").trim().slice(0, 40)}, for the IBKT team` : "The IBKT team",
+  };
 }
 
 // Sends one email. `fields.code` is the link's code for the templates that carry a link, or `fields.url` is

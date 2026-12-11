@@ -1927,6 +1927,182 @@
               "response": []
             }
           ]
+        },
+        {
+          "name": "Applicant email preview",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/applicant-emails/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "applicant-emails",
+                "preview"
+              ]
+            },
+            "description": "Body { template, message? }: the email a template would send, with the staff note, without sending it. Answers { subject, paragraphs, buttons, after, signOff }. Admin or the application's Case Owner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"template\": \"booking\",\n  \"message\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Match options",
+      "description": "The options list of the Matching page (server/matchOptions/routes.js, client decision of 9 Dec 2026). An option is a cat or a whole bonded group and does not reserve it. Choosing one links its cats (Linked Cat), sets them to Reserved and releases the other options.",
+      "item": [
+        {
+          "name": "List all match options",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/match-options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "match-options"
+              ]
+            },
+            "description": "{ applicationId: [option] } with the open options of every application. Each option: { id, applicationId, catIds, cats [{ id, name, status }], available, addedByName, addedAt }. Any staff user (Admins and Volunteers, as on the Matching page). 409 when Applications is still kept on Monday on this server."
+          },
+          "response": []
+        },
+        {
+          "name": "Application match options",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/match-options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "match-options"
+              ]
+            },
+            "description": "The open options of one application, oldest first. Any staff user (Admins and Volunteers, as on the Matching page). 409 when Applications is still kept on Monday on this server."
+          },
+          "response": []
+        },
+        {
+          "name": "Add match option",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/match-options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "match-options"
+              ]
+            },
+            "description": "Body { catIds }: one cat, or every cat of one bonded group. The cats must be Adoption Ready with no linked adopter. 409 when the application already has a chosen match, the group is not whole, or the option is already on the list. Answers the open options. Any staff user (Admins and Volunteers, as on the Matching page). 409 when Applications is still kept on Monday on this server.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catIds\": [\n    \"{{catId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove match option",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/match-options/{{optionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "match-options",
+                "{{optionId}}"
+              ]
+            },
+            "description": "Releases the option. Answers the open options. Any staff user (Admins and Volunteers, as on the Matching page). 409 when Applications is still kept on Monday on this server."
+          },
+          "response": []
+        },
+        {
+          "name": "Choose match option",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/match-options/{{optionId}}/choose",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "match-options",
+                "{{optionId}}",
+                "choose"
+              ]
+            },
+            "description": "Body { matchConfidence }: High, Medium or Low. Links the option's cats, saves Match Confidence, sets the cats to Reserved and releases the other options. Answers { application, failed }: failed names the cats that were not set to Reserved. 409 when a cat was matched elsewhere since. Any staff user (Admins and Volunteers, as on the Matching page). 409 when Applications is still kept on Monday on this server.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matchConfidence\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -3216,6 +3392,45 @@
               ]
             }
           }
+        },
+        {
+          "name": "Home video - Send (public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/home-video/{{linkCode}}/done",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "home-video",
+                "{{linkCode}}",
+                "done"
+              ]
+            },
+            "description": "No sign-in: the code of the emailed video link. Closes the link after the videos were uploaded one by one (up to 3, each up to 250 MB, POST /api/public/home-video/:code with multipart field file). Sets Video Submitted to Yes and notifies the team. 400 when no video was uploaded, 409 when the link was already closed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -4831,6 +5046,16 @@
           }
         }
       ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "optionId",
+      "value": ""
+    },
+    {
+      "key": "linkCode",
+      "value": ""
     }
   ]
 }

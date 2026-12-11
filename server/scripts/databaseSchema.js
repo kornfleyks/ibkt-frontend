@@ -713,6 +713,9 @@ await transaction(async (run) => {
   await run("create index if not exists applicant_links_application on applicant_links (application_id, purpose)");
   // The going-home list link for a foster (server/goingHome/): one for each cat of the application.
   await run("alter table applicant_links add column if not exists cat_id bigint");
+  // The videos a home video link has received: up to 3 on one link, and the link closes when the applicant presses Send
+  // (client decision of 9 Dec 2026).
+  await run("alter table applicant_links add column if not exists files_received integer not null default 0");
   await run("alter table applicant_links drop constraint if exists applicant_links_purpose_check");
   await run("alter table applicant_links add constraint applicant_links_purpose_check check (purpose in ('form2', 'video', 'referee', 'goinghome', 'contract', 'flightdate', 'collection', 'dropoff'))");
 
@@ -769,6 +772,27 @@ await transaction(async (run) => {
     updated_at timestamptz not null default now()
   )`);
   await run("create index if not exists going_home_application on going_home (application_id)");
+  // The cats put forward for an application before one is chosen (server/matchOptions/, client decision of 9 Dec 2026):
+  // a single cat or a whole bonded group in each row. An option does not reserve its cats. Choosing one links its cats to
+  // the application (Linked Cat) and reserves them, and the other options are released. App-only.
+  await run(`create table if not exists application_match_options (
+    id bigserial primary key,
+    application_id bigint not null,
+    cat_ids bigint[] not null,
+    added_by_id text,
+    added_by_name text,
+    added_at timestamptz not null default now(),
+    released_at timestamptz,
+    released_by_name text,
+    chosen_at timestamptz,
+    chosen_by_name text
+  )`);
+  await run("create index if not exists application_match_options_application on application_match_options (application_id)");
+
+  // Reminders sent with the "Remind the Rescue Partner now" button. They are kept apart from reminders_sent, which drives
+  // the timed schedule, so that a button reminder does not use up a scheduled one (client test of 9 Dec 2026).
+  await run("alter table going_home add column if not exists manual_reminders_sent integer not null default 0");
+  await run("alter table going_home add column if not exists last_manual_reminder_at timestamptz");
 
   // Flights (server/flights/, docs/flights.md): a flight groups the cats that travel together, and the rest is what each
   // cat needs for it. App-only. A cat is on one flight at a time, or waits (flight_id null) after somebody said no to the date.

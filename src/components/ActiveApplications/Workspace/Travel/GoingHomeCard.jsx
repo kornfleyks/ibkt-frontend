@@ -39,11 +39,11 @@ function CatGoingHome({ applicationId, cat, onChanged }) {
       </Typography>
 
       <Typography variant="body2" color="text.secondary">
-        {cat.flight.date ? `Flight on ${formatDate(asDate(cat.flight.date))}. The rescuer's checklist is due ${formatDate(asDate(cat.dueDate))}.` : "No flight date yet, so the rescuer's checklist has no deadline."}
+        {cat.flight.date ? `Flight on ${formatDate(asDate(cat.flight.date))}. The Rescue Partner's checklist is due ${formatDate(asDate(cat.dueDate))}.` : "No flight date yet, so the Rescue Partner's checklist has no deadline."}
       </Typography>
 
       <Stack spacing={1}>
-        <Typography variant="subtitle2">Rescuer checklist ({cat.items.filter((item) => item.done).length} of {cat.items.length} done)</Typography>
+        <Typography variant="subtitle2">Rescue Partner's checklist ({cat.items.filter((item) => item.done).length} of {cat.items.length} done)</Typography>
         {cat.items.map((item) => (
           <Stack key={item.key} direction="row" spacing={1} sx={{ alignItems: "baseline" }}>
             <Chip size="small" label={item.done ? "Done" : "To do"} color={item.done ? "success" : "warning"} sx={{ minWidth: 60 }} />

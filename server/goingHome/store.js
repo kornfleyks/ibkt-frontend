@@ -23,6 +23,8 @@ function toRow(row) {
     firstNoticeAt: iso(row.first_notice_at),
     remindersSent: row.reminders_sent,
     lastReminderAt: iso(row.last_reminder_at),
+    manualRemindersSent: row.manual_reminders_sent ?? 0,
+    lastManualReminderAt: iso(row.last_manual_reminder_at),
     flaggedAt: iso(row.flagged_at),
   };
 }
@@ -120,6 +122,16 @@ export async function recordFirstNotice(catId) {
 
 export async function recordReminder(catId) {
   await query("update going_home set reminders_sent = reminders_sent + 1, last_reminder_at = now() where cat_id = $1", [Number(catId)]);
+}
+
+// Gives the claim of the first email back when it could not be sent, so it is sent later.
+export async function releaseFirstNotice(catId) {
+  await query("update going_home set first_notice_at = null where cat_id = $1", [Number(catId)]);
+}
+
+// A reminder sent by staff with the button. Counted apart from the timed reminders (see the schema).
+export async function recordManualReminder(catId) {
+  await query("update going_home set manual_reminders_sent = manual_reminders_sent + 1, last_manual_reminder_at = now() where cat_id = $1", [Number(catId)]);
 }
 
 export async function recordFlag(catId) {

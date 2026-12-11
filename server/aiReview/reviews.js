@@ -228,8 +228,10 @@ export async function startReview({ applicationId, kindKey, actor, uploader }) {
 
   if (kindKey === "references_review" && more.references.length === 0) throw new InputError("No referee has sent a reference yet.");
 
+  // The Form 1 answers that the summaries do not carry (which cats, open to others, the 15 to 20 year commitment, the home).
+  more.form1 = (await getFormAnswers(applicationId, PRE_ADOPTION_FORM_ID).catch(() => null))?.answers ?? null;
+
   if (kind.debrief) {
-    more.form1 = (await getFormAnswers(applicationId, PRE_ADOPTION_FORM_ID).catch(() => null))?.answers ?? null;
     more.cats = await catRecords(application);
     more.previousDebrief = (await latestDebrief(applicationId))?.output ?? null;
   }

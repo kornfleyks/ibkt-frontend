@@ -20,6 +20,7 @@ Scripts that keep the variables in step:
 - **Logout** clears `token`.
 - **Change my password**, **Update my profile** and **Change my email** save the re-issued token.
 - Create requests save the new id: Add application (`applicationId`), Create cat (`catId`), Create task (`taskId`), Start AI review (`runId`), Start post-adoption (`recordId`), uploads of contracts / transcripts / video / post-adoption photos (`assetId`), Add pasted transcript (`textId`).
+- Add match option answers the open options of the application: copy the id of the option you want into `{{optionId}}` for Remove and Choose. The home video Send request needs the code of an emailed video link in `{{linkCode}}`.
 
 **Session events (SSE)** opens a Server-Sent Events stream (authenticated with the same Bearer header). Postman shows it as a stream that stays open: cancel the request to stop it.
 

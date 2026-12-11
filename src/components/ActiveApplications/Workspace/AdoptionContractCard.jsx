@@ -126,7 +126,7 @@ function AdoptionContractCard({ application, onChanged }) {
         </Typography>
 
         <Stack spacing={1}>
-          <Step title="Draft sent" done={Boolean(state.draft)} detail={state.draft ? `${dateText(state.draft.sentAt)} to ${state.draft.sentTo} (${state.draft.lawLabel}, fee ${state.draft.fee})` : ""} />
+          <Step title="Draft sent" done={Boolean(state.draft)} detail={state.draft ? `${dateText(state.draft.sentAt)} to ${state.draft.sentTo} (${state.draft.lawLabel}, fee £${state.draft.fee})` : ""} />
           <Step title="Final contract sent" done={sentFinal} detail={sentFinal ? `${dateText(state.final.sentAt)}, signed by ${state.final.createdByName} for IBKT` : ""} />
           <Step title="Signed by the adopter" done={signed} detail={signed ? `${state.signed.signedName}, ${dateText(state.signed.signedAt)}` : sentFinal ? "Waiting for the adopter" : ""} />
           <Step title="Fee paid" done={state.payment.status === "Paid"} detail={paymentDetail(state.payment, sentFinal)} />
@@ -181,6 +181,7 @@ function AdoptionContractCard({ application, onChanged }) {
               : `The draft contract is emailed to ${application.email} to read. It cannot be signed.`}{" "}
             The fee is £{fee} and the law is {state.laws.find((item) => item.key === law)?.label}. Check the preview first.
           </DialogContentText>
+          {confirm && <DocumentsNote documents={state.documents?.[confirm]} />}
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirm(null)}>Cancel</Button>
@@ -190,6 +191,29 @@ function AdoptionContractCard({ application, onChanged }) {
         </DialogActions>
       </Dialog>
     </SectionCard>
+  );
+}
+
+// Which cat documents the email attaches (the vet reports with the draft, the passport pages with the final contract), and a
+// warning for a cat that has none. The email itself never mentions a missing document.
+function DocumentsNote({ documents }) {
+  if (!documents) return null;
+
+  const attached = documents.cats.filter((cat) => cat.count > 0);
+
+  return (
+    <Stack spacing={1} sx={{ mt: 2 }}>
+      {attached.length > 0 && (
+        <Typography variant="body2">
+          Also attached: the {documents.label} of {attached.map((cat) => `${cat.name} (${cat.count})`).join(" and ")}.
+        </Typography>
+      )}
+      {documents.missing.length > 0 && (
+        <Alert severity="warning">
+          {documents.missing.join(" and ")} {documents.missing.length === 1 ? "has" : "have"} no {documents.label} in Oriel, so none are attached. The email does not mention it. Add them on the cat's page first if the adopter should get them.
+        </Alert>
+      )}
+    </Stack>
   );
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Alert, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Stack, TextField, Typography } from "@mui/material";
 
 import useDateFormat from "../../hooks/useDateFormat";
+import ApplicantEmailPreview from "./ApplicantEmailPreview";
 import { getApplicantEmails, sendApplicantEmail, sendRefereeRequest } from "../../services/ApplicantFlowService";
 
 const PURPOSE_LABEL = { form2: "Second form", video: "Home video", referee: "Reference" };
@@ -104,12 +105,16 @@ function EmailApplicantButton({ applicationId, applicantName }) {
                         label={template.optionalMessage ? `${template.label}: a personal note (optional)` : template.label}
                         helperText={template.optionalMessage ? `${template.note} Leave the note empty to send the email as it is.` : "Write it as you would to the applicant. Leave a blank line between paragraphs. The greeting and sign-off are added."}
                         multiline
-                        minRows={4}
+                        minRows={template.optionalMessage ? 2 : 4}
                         value={message}
                         onChange={(event) => setMessage(event.target.value)}
                         slotProps={{ htmlInput: { maxLength: 3000 } }}
                         autoFocus
                       />
+                      <Typography variant="caption" color="text.secondary">
+                        This is the email the applicant will get.
+                      </Typography>
+                      <ApplicantEmailPreview applicationId={applicationId} template={template.key} message={message} />
                       <Stack direction="row" spacing={1}>
                         <Button variant="contained" disabled={(!template.optionalMessage && !message.trim()) || Boolean(working)} onClick={() => run(template.key, () => sendApplicantEmail(applicationId, template.key, message), "Email sent.")}>
                           Send
@@ -124,7 +129,10 @@ function EmailApplicantButton({ applicationId, applicantName }) {
                       <Button
                         variant="outlined"
                         disabled={Boolean(working) || blocked}
-                        onClick={() => (template.needsMessage || template.optionalMessage ? (setWriting(template.key), setMessage("")) : run(template.key, () => sendApplicantEmail(applicationId, template.key), "Email sent."))}
+                        onClick={() => {
+                          setWriting(template.key);
+                          setMessage("");
+                        }}
                       >
                         {working === template.key ? "Sending..." : template.label}
                       </Button>

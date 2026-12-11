@@ -9,6 +9,9 @@ const STAGES = ACTIVE_APPLICATIONS_STATUS_OPTIONS.ADOPTION_STAGE;
 // never a pickable role on the Users page.
 const ROLES = Object.fromEntries(Object.entries(USERS_STATUS_OPTIONS.ROLE).filter(([key]) => key !== "SUPER_ADMIN"));
 
+// The staff roles that a setting may offer (no Super Admin, no Rescue Partner, no foster).
+const STAFF_ROLES = [ROLES.ADMIN, ROLES.VOLUNTEER];
+
 // Settings the app itself introduced, so their App Settings board row may
 // not exist yet. Shared by the frontend (App Settings shows these with
 // their default until the row is created on first save) and the server
@@ -31,9 +34,9 @@ export const SETTING_DEFINITIONS = {
   },
   [SETTING_KEYS.CASE_OWNER_ROLES]: {
     name: "Case Owner Roles",
-    description: "User roles that can be picked as an application's Case Owner. Only Active accounts are ever offered.",
-    options: Object.values(ROLES),
-    defaultList: Object.values(ROLES),
+    description: "User roles that can be picked as an application's Case Owner. Only Active staff accounts are ever offered: a Rescue Partner or a foster never is.",
+    options: STAFF_ROLES,
+    defaultList: STAFF_ROLES,
   },
   [SETTING_KEYS.CASE_OWNER_ASSIGNER_ROLES]: {
     name: "Case Owner Assigner Roles",

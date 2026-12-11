@@ -180,10 +180,11 @@ export function toApplication(rawAnswers, { lenient = false, clearEmpty = false 
       ["Landline", phoneText(answers.landline)],
       ["Work phone", phoneText(answers.workPhone)],
     ])),
+    // The pets that live with the applicant now. Cats they had in the past are in Previous Cat Experience: shown here, they
+    // read as pets the applicant still has (client test of 9 Dec 2026).
     [A.EXISTING_PETS]: longText(lines([
       ["Current pets", answers.currentPets],
       ["Current pets sterilised", answers.currentPetsSterilised],
-      ["Cats in the past", answers.pastCats],
     ])),
     [A.WORK_SCHEDULE]: longText(lines([
       ["Hours left alone per day", hoursAlone],

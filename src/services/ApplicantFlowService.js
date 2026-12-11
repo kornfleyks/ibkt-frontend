@@ -9,7 +9,12 @@ export function getApplicantEmails(applicationId) {
   return serverGet(`/api/applications/${applicationId}/applicant-emails`);
 }
 
-// template: booking | video | references | more | update. `message` is the text of "more" and "update".
+// What an email will say, before it is sent: { subject, paragraphs, buttons, after, signOff }. Nothing is sent.
+export function previewApplicantEmail(applicationId, template, message = "") {
+  return serverPost(`/api/applications/${applicationId}/applicant-emails/preview`, { template, message });
+}
+
+// template: a key of the server's STAFF_TEMPLATES. `message` is the text of "more" and "update", or a personal note.
 export function sendApplicantEmail(applicationId, template, message = "") {
   return serverPost(`/api/applications/${applicationId}/applicant-emails`, { template, message });
 }
@@ -71,6 +76,11 @@ export function uploadHomeVideo(code, file, onProgress) {
     request.onerror = () => reject(new Error("The connection dropped. Please try again."));
     request.send(body);
   });
+}
+
+// Send on the home video page: the applicant has sent every video, and the link closes.
+export async function finishHomeVideos(code) {
+  return readResult(await fetch(`${open("home-video", code)}/done`, { method: "POST" }));
 }
 
 // Ask Queenie's shortlist of cats for an application: { shortlist: [{ catId, catName, reason, watchOut }], note, mock }.

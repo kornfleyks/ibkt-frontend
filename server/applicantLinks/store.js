@@ -39,6 +39,7 @@ function toLink(row) {
     remindersSent: row.reminders_sent,
     lastReminderAt: iso(row.last_reminder_at),
     escalatedAt: iso(row.escalated_at),
+    filesReceived: row.files_received ?? 0,
   };
 }
 
@@ -87,6 +88,18 @@ export async function markUsed(id) {
 }
 
 // Gives a claim back when the work after it failed, so the same link can be used again.
+// Claims a place for one more file on a link that is still open, at most `max` in all. Answers the new count, or null
+// when the link is closed or full. A claim is given back with releaseFileSlot when the file could not be kept.
+export async function claimFileSlot(id, max) {
+  const { rows } = await query("update applicant_links set files_received = files_received + 1 where id = $1 and used_at is null and files_received < $2 returning files_received", [Number(id), max]);
+
+  return rows[0]?.files_received ?? null;
+}
+
+export async function releaseFileSlot(id) {
+  await query("update applicant_links set files_received = greatest(files_received - 1, 0) where id = $1", [Number(id)]);
+}
+
 export async function releaseUsed(id) {
   await query("update applicant_links set used_at = null where id = $1", [Number(id)]);
 }

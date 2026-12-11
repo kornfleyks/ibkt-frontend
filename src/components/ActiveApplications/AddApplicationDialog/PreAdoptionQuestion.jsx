@@ -8,6 +8,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
 import FormHelperText from '@mui/material/FormHelperText';
 import FormLabel from '@mui/material/FormLabel';
+import Link from '@mui/material/Link';
 import MenuItem from '@mui/material/MenuItem';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
@@ -18,6 +19,23 @@ import PhoneField from '../../Account/PhoneField';
 import { UploadIcon } from '../../icons';
 import { COUNTRY_OPTIONS } from '../../../utils/phone';
 import { PHOTO_EXTENSIONS } from '../../../constants/forms/preAdoptionForm';
+
+// A label with the first `link.text` in it drawn as a link, or the plain label.
+function LabelWithLink({ label, link }) {
+    const at = link?.text ? label.indexOf(link.text) : -1;
+
+    if (at < 0) return label;
+
+    return (
+        <span>
+            {label.slice(0, at)}
+            <Link href={link.url} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>
+                {link.text}
+            </Link>
+            {label.slice(at + link.text.length)}
+        </span>
+    );
+}
 
 // One Pre-Adoption Form question (constants/forms/preAdoptionForm.js),
 // drawn by its type. `value` / `onChange` are this question's answer;
@@ -38,13 +56,14 @@ function PreAdoptionQuestion({ question, value, onChange = () => {}, error, disa
         case 'note':
             return <Alert severity="info">{label}</Alert>;
 
-        // One tick box: the answer is "Yes" when ticked and "" when not.
+        // One tick box: the answer is "Yes" when ticked and "" when not. `question.link` ({ text, url }) draws those words
+        // of the label as a link that opens in a new tab (the privacy tick, constants/forms/privacyTick.js).
         case 'confirm':
             return (
                 <FormControl error={Boolean(error)} disabled={locked}>
                     <FormControlLabel
                         control={<Checkbox checked={value === 'Yes'} onChange={(event) => onChange(event.target.checked ? 'Yes' : '')} />}
-                        label={label}
+                        label={<LabelWithLink label={label} link={question.link} />}
                     />
                     {error && <FormHelperText>{error}</FormHelperText>}
                 </FormControl>

@@ -39,20 +39,24 @@ function partnerBody({ kind, cat, partner, flightDate, dueDate, missing, overdue
       paragraphs: [
         `Hi ${emailName(partner.firstName)},`,
         `Good news: ${name}'s adoption is confirmed. Thank you for everything you have done to get ${name} here.`,
-        due ? `${name} flies on ${flight}. Everything below needs to be ready two weeks before that, by ${due}.` : "The flight date is not set yet. We will tell you when it is. Everything below needs to be ready two weeks before the flight.",
+        due ? `${name} flies on ${flight}. Everything below needs to be ready two weeks before that, by ${due}.` : "The flight is not booked yet. Everything below needs to be ready two weeks before the flight, and we will tell you the date as soon as it is booked.",
         `Still needed:\n${missingLines(missing)}`,
         `Please also start crate training now, so the flight is not the first time ${name} is in a crate.`,
       ],
     };
   }
 
+  // Without a flight date there is no due date yet (client test of 9 Dec 2026: the dates were empty).
+  let dueLine = `This is a reminder that ${name}'s checklist is due on ${due}, two weeks before the flight on ${flight}.`;
+
+  if (overdue) dueLine = `The checklist for ${name} was due on ${due}, and there are still things missing. Mia has been told. Please finish them as soon as you can, because the flight is on ${flight}.`;
+  else if (!due) dueLine = `This is a reminder about ${name}'s checklist. It is due two weeks before the flight. The flight is not booked yet, and we will tell you the date as soon as it is.`;
+
   return {
     subject: overdue ? `${name}: the checklist is late` : `A reminder about ${name}'s checklist`,
     paragraphs: [
       `Hi ${emailName(partner.firstName)},`,
-      overdue
-        ? `The checklist for ${name} was due on ${due}, and there are still things missing. Mia has been told. Please finish them as soon as you can, because the flight is on ${flight}.`
-        : `This is a reminder that ${name}'s checklist is due on ${due}, two weeks before the flight on ${flight}.`,
+      dueLine,
       `Still needed:\n${missingLines(missing)}`,
     ],
   };

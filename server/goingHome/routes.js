@@ -249,11 +249,18 @@ async function staffRemind(req) {
 
   if (!partner) throw bad("This cat's Rescue Partner has no login to email.");
 
-  const result = await sendChecklistEmail({ kind: "reminder", cat: context.cat, partner, flightDate: context.travel?.travelDate, dueDate: context.dueDate, missing, actor: actorOf(req) });
+  // The first email to the partner is the checklist itself, not a reminder (client test of 9 Dec 2026). The claim stops
+  // the timed check from sending it a second time.
+  const first = !context.row.firstNoticeAt && (await store.recordFirstNotice(context.cat.id));
+  const result = await sendChecklistEmail({ kind: first ? "notice" : "reminder", cat: context.cat, partner, flightDate: context.travel?.travelDate, dueDate: context.dueDate, missing, actor: actorOf(req) });
 
-  if (result.status !== "sent") throw bad(result.status === "failed" ? `The email could not be sent: ${result.error}` : "Email isn't set up on this server, so nothing was sent.");
+  if (result.status !== "sent") {
+    if (first) await store.releaseFirstNotice(context.cat.id);
+    throw bad(result.status === "failed" ? `The email could not be sent: ${result.error}` : "Email isn't set up on this server, so nothing was sent.");
+  }
 
   remindedAt.set(key, Date.now());
+  if (!first) await store.recordManualReminder(context.cat.id);
 
   return staffView(req.params.id);
 }

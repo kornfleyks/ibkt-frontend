@@ -15,7 +15,7 @@ import UnmatchDialog from "../components/Matching/UnmatchDialog";
 import { getActiveApplications } from "../services/ActiveApplicationsService";
 import { getCats } from "../services/CatsService";
 import { getMatchingStages } from "../services/AppSettingsService";
-import { getMatchableGroups } from "../services/MatchingService";
+import { getAllMatchOptions, getMatchableGroups } from "../services/MatchingService";
 import { useLoading } from "../context/LoadingContext";
 import useTabParam from "../hooks/useTabParam";
 import useMyCasesFilter from "../hooks/useMyCasesFilter";
@@ -50,6 +50,7 @@ function Matching() {
   const [applications, setApplications] = useState([]);
   const [cats, setCats] = useState([]);
   const [stages, setStages] = useState([]);
+  const [optionsByApplication, setOptionsByApplication] = useState({});
   const [loadError, setLoadError] = useState(null);
   const [outcome, setOutcome] = useState(null);
   const [matching, setMatching] = useState(null);
@@ -78,9 +79,10 @@ function Matching() {
   function loadData() {
     showLoading("Loading matching...");
 
-    Promise.all([getActiveApplications(), getCats(), getMatchingStages()])
-      .then(([applicationData, catData, stageData]) => {
+    Promise.all([getActiveApplications(), getCats(), getMatchingStages(), getAllMatchOptions()])
+      .then(([applicationData, catData, stageData, optionData]) => {
         setLoadError(null);
+        setOptionsByApplication(optionData);
         setApplications(applicationData);
         setCats(catData);
         setStages(stageData);
@@ -123,9 +125,7 @@ function Matching() {
 
   // Always reload after a write - partial failures included - so the page
   // reflects what actually landed on Monday rather than what was intended.
-  function handleMatched({ application, group, failed }) {
-    const names = group.cats.map((cat) => cat.name).join(" & ");
-
+  function handleMatched({ application, names, failed }) {
     setMatching(null);
     setOutcome(describeOutcome(`matched with ${names}`, application.name, failed));
     loadData();
@@ -137,12 +137,12 @@ function Matching() {
     loadData();
   }
 
-  // Only a conflict (data changed under the dialog) needs a refresh - a
-  // plain Cancel leaves everything as loaded.
-  function handleMatchDialogClose({ hadConflict } = {}) {
+  // Only a dialog that added or removed an option needs a refresh: a plain
+  // Close leaves everything as loaded.
+  function handleMatchDialogClose({ changed } = {}) {
     setMatching(null);
 
-    if (hadConflict) {
+    if (changed) {
       loadData();
     }
   }
@@ -214,6 +214,7 @@ function Matching() {
             <Grid key={application.id} size={{ xs: 12, md: 6, lg: 4 }}>
               <MatchingApplicationCard
                 application={application}
+                optionCount={optionsByApplication[application.id]?.length ?? 0}
                 onClick={() => handleCardClick(application)}
               />
             </Grid>
@@ -226,6 +227,7 @@ function Matching() {
           key={matching.id}
           application={matching}
           groups={matchableGroups}
+          options={optionsByApplication[matching.id] ?? []}
           onClose={handleMatchDialogClose}
           onMatched={handleMatched}
         />

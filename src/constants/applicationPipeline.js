@@ -21,12 +21,18 @@ export const PIPELINE_STAGES = [
   { key: "approved", label: "Approved" },
 ];
 
-// Why an application can't be approved yet: a list of sentences, empty when it can. Mia's rule:
-// a cat is matched and the references are back (References Submitted is Yes).
+// True when Call 2 is required and has not happened yet: it has neither a date nor a summary.
+export const call2Outstanding = (application) => application.call2Required === YES && !String(application.call2Date ?? "").trim() && !String(application.call2Summary ?? "").trim();
+
+// Why an application can't be approved yet: a list of sentences, empty when it can. Mia's rule: a cat is matched, the
+// home video is approved, Call 2 took place if it is required (client test of 9 Dec 2026), and the references are back
+// (References Submitted is Yes).
 export function approvalProblems(application) {
   const problems = [];
 
   if ((application.linkedCatIds ?? []).length === 0) problems.push("Match a cat to this application on the Matching page.");
+  if (application.videoApproved !== YES) problems.push("Approve the home video on the Screening tab.");
+  if (call2Outstanding(application)) problems.push("Call 2 is required: add its date or summary on the Screening tab once it has taken place.");
   if (application.referencesSubmitted !== YES) problems.push("Set References Submitted to Yes on the References tab once the references are back.");
 
   return problems;
@@ -57,7 +63,7 @@ export function pipelineStageOf(application) {
   if (application.call1Completed !== YES) return "call1";
   if (application.videoApproved !== YES) return "video";
   if ((application.linkedCatIds ?? []).length === 0) return "matching";
-  if (application.call2Required === YES && !application.call2Summary) return "call2";
+  if (call2Outstanding(application)) return "call2";
 
   return "references";
 }

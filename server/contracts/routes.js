@@ -15,6 +15,7 @@ import { storeContractFile } from "../contracts.js";
 import { LAWS } from "./terms.js";
 import { cleanFee, cleanLaw, contractCats, contractContent, contractPdf, contractProblems, suggestedLaw } from "./build.js";
 import * as store from "./store.js";
+import { contractAttachments, documentsState } from "./catDocuments.js";
 
 // The adoption contract of an application (client brief, 30 Nov 2026, row 4.1; docs/contracts.md).
 //
@@ -50,6 +51,9 @@ const stepOf = (row) =>
 
 // ---- staff
 
+const skippedWarning = (skipped) => (skipped.length ? `These cat documents could not be attached and were not sent: ${skipped.join(", ")}. Send them to the adopter separately.` : null);
+const joinWarnings = (...warnings) => warnings.filter(Boolean).join(" ") || null;
+
 async function loadApplication(id) {
   const application = await getApplication(id);
 
@@ -76,6 +80,8 @@ async function stateOf(applicationId) {
   return {
     problems: [...new Set(problems)],
     cats: cats.map((cat) => ({ id: String(cat.id), name: cat.name })),
+    // The cat documents each email attaches, so staff see before sending which cat has none (catDocuments.js).
+    documents: { draft: documentsState(cats, "draft"), final: documentsState(cats, "final") },
     laws: Object.entries(LAWS).map(([key, value]) => ({ key, label: value.label })),
     suggestedLaw: suggestedLaw(application),
     fee: application.adoptionFee || final?.fee || draft?.fee || "",
@@ -101,7 +107,7 @@ async function inputsOf(applicationId, body, { law = null, fee = null } = {}) {
 async function preview(req) {
   const { application, cats, law, fee } = await inputsOf(req.params.id, req.body);
   const kind = req.body?.kind === "final" ? "final" : "draft";
-  const content = contractContent({ application, cats, law, fee });
+  const content = contractContent({ application, cats, law, fee, draft: kind === "draft" });
   const actor = emailActor(req.user);
   const pdf = contractPdf({ kind, content, law, adopterName: application.name, ibktSignedBy: actor.name, ibktSignedAt: new Date() });
 
@@ -159,16 +165,17 @@ async function saveFee(req, application, fee) {
 
 async function makeDraft(req) {
   const { application, cats, law, fee } = await inputsOf(req.params.id, req.body);
-  const content = contractContent({ application, cats, law, fee });
+  const content = contractContent({ application, cats, law, fee, draft: true });
   const pdf = contractPdf({ kind: "draft", content, law, adopterName: application.name });
   const row = await store.insertContract({ applicationId: application.id, kind: "draft", law, fee, catIds: cats.map((cat) => cat.id), content, pdfHash: sha256(pdf), by: actorOf(req) });
+  const documents = await contractAttachments(cats, "draft");
   const result = await sendApplicantEmail({
     template: "contractDraft",
     applicationId: application.id,
     to: application.email,
-    fields: { first: FIRST_NAME(application.name), cats: catNames(cats), message: message(req.body?.message) },
+    fields: { first: FIRST_NAME(application.name), cats: catNames(cats), documents: documents.attachments.length ? "vet reports" : "", message: message(req.body?.message) },
     actor: emailActor(req.user),
-    attachments: [{ filename: "Draft-adoption-contract.pdf", data: pdf, contentType: "application/pdf" }],
+    attachments: [{ filename: "Draft-adoption-contract.pdf", data: pdf, contentType: "application/pdf" }, ...documents.attachments],
   });
 
   if (result.status !== "sent") {
@@ -179,7 +186,7 @@ async function makeDraft(req) {
   await store.markSent(row.id, application.email);
   await saveFee(req, application, fee);
 
-  const warning = await keepFile({ application, buffer: pdf, kind: "draft", typeKey: "DRAFT", row, req });
+  const warning = joinWarnings(await keepFile({ application, buffer: pdf, kind: "draft", typeKey: "DRAFT", row, req }), skippedWarning(documents.skipped));
 
   return { ...(await stateOf(application.id)), warning };
 }
@@ -200,13 +207,14 @@ async function makeFinal(req) {
   const pdf = contractPdf({ kind: "final", content, law, adopterName: application.name, ibktSignedBy: actor.name, ibktSignedAt: signedAt });
   const row = await store.insertContract({ applicationId: application.id, kind: "final", law, fee, catIds: cats.map((cat) => cat.id), content, pdfHash: sha256(pdf), by: actorOf(req) });
   const link = await createLink({ purpose: "contract", applicationId: application.id, email: application.email, recipientName: application.name, by: actorOf(req) });
+  const documents = await contractAttachments(cats, "final");
   const result = await sendApplicantEmail({
     template: "contractFinal",
     applicationId: application.id,
     to: application.email,
-    fields: { first: FIRST_NAME(application.name), cats: catNames(cats), code: link.code, message: message(req.body?.message) },
+    fields: { first: FIRST_NAME(application.name), cats: catNames(cats), code: link.code, documents: documents.attachments.length ? "passport pages" : "", message: message(req.body?.message) },
     actor,
-    attachments: [{ filename: "Adoption-contract.pdf", data: pdf, contentType: "application/pdf" }],
+    attachments: [{ filename: "Adoption-contract.pdf", data: pdf, contentType: "application/pdf" }, ...documents.attachments],
   });
 
   if (result.status !== "sent") {
@@ -218,7 +226,7 @@ async function makeFinal(req) {
   await saveFee(req, application, fee);
   await markPaymentPending(req, application);
 
-  const warning = await keepFile({ application, buffer: pdf, kind: "final", typeKey: "FINAL", row, req });
+  const warning = joinWarnings(await keepFile({ application, buffer: pdf, kind: "final", typeKey: "FINAL", row, req }), skippedWarning(documents.skipped));
 
   return { ...(await stateOf(application.id)), warning };
 }
