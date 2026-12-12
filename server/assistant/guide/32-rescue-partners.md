@@ -63,7 +63,8 @@ The Super Admin sees the button "Invite existing Rescue Partner" above the list.
 
 The person opens the link from the email and sees the page "Your Rescue Partner Agreement" with the IBKT logo. The page does not mention Oriel, and Oriel is introduced only in the approval email.
 
-- "In short" lists the main points. The person must tick every point.
+- "Your agreement at a glance" summarises the agreement in four parts. Buttons open the full agreement and the IBKT Gold Standard as PDFs.
+- "Before you sign" lists eight acknowledgements. The person must tick every one.
 - "Read the full agreement" opens the full document in a new tab. The page also shows its version.
 - The person types their full name under "Type your full name to sign" and presses "Sign the agreement".
 - The link works once. If it is used up or expired, the page says so, and Mia sends a new one.

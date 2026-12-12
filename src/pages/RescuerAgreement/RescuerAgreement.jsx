@@ -12,7 +12,7 @@ import { agreementFileUrl, getAgreement, signAgreement } from '../../services/Re
 function Frame({ children }) {
     return (
         <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-            <Box component="main" sx={{ flex: 1, width: '100%', maxWidth: 560, mx: 'auto', px: 2.5, py: 4 }}>
+            <Box component="main" sx={{ flex: 1, width: '100%', maxWidth: 720, mx: 'auto', px: 2.5, py: 4 }}>
                 <Stack spacing={3} sx={{ alignItems: 'center' }}>
                     <IbktMark height={150} />
 
@@ -126,8 +126,50 @@ function RescuerAgreement() {
             </Typography>
 
             <Typography sx={{ textAlign: 'center', fontSize: '1.0625rem', lineHeight: 1.6 }}>
-                Thank you for joining us{agreement.firstName ? `, ${agreement.firstName}` : ''}. This agreement puts our partnership in writing. Read it and sign it below. Next, you will fill in a short form about you and your rescue work, and Mia will review everything and be in touch.
+                Thank you for choosing to work with IBKT{agreement.firstName ? `, ${agreement.firstName}` : ''}.
             </Typography>
+
+            {agreement.summary.intro.map((text) => (
+                <Typography key={text} sx={{ textAlign: 'center', fontSize: '1.0625rem', lineHeight: 1.6 }}>
+                    {text}
+                </Typography>
+            ))}
+
+            <Stack spacing={2.5} sx={{ width: '100%', bgcolor: 'action.selected', borderRadius: 4, p: 3 }}>
+                <Typography variant="h5" component="h2">
+                    Your agreement at a glance
+                </Typography>
+
+                {agreement.summary.sections.map((section) => (
+                    <Stack key={section.title} spacing={1}>
+                        <Typography variant="h6" component="h3">
+                            {section.title}
+                        </Typography>
+
+                        {section.paragraphs.map((text) => (
+                            <Typography key={text} sx={{ lineHeight: 1.6 }}>
+                                {text}
+                            </Typography>
+                        ))}
+                    </Stack>
+                ))}
+
+                <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'normal', fontWeight: 600 }}>
+                    {agreement.summary.disclaimer}
+                </Typography>
+            </Stack>
+
+            <Stack spacing={1} sx={{ width: '100%' }}>
+                <Button variant="outlined" size="large" fullWidth href={agreementFileUrl(agreement.file)} target="_blank" rel="noopener noreferrer">
+                    Read the full agreement
+                </Button>
+
+                {agreement.goldStandardFile && (
+                    <Button variant="outlined" size="large" fullWidth href={agreementFileUrl(agreement.goldStandardFile)} target="_blank" rel="noopener noreferrer">
+                        Read the IBKT Gold Standard
+                    </Button>
+                )}
+            </Stack>
 
             <FormControl
                 component="div"
@@ -137,8 +179,12 @@ function RescuerAgreement() {
                 disabled={saving}
                 sx={{ width: '100%', bgcolor: 'action.selected', borderRadius: 4, p: 3 }}
             >
-                <Typography id="agreement-points-title" variant="h5" component="h2" sx={{ mb: 1 }}>
-                    In short
+                <Typography id="agreement-points-title" variant="h5" component="h2" sx={{ mb: 0.5 }}>
+                    Before you sign
+                </Typography>
+
+                <Typography variant="body2" sx={{ mb: 1 }}>
+                    Please confirm that you understand and accept the following key responsibilities of our partnership.
                 </Typography>
 
                 <FormGroup>
@@ -152,21 +198,10 @@ function RescuerAgreement() {
                     ))}
                 </FormGroup>
 
-                <FormHelperText sx={{ mx: 0, mt: 1.5 }}>You need to tick every point to sign.</FormHelperText>
+                <FormHelperText sx={{ mx: 0, mt: 1.5 }}>All acknowledgements must be completed before signing.</FormHelperText>
             </FormControl>
 
             <Stack spacing={1} sx={{ width: '100%', alignItems: 'center' }}>
-                <Button
-                    variant="outlined"
-                    size="large"
-                    fullWidth
-                    href={agreementFileUrl(agreement.file)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    Read the full agreement
-                </Button>
-
                 <Typography variant="body2" color="text.secondary">
                     Version {agreement.version}
                     {agreement.date ? `, ${agreement.date}` : ''}
@@ -177,7 +212,7 @@ function RescuerAgreement() {
 
             <Stack spacing={1} sx={{ width: '100%' }}>
                 <Typography component="label" htmlFor="agreement-typed-name" sx={{ fontWeight: 700 }}>
-                    Type your full name to sign
+                    Your signature: type your full legal name to sign
                 </Typography>
 
                 <TextField
@@ -203,7 +238,7 @@ function RescuerAgreement() {
             </Button>
 
             <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
-                You will get a signed copy by email. We keep a record of the version you signed.
+                You will receive a signed copy by email once the agreement has been executed. We keep a record of the agreement version you signed.
             </Typography>
         </Frame>
     );

@@ -1,6 +1,6 @@
 # Rescue Partner Agreement
 
-Status: built (2026-11-25), changed to Mia's order on 2026-11-30, and changed again on 2026-12-02 (agreement page and form show the IBKT logo and no mention of Oriel, the form has no second signature, "Save draft", bells for Mia). The wording of the agreement and of the emails is a placeholder until the client sends the final text.
+Status: built (2026-11-25), changed to Mia's order on 2026-11-30, and changed again on 2026-12-02 (agreement page and form show the IBKT logo and no mention of Oriel, the form has no second signature, "Save draft", bells for Mia). The agreement text is version 3.0-draft (2026-12-11): the summary page and eight acknowledgements come from the client's Summary v2, and the PDF is the full agreement v3 with all tracked changes accepted. Mia's comments on v3 are still open and its blanks are not filled in, so it stays a draft. The wording of the emails is a placeholder until the client sends the final text.
 
 ## Flow
 
@@ -33,7 +33,7 @@ Oriel is not mentioned to the partner before the approval email.
 
 The link settings are read from the server environment each time a link is made, so a change on Render needs only a restart. A value that is missing or not a positive number gives the default. The pack password and booking link are never stored in the repository.
 
-The agreement text, its version and its points are in `server/rescuerAgreement/config.js` (`AGREEMENT`). The PDF is `public/agreements/rescuer-agreement.pdf`. When the wording changes, raise the version, replace the PDF, and keep the ids of points that mean the same thing.
+The agreement text, its version, the summary shown on the page and its points are in `server/rescuerAgreement/config.js` (`AGREEMENT`). The PDF is `public/agreements/rescuer-agreement.pdf` and the IBKT Gold Standard that the page links to is `public/agreements/ibkt-gold-standard.pdf`. To make the PDF from a Word file with tracked changes, accept all changes and delete the comments first. When the wording changes, raise the version, replace the PDF, and keep the ids of points that mean the same thing.
 
 ## What is stored
 

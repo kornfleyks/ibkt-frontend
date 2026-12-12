@@ -28,7 +28,7 @@ import { cleanRescuerAnswers } from "../../src/constants/forms/rescuerApplicatio
 //        agreement whose form link was not used
 //
 // Public (the code in the address is the only credential):
-//   GET  /api/public/rescuer-agreements/:code          -> { firstName, version, date, file, points, expiresAt }
+//   GET  /api/public/rescuer-agreements/:code          -> { firstName, version, date, file, goldStandardFile, summary, points, expiresAt }
 //   POST /api/public/rescuer-agreements/:code/sign     { typedName, points: [ids] } -> { ok, signupCode }
 //   GET  /api/public/rescuer-agreements/signup/:code   -> { firstName, lastName, email, phone, draft } of the form link
 //   PUT  /api/public/rescuer-agreements/signup/:code/draft   { answers } -> { ok }, "Save draft" on the form
@@ -257,6 +257,8 @@ export function registerRescuerAgreementRoutes(app, { requireAuth, requireAdmin 
           version: AGREEMENT.version,
           date: AGREEMENT.date,
           file: AGREEMENT.file,
+          goldStandardFile: AGREEMENT.goldStandardFile,
+          summary: AGREEMENT.summary,
           points: AGREEMENT.points,
           expiresAt: agreement.expiresAt,
         };
