@@ -35,7 +35,7 @@ export function dashboardDetails({ formatDateString, user }) {
             columns: [
                 { key: 'name', label: 'Cat', value: (cat) => [cat.catCode, cat.name].filter(Boolean).join(' ') },
                 { key: 'rescuer', label: 'Rescue Partner', value: (cat) => cat.rescuer },
-                { key: 'added', label: 'Added', value: (cat) => (cat.createdAt ? formatDateString(cat.createdAt) : '') },
+                { key: 'added', label: 'Added', value: (cat) => (cat.createdAt ? formatDateString(new Date(cat.createdAt).toISOString().slice(0, 10)) : '') },
                 { key: 'needed', label: 'Still needed before listing', value: (cat) => {
                     const problems = readinessProblems(cat);
 
